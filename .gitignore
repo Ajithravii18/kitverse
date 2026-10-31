@@ -4,3 +4,4 @@ client/dist/
 .sites-runtime/
 *.tar.gz
 artifacts/
+.checkpoints/

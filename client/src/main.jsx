@@ -6,10 +6,9 @@ import React, { Suspense } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { BagProvider } from './useBag.js';
-import PageLoader from './components/PageLoader.jsx';
+import Storefront from './pages/Storefront.jsx';
 import PageTransition from './components/PageTransition.jsx';
 
-const Storefront = React.lazy(() => import('./pages/Storefront.jsx'));
 const Shop = React.lazy(() => import('./pages/ShopPage.jsx'));
 const AdminLayout = React.lazy(() => import('./components/admin/AdminLayout.jsx'));
 const AdminDashboard = React.lazy(() => import('./components/admin/AdminDashboard.jsx'));
@@ -30,7 +29,7 @@ function Root() {
   return (
     <BrowserRouter>
       <BagProvider>
-        <Suspense fallback={<PageLoader />}>
+        <Suspense fallback={null}>
           <PageTransition>
           <Routes>
             <Route path="/" element={<Storefront />} />
@@ -58,4 +57,6 @@ function Root() {
   );
 }
 
-createRoot(document.getElementById('root')).render(<Root />);
+const container = document.getElementById('root');
+const root = createRoot(container);
+root.render(<Root />);

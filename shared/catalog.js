@@ -1,5 +1,16 @@
-export const qualities = ['Embroidery', 'First copy + shorts', 'Master copy', 'Player version'];
-export const sizes = ['S', 'M', 'L', 'XL', 'XXL'];
+export const qualities = [
+  "Embroidery",
+  "First copy + shorts",
+  "Master copy",
+  "Player version"
+];
+export const sizes = [
+  "S",
+  "M",
+  "L",
+  "XL",
+  "XXL"
+];
 export const products = [
   {
     "slug": "liverpool-home-23-24",
@@ -8,7 +19,7 @@ export const products = [
     "team": "Liverpool",
     "category": "club",
     "tag": "THE CLASSIC",
-    "image": "https://aztecasoccer.com/cdn/shop/files/nike-mens-liverpool-2023-24-home-jersey-red-white-front.jpg?v=1683058925&width=1406",
+    "image": "/images/neon-studio/liverpool-neon.jpg",
     "quality": "Embroidery",
     "price": 79900,
     "stock": {
@@ -26,7 +37,7 @@ export const products = [
     "team": "Real Madrid",
     "category": "club",
     "tag": "FAN FAVOURITE",
-    "image": "https://soccerpost.com/cdn/shop/files/ScreenShot2024-06-18at11.21.14AM_clipped_rev_1.png?v=1718724177&width=1440",
+    "image": "/images/neon-studio/real-madrid-neon.jpg",
     "quality": "First copy + shorts",
     "price": 109900,
     "stock": {
@@ -44,7 +55,7 @@ export const products = [
     "team": "Chelsea",
     "category": "club",
     "tag": "COLOUR IN MOTION",
-    "image": "https://soccerpost.com/cdn/shop/files/AURORA_HJ4589-496_PHSFH001-2000_clipped_rev_1.png?v=1747839486",
+    "image": "/images/neon-studio/chelsea-neon.jpg",
     "quality": "Master copy",
     "price": 124900,
     "stock": {
@@ -62,7 +73,7 @@ export const products = [
     "team": "Argentina",
     "category": "national",
     "tag": "COUNTRY PRIDE",
-    "image": "https://cdn.shopify.com/s/files/1/0551/9822/0382/files/ARG_HOME_JSY.jpg?v=1717891139",
+    "image": "/images/neon-studio/argentina-neon.jpg",
     "quality": "Player version",
     "price": 149900,
     "stock": {
@@ -79,7 +90,7 @@ export const products = [
     "team": "Arsenal",
     "category": "club",
     "tag": "GUNNERS",
-    "image": "/images/jersey-placeholder.svg",
+    "image": "/images/neon-studio/arsenal-neon.jpg",
     "quality": "Embroidery",
     "price": 89900,
     "stock": {
@@ -96,7 +107,7 @@ export const products = [
     "team": "Barcelona",
     "category": "club",
     "tag": "FORÇA BARÇA",
-    "image": "/images/jersey-placeholder.svg",
+    "image": "/images/neon-studio/barcelona-mamba-neon.jpg",
     "quality": "Player version",
     "price": 139900,
     "stock": {
@@ -113,7 +124,7 @@ export const products = [
     "team": "Brazil",
     "category": "national",
     "tag": "SAMBA BOYS",
-    "image": "/images/jersey-placeholder.svg",
+    "image": "/images/gear/brazil-home-jersey.jpg",
     "quality": "Master copy",
     "price": 119900,
     "stock": {
@@ -130,7 +141,7 @@ export const products = [
     "team": "AC Milan",
     "category": "club",
     "tag": "NEW ARRIVAL",
-    "image": "https://cdn.shopify.com/s/files/1/0551/9822/0382/files/puma-mens-ac-milan-2024-25-authentic-home-jersey-red-black-front.webp?v=1772066485",
+    "image": "/images/neon-studio/ac-milan-neon.jpg",
     "quality": "Embroidery",
     "price": 89900,
     "stock": {
@@ -147,7 +158,7 @@ export const products = [
     "team": "Juventus",
     "category": "club",
     "tag": "NEW ARRIVAL",
-    "image": "https://cdn.shopify.com/s/files/1/0551/9822/0382/files/is8002.jpg?v=1721257505",
+    "image": "/images/neon-studio/juventus-neon.jpg",
     "quality": "First copy + shorts",
     "price": 94900,
     "stock": {
@@ -164,7 +175,7 @@ export const products = [
     "team": "Napoli",
     "category": "club",
     "tag": "NEW ARRIVAL",
-    "image": "/images/jersey-placeholder.svg",
+    "image": "/images/gear/napoli-home-jersey.jpg",
     "quality": "Master copy",
     "price": 99900,
     "stock": {
@@ -181,7 +192,7 @@ export const products = [
     "team": "Inter Milan",
     "category": "club",
     "tag": "NEW ARRIVAL",
-    "image": "/images/jersey-placeholder.svg",
+    "image": "/images/neon-studio/inter-milan-neon.jpg",
     "quality": "Player version",
     "price": 104900,
     "stock": {
@@ -198,7 +209,7 @@ export const products = [
     "team": "AS Roma",
     "category": "club",
     "tag": "NEW ARRIVAL",
-    "image": "https://cdn.shopify.com/s/files/1/0551/9822/0382/files/ADIDASIS6058.jpg?v=1726786852",
+    "image": "/images/gear/roma-home-jersey.jpg",
     "quality": "Embroidery",
     "price": 109900,
     "stock": {
@@ -215,7 +226,7 @@ export const products = [
     "team": "Bayern Munich",
     "category": "club",
     "tag": "NEW ARRIVAL",
-    "image": "/images/jersey-placeholder.svg",
+    "image": "/images/neon-studio/bayern-neon.jpg",
     "quality": "First copy + shorts",
     "price": 114900,
     "stock": {
@@ -232,7 +243,7 @@ export const products = [
     "team": "Borussia Dortmund",
     "category": "club",
     "tag": "NEW ARRIVAL",
-    "image": "https://cdn.shopify.com/s/files/1/0551/9822/0382/files/download_d1b1b760-4450-4181-b692-37fdb00726e9.jpg?v=1720224783",
+    "image": "/images/gear/dortmund-home-jersey.jpg",
     "quality": "Master copy",
     "price": 119900,
     "stock": {
@@ -249,7 +260,7 @@ export const products = [
     "team": "Bayer Leverkusen",
     "category": "club",
     "tag": "NEW ARRIVAL",
-    "image": "/images/jersey-placeholder.svg",
+    "image": "/images/gear/leverkusen-home-jersey.jpg",
     "quality": "Player version",
     "price": 124900,
     "stock": {
@@ -266,7 +277,7 @@ export const products = [
     "team": "RB Leipzig",
     "category": "club",
     "tag": "NEW ARRIVAL",
-    "image": "/images/jersey-placeholder.svg",
+    "image": "/images/gear/rb-leipzig-home-jersey.jpg",
     "quality": "Embroidery",
     "price": 129900,
     "stock": {
@@ -283,7 +294,7 @@ export const products = [
     "team": "Paris SG",
     "category": "club",
     "tag": "NEW ARRIVAL",
-    "image": "https://cdn.shopify.com/s/files/1/0551/9822/0382/files/NIKE_FN8795_411.jpg?v=1722643353",
+    "image": "/images/neon-studio/psg-neon.jpg",
     "quality": "First copy + shorts",
     "price": 134900,
     "stock": {
@@ -300,7 +311,7 @@ export const products = [
     "team": "Marseille",
     "category": "club",
     "tag": "NEW ARRIVAL",
-    "image": "/images/jersey-placeholder.svg",
+    "image": "/images/gear/marseille-home-jersey.jpg",
     "quality": "Master copy",
     "price": 139900,
     "stock": {
@@ -317,7 +328,7 @@ export const products = [
     "team": "Lyon",
     "category": "club",
     "tag": "NEW ARRIVAL",
-    "image": "/images/jersey-placeholder.svg",
+    "image": "/images/gear/lyon-home-jersey.jpg",
     "quality": "Player version",
     "price": 144900,
     "stock": {
@@ -334,7 +345,7 @@ export const products = [
     "team": "Ajax",
     "category": "club",
     "tag": "NEW ARRIVAL",
-    "image": "https://cdn.shopify.com/s/files/1/0551/9822/0382/files/AJAX.jpg?v=1726787334",
+    "image": "/images/gear/ajax-third-jersey.jpg",
     "quality": "Embroidery",
     "price": 149900,
     "stock": {
@@ -351,7 +362,7 @@ export const products = [
     "team": "PSV",
     "category": "club",
     "tag": "NEW ARRIVAL",
-    "image": "/images/jersey-placeholder.svg",
+    "image": "/images/gear/psv-home-jersey.webp",
     "quality": "First copy + shorts",
     "price": 154900,
     "stock": {
@@ -368,7 +379,7 @@ export const products = [
     "team": "Feyenoord",
     "category": "club",
     "tag": "NEW ARRIVAL",
-    "image": "/images/jersey-placeholder.svg",
+    "image": "/images/gear/feyenoord-home-jersey.png",
     "quality": "Master copy",
     "price": 159900,
     "stock": {
@@ -385,7 +396,7 @@ export const products = [
     "team": "Benfica",
     "category": "club",
     "tag": "NEW ARRIVAL",
-    "image": "/images/jersey-placeholder.svg",
+    "image": "/images/gear/benfica-home-jersey.jpg",
     "quality": "Player version",
     "price": 164900,
     "stock": {
@@ -402,7 +413,7 @@ export const products = [
     "team": "Porto",
     "category": "club",
     "tag": "NEW ARRIVAL",
-    "image": "/images/jersey-placeholder.svg",
+    "image": "/images/gear/porto-home-jersey.jpg",
     "quality": "Embroidery",
     "price": 169900,
     "stock": {
@@ -419,7 +430,7 @@ export const products = [
     "team": "Sporting CP",
     "category": "club",
     "tag": "NEW ARRIVAL",
-    "image": "/images/jersey-placeholder.svg",
+    "image": "/images/gear/sporting-home-jersey.png",
     "quality": "First copy + shorts",
     "price": 174900,
     "stock": {
@@ -436,7 +447,7 @@ export const products = [
     "team": "Celtic",
     "category": "club",
     "tag": "NEW ARRIVAL",
-    "image": "/images/jersey-placeholder.svg",
+    "image": "/images/gear/celtic-home-jersey.jpg",
     "quality": "Master copy",
     "price": 179900,
     "stock": {
@@ -453,7 +464,7 @@ export const products = [
     "team": "Rangers",
     "category": "club",
     "tag": "NEW ARRIVAL",
-    "image": "/images/jersey-placeholder.svg",
+    "image": "/images/gear/rangers-home-jersey.jpg",
     "quality": "Player version",
     "price": 184900,
     "stock": {
@@ -470,7 +481,7 @@ export const products = [
     "team": "Portugal",
     "category": "national",
     "tag": "SELEÇÃO",
-    "image": "https://cdn.shopify.com/s/files/1/0551/9822/0382/files/AURORA_FJ4275-657_PHSFH001-2000_1024x1024_0cb53868-5363-4316-b4b6-e6b427709fb5.webp?v=1711146388",
+    "image": "/images/gear/portugal-home-jersey.webp",
     "quality": "Player version",
     "price": 139900,
     "stock": {
@@ -487,7 +498,7 @@ export const products = [
     "team": "France",
     "category": "national",
     "tag": "LES BLEUS",
-    "image": "/images/jersey-placeholder.svg",
+    "image": "/images/gear/france-home-jersey.jpg",
     "quality": "Master copy",
     "price": 134900,
     "stock": {
@@ -504,7 +515,7 @@ export const products = [
     "team": "Germany",
     "category": "national",
     "tag": "DIE MANNSCHAFT",
-    "image": "https://cdn.shopify.com/s/files/1/0551/9822/0382/files/GERMANY_HOME_REPLICA_JSY.jpg?v=1718243428",
+    "image": "/images/gear/germany-third-jersey.jpg",
     "quality": "Player version",
     "price": 129900,
     "stock": {
@@ -521,7 +532,7 @@ export const products = [
     "team": "Spain",
     "category": "national",
     "tag": "LA ROJA",
-    "image": "/images/jersey-placeholder.svg",
+    "image": "/images/gear/spain-home-jersey.jpg",
     "quality": "Embroidery",
     "price": 119900,
     "stock": {
@@ -538,7 +549,7 @@ export const products = [
     "team": "England",
     "category": "national",
     "tag": "THREE LIONS",
-    "image": "https://cdn.shopify.com/s/files/1/0551/9822/0382/files/AURORA_FJ4285-100_PHSFH001-2000_1024x1024_26f59c5d-8142-40c9-acc2-407b8d2f8f69.webp?v=1711061859",
+    "image": "/images/gear/england-home-jersey.webp",
     "quality": "First copy + shorts",
     "price": 124900,
     "stock": {
@@ -555,7 +566,7 @@ export const products = [
     "team": "Italy",
     "category": "national",
     "tag": "AZZURRI",
-    "image": "https://cdn.shopify.com/s/files/1/0551/9822/0382/files/ITALY_HOME_REPLICA_JSY.jpg?v=1718247099",
+    "image": "/images/gear/italy-home-jersey.jpg",
     "quality": "Master copy",
     "price": 129900,
     "stock": {
@@ -574,7 +585,7 @@ export const products = [
     "team": "Liverpool",
     "category": "club",
     "tag": "THE CLASSIC",
-    "image": "/images/jersey-placeholder.svg",
+    "image": "/images/hero/liverpool-launch.jpg",
     "quality": "Embroidery",
     "price": 79900,
     "stock": {
@@ -593,7 +604,7 @@ export const products = [
     "team": "Real Madrid",
     "category": "club",
     "tag": "FAN FAVOURITE",
-    "image": "/images/jersey-placeholder.svg",
+    "image": "/images/hero/real-madrid-26-27-hanger.jpg",
     "quality": "First copy + shorts",
     "price": 109900,
     "stock": {
@@ -612,7 +623,7 @@ export const products = [
     "team": "Chelsea",
     "category": "club",
     "tag": "COLOUR IN MOTION",
-    "image": "/images/jersey-placeholder.svg",
+    "image": "/images/neon-studio/chelsea-neon.jpg",
     "quality": "Master copy",
     "price": 124900,
     "stock": {
@@ -631,7 +642,7 @@ export const products = [
     "team": "Arsenal",
     "category": "club",
     "tag": "GUNNERS",
-    "image": "/images/jersey-placeholder.svg",
+    "image": "/images/neon-studio/arsenal-neon.jpg",
     "quality": "Embroidery",
     "price": 89900,
     "stock": {
@@ -650,7 +661,7 @@ export const products = [
     "team": "Barcelona",
     "category": "club",
     "tag": "FORÇA BARÇA",
-    "image": "/images/jersey-placeholder.svg",
+    "image": "/images/hero/barca-26-27-plinth.jpg",
     "quality": "Player version",
     "price": 139900,
     "stock": {
@@ -669,7 +680,7 @@ export const products = [
     "team": "AC Milan",
     "category": "club",
     "tag": "NEW ARRIVAL",
-    "image": "/images/jersey-placeholder.svg",
+    "image": "/images/neon-studio/ac-milan-neon.jpg",
     "quality": "Embroidery",
     "price": 89900,
     "stock": {
@@ -688,7 +699,7 @@ export const products = [
     "team": "Juventus",
     "category": "club",
     "tag": "NEW ARRIVAL",
-    "image": "/images/jersey-placeholder.svg",
+    "image": "/images/neon-studio/juventus-neon.jpg",
     "quality": "First copy + shorts",
     "price": 94900,
     "stock": {
@@ -707,7 +718,7 @@ export const products = [
     "team": "Napoli",
     "category": "club",
     "tag": "NEW ARRIVAL",
-    "image": "/images/jersey-placeholder.svg",
+    "image": "/images/gear/napoli-home-jersey.jpg",
     "quality": "Master copy",
     "price": 99900,
     "stock": {
@@ -726,7 +737,7 @@ export const products = [
     "team": "Inter Milan",
     "category": "club",
     "tag": "NEW ARRIVAL",
-    "image": "/images/jersey-placeholder.svg",
+    "image": "/images/neon-studio/inter-milan-neon.jpg",
     "quality": "Player version",
     "price": 104900,
     "stock": {
@@ -745,7 +756,7 @@ export const products = [
     "team": "AS Roma",
     "category": "club",
     "tag": "NEW ARRIVAL",
-    "image": "/images/jersey-placeholder.svg",
+    "image": "/images/gear/roma-home-jersey.jpg",
     "quality": "Embroidery",
     "price": 109900,
     "stock": {
@@ -764,7 +775,7 @@ export const products = [
     "team": "Bayern Munich",
     "category": "club",
     "tag": "NEW ARRIVAL",
-    "image": "/images/jersey-placeholder.svg",
+    "image": "/images/neon-studio/bayern-neon.jpg",
     "quality": "First copy + shorts",
     "price": 114900,
     "stock": {
@@ -783,7 +794,7 @@ export const products = [
     "team": "Borussia Dortmund",
     "category": "club",
     "tag": "NEW ARRIVAL",
-    "image": "/images/jersey-placeholder.svg",
+    "image": "/images/gear/dortmund-home-jersey.jpg",
     "quality": "Master copy",
     "price": 119900,
     "stock": {
@@ -802,7 +813,7 @@ export const products = [
     "team": "Bayer Leverkusen",
     "category": "club",
     "tag": "NEW ARRIVAL",
-    "image": "/images/jersey-placeholder.svg",
+    "image": "/images/gear/leverkusen-home-jersey.jpg",
     "quality": "Player version",
     "price": 124900,
     "stock": {
@@ -821,7 +832,7 @@ export const products = [
     "team": "RB Leipzig",
     "category": "club",
     "tag": "NEW ARRIVAL",
-    "image": "/images/jersey-placeholder.svg",
+    "image": "/images/gear/rb-leipzig-home-jersey.jpg",
     "quality": "Embroidery",
     "price": 129900,
     "stock": {
@@ -840,7 +851,7 @@ export const products = [
     "team": "Paris SG",
     "category": "club",
     "tag": "NEW ARRIVAL",
-    "image": "/images/jersey-placeholder.svg",
+    "image": "/images/neon-studio/psg-neon.jpg",
     "quality": "First copy + shorts",
     "price": 134900,
     "stock": {
@@ -859,7 +870,7 @@ export const products = [
     "team": "Marseille",
     "category": "club",
     "tag": "NEW ARRIVAL",
-    "image": "/images/jersey-placeholder.svg",
+    "image": "/images/gear/marseille-home-jersey.jpg",
     "quality": "Master copy",
     "price": 139900,
     "stock": {

@@ -1,0 +1,302 @@
+@import './variables.css';
+
+/* Analogue Theme — Black Gallery Vitrine Stylesheet
+   Referencing DESIGN (6).md, theme.css, variables.css, tokens.json
+*/
+
+/* Universal Typography Uniformity across Storefront */
+html, body, button, input, select, textarea, h1, h2, h3, h4, h5, h6, p, a {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !important;
+}
+
+/* Specific monospace overrides strictly for technical serials, timestamps, and data chips */
+.font-mono, [data-purpose="editorial-coordinate"] .font-mono, .code-tag {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace !important;
+}
+
+.analogue-gallery {
+  background-color: var(--color-carbon-canvas, #000000);
+  color: var(--color-bone-white, #ffffff);
+  font-family: var(--font-circularxx), 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  letter-spacing: var(--tracking-body-sm, -0.3px);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-feature-settings: "ss08" on;
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+.analogue-gallery ::selection {
+  background-color: var(--color-bone-white, #ffffff);
+  color: var(--color-carbon-canvas, #000000);
+}
+
+/* 1px Hairline borders per elevation philosophy */
+.border-hairline-dark {
+  border: 1px solid rgba(229, 231, 235, 0.12);
+}
+
+.border-hairline-light {
+  border: 1px solid rgba(0, 0, 0, 0.12);
+}
+
+.border-hairline-accent {
+  border: 1px solid rgba(255, 255, 255, 0.25);
+}
+
+/* 17.6px Card Radius */
+.rounded-analogue {
+  border-radius: var(--radius-cards, 17.6px);
+}
+
+/* Typography Token Utilities */
+.text-analogue-caption {
+  font-size: var(--text-caption, 13px);
+  line-height: var(--leading-caption, 1.5);
+  letter-spacing: var(--tracking-caption, -0.26px);
+}
+
+.text-analogue-body-sm {
+  font-size: var(--text-body-sm, 15px);
+  line-height: var(--leading-body-sm, 1.5);
+  letter-spacing: var(--tracking-body-sm, -0.3px);
+}
+
+.text-analogue-subheading-lg {
+  font-size: var(--text-subheading-lg, 19px);
+  line-height: var(--leading-subheading-lg, 1.2);
+  letter-spacing: var(--tracking-subheading-lg, -0.59px);
+}
+
+.text-analogue-heading-sm {
+  font-size: var(--text-heading-sm, 21px);
+  line-height: var(--leading-heading-sm, 1.15);
+  letter-spacing: var(--tracking-heading-sm, -0.61px);
+}
+
+.text-analogue-heading {
+  font-size: var(--text-heading, 26px);
+  line-height: var(--leading-heading, 1.14);
+  letter-spacing: var(--tracking-heading, -0.78px);
+}
+
+.text-analogue-heading-lg {
+  font-size: var(--text-heading-lg, 35px);
+  line-height: var(--leading-heading-lg, 1.11);
+  letter-spacing: var(--tracking-heading-lg, -1.16px);
+}
+
+.text-analogue-display {
+  font-size: var(--text-display, 47px);
+  line-height: var(--leading-display, 1);
+  letter-spacing: var(--tracking-display, -2.35px);
+}
+
+.text-analogue-display-lg {
+  font-size: var(--text-display-lg, 53px);
+  line-height: var(--leading-display-lg, 0.8);
+  letter-spacing: var(--tracking-display-lg, -3.18px);
+}
+
+/* Primary Action Pill (White on dark / Black on light) */
+.btn-analogue-pill-dark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--color-bone-white, #ffffff);
+  color: var(--color-carbon-canvas, #000000);
+  border-radius: var(--radius-buttons, 9999px);
+  padding: 14px 28px;
+  font-weight: 500;
+  font-size: 15px;
+  letter-spacing: -0.3px;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  border: none;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.btn-analogue-pill-dark:hover {
+  background-color: var(--color-ash-veil, #e5e7eb);
+  transform: translateY(-1px);
+}
+
+.btn-analogue-pill-dark:active {
+  transform: translateY(0);
+}
+
+.btn-analogue-pill-light {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--color-carbon-canvas, #000000);
+  color: var(--color-bone-white, #ffffff);
+  border-radius: var(--radius-buttons, 9999px);
+  padding: 14px 28px;
+  font-weight: 500;
+  font-size: 15px;
+  letter-spacing: -0.3px;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  border: none;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.btn-analogue-pill-light:hover {
+  background-color: #222222;
+  transform: translateY(-1px);
+}
+
+.btn-analogue-pill-light:active {
+  transform: translateY(0);
+}
+
+/* Vitrine Cards & Micro-interactions */
+.vitrine-card {
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease;
+  will-change: transform;
+  min-width: 0;
+}
+
+.vitrine-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 16px 32px rgba(0, 0, 0, 0.06);
+  border-color: #000000;
+}
+
+.vitrine-image {
+  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform;
+}
+
+.group:hover .vitrine-image {
+  transform: scale(1.04);
+}
+
+.vitrine-card-light {
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s ease, border-color 0.3s ease;
+  min-width: 0;
+}
+
+.vitrine-card-light:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.06);
+  border-color: rgba(0, 0, 0, 0.18);
+}
+
+/* Continuous Review Marquee */
+@keyframes analogueMarquee {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.analogue-marquee {
+  display: flex;
+  width: max-content;
+  animation: analogueMarquee 36s linear infinite;
+  will-change: transform;
+}
+
+.analogue-marquee:hover {
+  animation-play-state: paused;
+}
+
+/* ══════════════════════════════════════════════════════════
+   SCROLL REVEAL ANIMATIONS
+   ══════════════════════════════════════════════════════════ */
+.section-reveal {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 0.75s cubic-bezier(0.16, 1, 0.3, 1), transform 0.75s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: opacity, transform;
+}
+
+.section-reveal.is-revealed {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Staggered Item Entrance */
+.stagger-item {
+  opacity: 0;
+  transform: translateY(22px);
+  transition: opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1), transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+  transition-delay: calc(var(--stagger-idx, 0) * 80ms);
+  will-change: opacity, transform;
+}
+
+.section-reveal.is-revealed .stagger-item,
+.stagger-item.is-revealed {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Subtle ticker continuous animation & Stitch Display */
+@keyframes marquee {
+  0% { transform: translateX(0%); }
+  100% { transform: translateX(-50%); }
+}
+
+.animate-marquee {
+  display: inline-flex;
+  white-space: nowrap;
+  animation: marquee 24s linear infinite;
+  will-change: transform;
+}
+
+.animate-marquee:hover {
+  animation-play-state: paused;
+}
+
+.giant-hero-title {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+  font-size: clamp(2.6rem, 14.5vw, 15.5rem) !important;
+  line-height: 0.82;
+  letter-spacing: -0.045em !important;
+  font-weight: 900 !important;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.stroked-hero-title {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+  color: transparent !important;
+  -webkit-text-stroke: 2px #ffffff !important;
+  filter: drop-shadow(0 2px 10px rgba(0, 0, 0, 0.45));
+}
+
+@media (max-width: 640px) {
+  .giant-hero-title {
+    font-size: clamp(2.2rem, 14vw, 4.4rem) !important;
+    letter-spacing: -0.035em !important;
+  }
+  .stroked-hero-title {
+    -webkit-text-stroke: 1.4px #ffffff !important;
+  }
+}
+
+/* Reduced Motion Override */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .section-reveal,
+  .stagger-item {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  .analogue-marquee {
+    animation: none !important;
+    overflow-x: auto;
+  }
+}

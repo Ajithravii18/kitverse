@@ -127,18 +127,54 @@ export default function ShopPage() {
   };
   const typeCounts = Object.fromEntries(productTypes.map(typeName => [
     typeName,
-    products.filter(product => (product.productType || 'jersey') === typeName).length,
+    products.filter(product => {
+      const nameLower = product.name?.toLowerCase() || '';
+      const slugLower = product.slug?.toLowerCase() || '';
+      const qualLower = product.quality?.toLowerCase() || '';
+      if (typeName === 'shorts') return product.productType === 'shorts' || nameLower.includes('short') || slugLower.includes('short') || qualLower.includes('shorts');
+      if (typeName === 'track-pants') return product.productType === 'track-pants' || nameLower.includes('pant') || nameLower.includes('track');
+      if (typeName === 'collar-tshirt') return product.productType === 'collar-tshirt' || nameLower.includes('polo') || nameLower.includes('collar');
+      return (product.productType || 'jersey') === typeName;
+    }).length,
   ]));
 
   const filteredProducts = products.filter(product => {
     const normalizedQuery = query.trim().toLowerCase();
     const matchesQuery = !normalizedQuery || [product.name, product.team, product.quality, product.season]
       .some(value => value?.toLowerCase().includes(normalizedQuery));
+    const targetQual = quality?.trim().toLowerCase();
+    const prodQual = product.quality?.trim().toLowerCase() || '';
+    const matchesQuality = quality === 'all' || 
+      product.quality === quality || 
+      prodQual === targetQual ||
+      (targetQual === 'player' && prodQual.includes('player')) ||
+      (targetQual === 'master' && prodQual.includes('master')) ||
+      (targetQual === 'fan' && (prodQual.includes('fan') || prodQual.includes('embroidery'))) ||
+      ((targetQual === 'sets' || targetQual.includes('first copy')) && prodQual.includes('first copy'));
+
+    const targetType = productType;
+    const nameLower = product.name?.toLowerCase() || '';
+    const slugLower = product.slug?.toLowerCase() || '';
+    const qualLower = product.quality?.toLowerCase() || '';
+    
+    let matchesType = (targetType === 'all');
+    if (!matchesType) {
+      if (targetType === 'shorts') {
+        matchesType = product.productType === 'shorts' || nameLower.includes('short') || slugLower.includes('short') || qualLower.includes('shorts');
+      } else if (targetType === 'track-pants') {
+        matchesType = product.productType === 'track-pants' || nameLower.includes('pant') || nameLower.includes('track') || slugLower.includes('pant') || slugLower.includes('track');
+      } else if (targetType === 'collar-tshirt') {
+        matchesType = product.productType === 'collar-tshirt' || nameLower.includes('polo') || nameLower.includes('collar') || slugLower.includes('polo');
+      } else if (targetType === 'jersey') {
+        matchesType = product.productType === 'jersey' || (!nameLower.includes('pant') && !nameLower.includes('track'));
+      }
+    }
+
     return matchesQuery &&
       (category === 'all' || product.category === category) &&
-      (productType === 'all' || (product.productType || 'jersey') === productType) &&
+      matchesType &&
       (team === 'all' || product.team?.toLowerCase() === team.toLowerCase()) &&
-      (quality === 'all' || product.quality === quality) &&
+      matchesQuality &&
       (size === 'all' || product.stock?.[size] > 0) &&
       (!retroOnly || product.retro) &&
       (!season || (product.season || product.name || '').includes(season));

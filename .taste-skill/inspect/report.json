@@ -1,0 +1,3813 @@
+{
+ "url": "http://localhost:5174/",
+ "at": "2026-10-26T08:41:39.200Z",
+ "allow": [],
+ "viewports": [
+  {
+   "width": 1440,
+   "height": 900,
+   "load": "load",
+   "screens": 8,
+   "filled": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "motion": {
+    "elements": 42,
+    "css": 3,
+    "transitions": 0,
+    "scripted": 39,
+    "videos": 0,
+    "playingVideos": 0
+   },
+   "metrics": {
+    "viewport": {
+     "w": 1440,
+     "h": 900
+    },
+    "page": {
+     "height": 6737,
+     "screens": 7.5,
+     "words": 928,
+     "img": 36,
+     "video": 0,
+     "canvas": 0,
+     "svg": 0,
+     "sections": 8,
+     "horizontalOverflow": 0,
+     "overflowCulprits": [],
+     "uiFragments": 0,
+     "uiAbuse": false,
+     "realPictures": 23,
+     "videoCount": 0,
+     "uiPictures": 0,
+     "pictureSamples": [
+      "real-madrid-neon.jpg",
+      "600?grayscale",
+      "barcelona-mamba-neon.jpg",
+      "400?grayscale",
+      "liverpool-neon.jpg",
+      "600?grayscale",
+      "400?grayscale",
+      "real-madrid-neon.jpg"
+     ],
+     "blendText": 0,
+     "sideScrollers": 0,
+     "brokenImages": [],
+     "emoji": [],
+     "videosNoPoster": 0
+    },
+    "hero": {
+     "text": "FIND YOUR NEXT KIT.",
+     "words": 4,
+     "chars": 19,
+     "lines": 2,
+     "size": 77.8,
+     "vw": 5.4,
+     "font": "Barlow Condensed",
+     "weight": 700,
+     "tracking": -0.04,
+     "leading": 0.95,
+     "upper": true,
+     "italic": false,
+     "mono": false,
+     "align": "left",
+     "position": "left",
+     "widthRatio": 0.18,
+     "top": 295,
+     "tag": "h1",
+     "kind": "heading"
+    },
+    "h1": {
+     "text": "FIND YOUR NEXT KIT.",
+     "words": 4,
+     "lines": 2,
+     "size": 77.8,
+     "font": "Barlow Condensed"
+    },
+    "headings": [
+     {
+      "text": "FIND YOUR NEXT KIT.",
+      "words": 4,
+      "chars": 19,
+      "lines": 2,
+      "size": 77.8,
+      "vw": 5.4,
+      "font": "Barlow Condensed",
+      "weight": 700,
+      "tracking": -0.04,
+      "leading": 0.95,
+      "upper": true,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "left",
+      "widthRatio": 0.18,
+      "top": 295,
+      "tag": "h1",
+      "kind": "heading"
+     },
+     {
+      "text": "FEATURED KITS",
+      "words": 2,
+      "chars": 13,
+      "lines": 1,
+      "size": 64,
+      "vw": 4.4,
+      "font": "Anton",
+      "weight": 400,
+      "tracking": 0,
+      "leading": 0.9,
+      "upper": true,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "left",
+      "widthRatio": 0.24,
+      "top": 1015,
+      "tag": "h2",
+      "kind": "heading"
+     },
+     {
+      "text": "26/27 NEW SEASON KITS",
+      "words": 4,
+      "chars": 21,
+      "lines": 1,
+      "size": 64,
+      "vw": 4.4,
+      "font": "Anton",
+      "weight": 400,
+      "tracking": 0,
+      "leading": 0.9,
+      "upper": true,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "left",
+      "widthRatio": 0.4,
+      "top": 1829,
+      "tag": "h2",
+      "kind": "heading"
+     },
+     {
+      "text": "CHOOSE BY TEAM",
+      "words": 3,
+      "chars": 14,
+      "lines": 1,
+      "size": 64,
+      "vw": 4.4,
+      "font": "Anton",
+      "weight": 400,
+      "tracking": 0,
+      "leading": 0.9,
+      "upper": true,
+      "italic": false,
+      "mono": false,
+      "align": "center",
+      "position": "center",
+      "widthRatio": 0.47,
+      "top": 2643,
+      "tag": "h2",
+      "kind": "heading"
+     },
+     {
+      "text": "MATCH SHORTS",
+      "words": 2,
+      "chars": 12,
+      "lines": 1,
+      "size": 64,
+      "vw": 4.4,
+      "font": "Anton",
+      "weight": 400,
+      "tracking": 0,
+      "leading": 0.9,
+      "upper": true,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "left",
+      "widthRatio": 0.25,
+      "top": 3478,
+      "tag": "h2",
+      "kind": "heading"
+     },
+     {
+      "text": "TRACK PANTS",
+      "words": 2,
+      "chars": 11,
+      "lines": 1,
+      "size": 64,
+      "vw": 4.4,
+      "font": "Anton",
+      "weight": 400,
+      "tracking": 0,
+      "leading": 0.9,
+      "upper": true,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "left",
+      "widthRatio": 0.21,
+      "top": 4266,
+      "tag": "h2",
+      "kind": "heading"
+     },
+     {
+      "text": "CHOOSE YOUR QUALITY GRADE",
+      "words": 4,
+      "chars": 25,
+      "lines": 2,
+      "size": 70,
+      "vw": 4.9,
+      "font": "Anton",
+      "weight": 400,
+      "tracking": 0,
+      "leading": 0.9,
+      "upper": true,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "left",
+      "widthRatio": 0.55,
+      "top": 5055,
+      "tag": "h2",
+      "kind": "heading"
+     },
+     {
+      "text": "ORIGINAL",
+      "words": 1,
+      "chars": 8,
+      "lines": 1,
+      "size": 42,
+      "vw": 2.9,
+      "font": "Anton",
+      "weight": 400,
+      "tracking": 0,
+      "leading": 1,
+      "upper": true,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "left",
+      "widthRatio": 0.1,
+      "top": 5343,
+      "tag": "span",
+      "kind": "heading"
+     },
+     {
+      "text": "ATHLETIC",
+      "words": 1,
+      "chars": 8,
+      "lines": 1,
+      "size": 42,
+      "vw": 2.9,
+      "font": "Anton",
+      "weight": 400,
+      "tracking": 0,
+      "leading": 1,
+      "upper": true,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "left",
+      "widthRatio": 0.1,
+      "top": 5343,
+      "tag": "span",
+      "kind": "heading"
+     },
+     {
+      "text": "SHOWROOM",
+      "words": 1,
+      "chars": 8,
+      "lines": 1,
+      "size": 42,
+      "vw": 2.9,
+      "font": "Anton",
+      "weight": 400,
+      "tracking": 0,
+      "leading": 1,
+      "upper": true,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "right",
+      "widthRatio": 0.13,
+      "top": 5343,
+      "tag": "span",
+      "kind": "heading"
+     },
+     {
+      "text": "COMMUNITY DISPATCH & REVIEWS",
+      "words": 4,
+      "chars": 28,
+      "lines": 1,
+      "size": 56,
+      "vw": 3.9,
+      "font": "Anton",
+      "weight": 400,
+      "tracking": 0,
+      "leading": 0.9,
+      "upper": true,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "left",
+      "widthRatio": 0.48,
+      "top": 5862,
+      "tag": "h2",
+      "kind": "heading"
+     }
+    ],
+    "headingSummary": {
+     "count": 11,
+     "maxLines": 2,
+     "over2Lines": 0,
+     "statements": 0,
+     "centered": 1,
+     "medianWords": 2,
+     "mixedFontHeadings": 0
+    },
+    "type": {
+     "families": [
+      {
+       "family": "Hardbop",
+       "share": 0.82,
+       "mono": false
+      },
+      {
+       "family": "Material Symbols Outlined",
+       "share": 0.07,
+       "mono": true
+      },
+      {
+       "family": "Anton",
+       "share": 0.06,
+       "mono": false
+      },
+      {
+       "family": "Barlow",
+       "share": 0.02,
+       "mono": false
+      },
+      {
+       "family": "Bebas Neue",
+       "share": 0.01,
+       "mono": false
+      },
+      {
+       "family": "Barlow Condensed",
+       "share": 0.01,
+       "mono": false
+      }
+     ],
+     "familyCount": 6,
+     "sizes": [
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      22,
+      24,
+      26,
+      42,
+      56,
+      64,
+      70,
+      78
+     ],
+     "sizeCount": 21,
+     "notLoaded": [
+      "Hardbop"
+     ],
+     "body": {
+      "font": "Hardbop",
+      "size": 14,
+      "leading": 1.65,
+      "weight": 400,
+      "tracking": 0,
+      "contrast": 5.6
+     },
+     "measureChars": 53,
+     "max": {
+      "size": 77.8,
+      "vw": 5.4,
+      "font": "Barlow Condensed",
+      "text": "FIND YOUR"
+     },
+     "monoShare": 0.07,
+     "monoProseShare": 0.07,
+     "monoFamilies": [
+      "Material Symbols Outlined"
+     ],
+     "monoSamples": [
+      "search",
+      "person",
+      "chevron_left",
+      "chevron_right",
+      "chevron_left",
+      "chevron_right"
+     ],
+     "microLabels": 67,
+     "microLabelShare": 0.209,
+     "microSamples": [
+      "MOST DEMANDED",
+      "KV-041",
+      "TOP SELLER",
+      "KV-042",
+      "PAN-AFRICAN",
+      "KV-043"
+     ],
+     "upperShare": 0.46,
+     "centerShare": 0.13,
+     "smallText": 69
+    },
+    "eyebrows": [
+     {
+      "text": "MOST DEMANDED",
+      "above": "FEATURED KITS",
+      "upper": true,
+      "tracked": true,
+      "mono": false,
+      "pill": true,
+      "size": 10,
+      "top": 983
+     },
+     {
+      "text": "FUTURE REVEALS & PROTOTYPES",
+      "above": "26/27 NEW SEASON KITS",
+      "upper": true,
+      "tracked": true,
+      "mono": false,
+      "pill": false,
+      "size": 11,
+      "top": 1807
+     },
+     {
+      "text": "CLUB ARCHIVE DIRECTORY",
+      "above": "CHOOSE BY TEAM",
+      "upper": true,
+      "tracked": true,
+      "mono": false,
+      "pill": false,
+      "size": 11,
+      "top": 2621
+     },
+     {
+      "text": "STREETWEAR UNIFORM",
+      "above": "MATCH SHORTS",
+      "upper": true,
+      "tracked": true,
+      "mono": false,
+      "pill": false,
+      "size": 11,
+      "top": 3456
+     },
+     {
+      "text": "PRO TRAINING & MATCHDAY",
+      "above": "TRACK PANTS",
+      "upper": true,
+      "tracked": true,
+      "mono": false,
+      "pill": false,
+      "size": 11,
+      "top": 4244
+     },
+     {
+      "text": "ENGINEERING SPECS",
+      "above": "CHOOSE YOUR QUALITY GRADE",
+      "upper": true,
+      "tracked": true,
+      "mono": false,
+      "pill": false,
+      "size": 11,
+      "top": 5033
+     },
+     {
+      "text": "VERIFIED FOOTBALL COLLECTORS",
+      "above": "COMMUNITY DISPATCH & REVIEWS",
+      "upper": true,
+      "tracked": true,
+      "mono": false,
+      "pill": false,
+      "size": 11,
+      "top": 5840
+     }
+    ],
+    "numbered": [],
+    "color": {
+     "bodyBg": "#ffffff",
+     "bodyBgHsl": {
+      "h": 0,
+      "s": 0,
+      "l": 1
+     },
+     "dark": false,
+     "sectionBgs": [
+      {
+       "color": "#fbf9f5",
+       "top": 0,
+       "hsl": {
+        "h": 40,
+        "s": 0.43,
+        "l": 0.97
+       }
+      },
+      {
+       "color": "#18191b",
+       "top": 0,
+       "hsl": {
+        "h": 220,
+        "s": 0.06,
+        "l": 0.1
+       }
+      },
+      {
+       "color": "#f4f0e8",
+       "top": 900,
+       "hsl": {
+        "h": 40,
+        "s": 0.35,
+        "l": 0.93
+       }
+      },
+      {
+       "color": "#1a1918",
+       "top": 5734,
+       "hsl": {
+        "h": 30,
+        "s": 0.04,
+        "l": 0.1
+       }
+      },
+      {
+       "color": "#ece6dc",
+       "top": 6290,
+       "hsl": {
+        "h": 37,
+        "s": 0.3,
+        "l": 0.89
+       }
+      }
+     ],
+     "textColors": [
+      {
+       "color": "#ece6dc",
+       "share": 0.31
+      },
+      {
+       "color": "#635e59",
+       "share": 0.14
+      },
+      {
+       "color": "#1a1918",
+       "share": 0.13
+      },
+      {
+       "color": "#fbf9f5",
+       "share": 0.12
+      },
+      {
+       "color": "#a38a6d",
+       "share": 0.1
+      }
+     ],
+     "button": {
+      "bg": "#fbf9f5",
+      "hsl": {
+       "h": 40,
+       "s": 0.43,
+       "l": 0.97
+      },
+      "fg": "#1a1918"
+     },
+     "lowContrast": [
+      {
+       "text": "© 2025 KITVERSE. ALL RIGHTS RESERVED. TH",
+       "ratio": 3,
+       "need": 4.5,
+       "size": 13,
+       "fg": "#8c847b",
+       "bg": "#ece6dc"
+      },
+      {
+       "text": "PRIVACY",
+       "ratio": 3,
+       "need": 4.5,
+       "size": 11,
+       "fg": "#8c847b",
+       "bg": "#ece6dc"
+      },
+      {
+       "text": "TERMS",
+       "ratio": 3,
+       "need": 4.5,
+       "size": 11,
+       "fg": "#8c847b",
+       "bg": "#ece6dc"
+      },
+      {
+       "text": "DISPATCH",
+       "ratio": 3,
+       "need": 4.5,
+       "size": 11,
+       "fg": "#8c847b",
+       "bg": "#ece6dc"
+      },
+      {
+       "text": "INDEX",
+       "ratio": 3,
+       "need": 4.5,
+       "size": 11,
+       "fg": "#8c847b",
+       "bg": "#ece6dc"
+      },
+      {
+       "text": "LA LIGA",
+       "ratio": 3.2,
+       "need": 4.5,
+       "size": 10,
+       "fg": "#8c847b",
+       "bg": "#f4f0e8"
+      }
+     ]
+    },
+    "buttons": {
+     "count": 22,
+     "inHero": 1,
+     "radius": "pill",
+     "height": 32,
+     "withShadow": 0,
+     "withGradient": 0,
+     "mono": 0,
+     "upper": 22,
+     "heroLabels": [
+      "SHOP ALL KITS"
+     ]
+    },
+    "surfaces": {
+     "shadowStatic": 41,
+     "shadowOverlay": 1,
+     "shadowSamples": [
+      "div.w-[78vw].max-w-[300px] → rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0",
+      "div.w-[78vw].max-w-[300px] → rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0",
+      "div.w-[78vw].max-w-[300px] → rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0",
+      "div.w-[78vw].max-w-[300px] → rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0"
+     ],
+     "gradients": 0,
+     "scrims": 0,
+     "gradientSamples": [],
+     "gradientText": 0,
+     "hairlines": 14,
+     "hairlineSamples": [
+      "section.w-full.bg-[#FBF9F5] 1440px",
+      "section#shorts.w-full.bg-[#FBF9F5] 1440px",
+      "section#quality.w-full.bg-[#FBF9F5] 1440px",
+      "section.w-full.bg-[#1A1918] 1440px",
+      "div.flex.items-center 370px"
+     ],
+     "outlinedBoxes": 35,
+     "dashed": 0,
+     "blurred": 1,
+     "roundedBoxes": 43,
+     "boxRadius": 16,
+     "squareMedia": 1,
+     "roundedMedia": 16,
+     "mediaRadius": 12,
+     "textShadow": 0,
+     "cardRows": [
+      {
+       "count": 4,
+       "iconTopped": false,
+       "rounded": true,
+       "top": 1105
+      },
+      {
+       "count": 4,
+       "iconTopped": false,
+       "rounded": true,
+       "top": 1919
+      },
+      {
+       "count": 4,
+       "iconTopped": false,
+       "rounded": true,
+       "top": 3567
+      },
+      {
+       "count": 4,
+       "iconTopped": false,
+       "rounded": true,
+       "top": 4355
+      },
+      {
+       "count": 3,
+       "iconTopped": false,
+       "rounded": true,
+       "top": 5229
+      },
+      {
+       "count": 8,
+       "iconTopped": false,
+       "rounded": true,
+       "top": 5953
+      }
+     ]
+    },
+    "heroMedia": [
+     {
+      "type": "img",
+      "ratio": 0.08
+     },
+     {
+      "type": "img",
+      "ratio": 0.08
+     },
+     {
+      "type": "img",
+      "ratio": 0.08
+     },
+     {
+      "type": "img",
+      "ratio": 0.08
+     }
+    ],
+    "nav": {
+     "links": 6,
+     "fixed": true,
+     "height": 58,
+     "floatingPill": false,
+     "blur": false
+    },
+    "fontsLoaded": [
+     "anton",
+     "barlow",
+     "barlow condensed",
+     "bebas neue",
+     "inter",
+     "material symbols outlined"
+    ]
+   },
+   "layout": {
+    "viewport": {
+     "w": 1440,
+     "h": 900
+    },
+    "pageH": 6737,
+    "margins": {
+     "left": 24,
+     "right": 32
+    },
+    "sections": [
+     {
+      "sel": "section.home-hero-v2",
+      "tag": "section",
+      "top": 0,
+      "height": 900,
+      "words": 28,
+      "media": 7,
+      "middle": 229,
+      "heading": {
+       "text": "FIND YOUR",
+       "size": 78,
+       "tag": "h1"
+      },
+      "left": 24,
+      "right": 24,
+      "textLeft": 24,
+      "textRight": 24,
+      "fullBleed": false,
+      "footer": false,
+      "hero": true,
+      "continues": true,
+      "pinned": false
+     },
+     {
+      "sel": "section#featured.w-full.bg-[#F4F0E8]",
+      "tag": "section",
+      "top": 900,
+      "height": 826,
+      "words": 60,
+      "media": 4,
+      "middle": 58,
+      "heading": {
+       "text": "FEATURED KITS",
+       "size": 64,
+       "tag": "h2"
+      },
+      "left": 32,
+      "right": 32,
+      "textLeft": 32,
+      "textRight": 40,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": true,
+      "pinned": false
+     },
+     {
+      "sel": "section.w-full.bg-[#FBF9F5]",
+      "tag": "section",
+      "top": 1726,
+      "height": 814,
+      "words": 63,
+      "media": 4,
+      "middle": 58,
+      "heading": {
+       "text": "26/27 NEW SEASON KITS",
+       "size": 64,
+       "tag": "h2"
+      },
+      "left": 32,
+      "right": 32,
+      "textLeft": 32,
+      "textRight": 40,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": true,
+      "pinned": false
+     },
+     {
+      "sel": "section#teams.w-full.bg-[#F4F0E8]",
+      "tag": "section",
+      "top": 2541,
+      "height": 834,
+      "words": 65,
+      "media": 0,
+      "middle": 99,
+      "heading": {
+       "text": "CHOOSE BY TEAM",
+       "size": 64,
+       "tag": "h2"
+      },
+      "left": 171,
+      "right": 174,
+      "textLeft": 171,
+      "textRight": 174,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": true,
+      "pinned": false
+     },
+     {
+      "sel": "section#shorts.w-full.bg-[#FBF9F5]",
+      "tag": "section",
+      "top": 3375,
+      "height": 789,
+      "words": 66,
+      "media": 4,
+      "middle": 50,
+      "heading": {
+       "text": "MATCH SHORTS",
+       "size": 64,
+       "tag": "h2"
+      },
+      "left": 32,
+      "right": 32,
+      "textLeft": 32,
+      "textRight": 40,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": true,
+      "pinned": false
+     },
+     {
+      "sel": "section#trackpants.w-full.bg-[#F4F0E8]",
+      "tag": "section",
+      "top": 4164,
+      "height": 788,
+      "words": 68,
+      "media": 4,
+      "middle": 50,
+      "heading": {
+       "text": "TRACK PANTS",
+       "size": 64,
+       "tag": "h2"
+      },
+      "left": 32,
+      "right": 32,
+      "textLeft": 32,
+      "textRight": 40,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": true,
+      "pinned": false
+     },
+     {
+      "sel": "section#quality.w-full.bg-[#FBF9F5]",
+      "tag": "section",
+      "top": 4952,
+      "height": 782,
+      "words": 157,
+      "media": 0,
+      "middle": 82,
+      "heading": {
+       "text": "CHOOSE YOUR",
+       "size": 70,
+       "tag": "h2"
+      },
+      "left": 32,
+      "right": 50,
+      "textLeft": 32,
+      "textRight": 50,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": true,
+      "pinned": false
+     },
+     {
+      "sel": "section.w-full.bg-[#1A1918]",
+      "tag": "section",
+      "top": 5734,
+      "height": 555,
+      "words": 173,
+      "media": 0,
+      "middle": 16,
+      "heading": {
+       "text": "COMMUNITY DISPATCH & REVIEWS",
+       "size": 56,
+       "tag": "h2"
+      },
+      "left": 0,
+      "right": 0,
+      "textLeft": 0,
+      "textRight": 0,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": true,
+      "pinned": false
+     },
+     {
+      "sel": "footer#footer.w-full.bg-[#ECE6DC]",
+      "tag": "footer",
+      "top": 6290,
+      "height": 448,
+      "words": 92,
+      "media": 0,
+      "middle": 67,
+      "heading": {
+       "text": "KITVERSE",
+       "size": 26,
+       "tag": "span"
+      },
+      "left": 168,
+      "right": 168,
+      "textLeft": 168,
+      "textRight": 168,
+      "fullBleed": false,
+      "footer": true,
+      "hero": false,
+      "continues": false,
+      "pinned": false
+     }
+    ],
+    "gaps": [],
+    "h1s": [
+     {
+      "text": "FIND YOUR NEXT KIT.",
+      "size": 78,
+      "top": 295,
+      "firstScreen": true
+     }
+    ],
+    "edgeText": [],
+    "edges": [
+     {
+      "x": 32,
+      "n": 6
+     },
+     {
+      "x": 393,
+      "n": 5
+     },
+     {
+      "x": 45,
+      "n": 4
+     },
+     {
+      "x": 745,
+      "n": 4
+     },
+     {
+      "x": 1095,
+      "n": 4
+     },
+     {
+      "x": 410,
+      "n": 3
+     },
+     {
+      "x": 0,
+      "n": 1
+     },
+     {
+      "x": 128,
+      "n": 1
+     },
+     {
+      "x": 837,
+      "n": 1
+     },
+     {
+      "x": 853,
+      "n": 1
+     },
+     {
+      "x": 1281,
+      "n": 1
+     }
+    ],
+    "leftBlocks": 31,
+    "bodySize": 14,
+    "stage": false,
+    "explains": true,
+    "slivers": [],
+    "voidShare": 0.13,
+    "voidBox": {
+     "x": 0,
+     "y": 660,
+     "w": 1440,
+     "h": 120
+    }
+   },
+   "app": null,
+   "consoleErrors": []
+  },
+  {
+   "width": 768,
+   "height": 1024,
+   "load": "load",
+   "screens": 9,
+   "filled": [
+    1,
+    1,
+    1,
+    1,
+    0.95,
+    0.95,
+    0.95,
+    0.95,
+    0.95
+   ],
+   "motion": {
+    "elements": 49,
+    "css": 3,
+    "transitions": 0,
+    "scripted": 46,
+    "videos": 0,
+    "playingVideos": 0
+   },
+   "metrics": {
+    "viewport": {
+     "w": 768,
+     "h": 1024
+    },
+    "page": {
+     "height": 9209,
+     "screens": 9,
+     "words": 929,
+     "img": 36,
+     "video": 0,
+     "canvas": 0,
+     "svg": 0,
+     "sections": 8,
+     "horizontalOverflow": 0,
+     "overflowCulprits": [],
+     "uiFragments": 0,
+     "uiAbuse": false,
+     "realPictures": 23,
+     "videoCount": 0,
+     "uiPictures": 0,
+     "pictureSamples": [
+      "real-madrid-neon.jpg",
+      "600?grayscale",
+      "barcelona-mamba-neon.jpg",
+      "400?grayscale",
+      "liverpool-neon.jpg",
+      "600?grayscale",
+      "400?grayscale",
+      "real-madrid-neon.jpg"
+     ],
+     "blendText": 0,
+     "sideScrollers": 0,
+     "brokenImages": [],
+     "emoji": [],
+     "videosNoPoster": 0
+    },
+    "hero": {
+     "text": "FIND YOUR NEXT KIT.",
+     "words": 4,
+     "chars": 19,
+     "lines": 2,
+     "size": 53.8,
+     "vw": 7,
+     "font": "Barlow Condensed",
+     "weight": 700,
+     "tracking": -0.04,
+     "leading": 0.95,
+     "upper": true,
+     "italic": false,
+     "mono": false,
+     "align": "left",
+     "position": "left",
+     "widthRatio": 0.23,
+     "top": 380,
+     "tag": "h1",
+     "kind": "heading"
+    },
+    "h1": {
+     "text": "KITVERSE",
+     "words": 1,
+     "lines": 1,
+     "size": 52,
+     "font": "Inter"
+    },
+    "headings": [
+     {
+      "text": "KITVERSE",
+      "words": 1,
+      "chars": 8,
+      "lines": 1,
+      "size": 52,
+      "vw": 6.8,
+      "font": "Inter",
+      "weight": 850,
+      "tracking": -0.04,
+      "leading": 1,
+      "upper": true,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "center",
+      "widthRatio": 0.32,
+      "top": -562,
+      "tag": "h1",
+      "kind": "heading"
+     },
+     {
+      "text": "FIND YOUR NEXT KIT.",
+      "words": 4,
+      "chars": 19,
+      "lines": 2,
+      "size": 53.8,
+      "vw": 7,
+      "font": "Barlow Condensed",
+      "weight": 700,
+      "tracking": -0.04,
+      "leading": 0.95,
+      "upper": true,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "left",
+      "widthRatio": 0.23,
+      "top": 380,
+      "tag": "h1",
+      "kind": "heading"
+     },
+     {
+      "text": "FEATURED KITS",
+      "words": 2,
+      "chars": 13,
+      "lines": 1,
+      "size": 56,
+      "vw": 7.3,
+      "font": "Anton",
+      "weight": 400,
+      "tracking": 0,
+      "leading": 0.9,
+      "upper": true,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "left",
+      "widthRatio": 0.39,
+      "top": 1115,
+      "tag": "h2",
+      "kind": "heading"
+     },
+     {
+      "text": "26/27 NEW SEASON KITS",
+      "words": 4,
+      "chars": 21,
+      "lines": 1,
+      "size": 56,
+      "vw": 7.3,
+      "font": "Anton",
+      "weight": 400,
+      "tracking": 0,
+      "leading": 0.9,
+      "upper": true,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "left",
+      "widthRatio": 0.66,
+      "top": 2459,
+      "tag": "h2",
+      "kind": "heading"
+     },
+     {
+      "text": "CHOOSE BY TEAM",
+      "words": 3,
+      "chars": 14,
+      "lines": 1,
+      "size": 56,
+      "vw": 7.3,
+      "font": "Anton",
+      "weight": 400,
+      "tracking": 0,
+      "leading": 0.9,
+      "upper": true,
+      "italic": false,
+      "mono": false,
+      "align": "center",
+      "position": "center",
+      "widthRatio": 0.88,
+      "top": 3810,
+      "tag": "h2",
+      "kind": "heading"
+     },
+     {
+      "text": "MATCH SHORTS",
+      "words": 2,
+      "chars": 12,
+      "lines": 1,
+      "size": 56,
+      "vw": 7.3,
+      "font": "Anton",
+      "weight": 400,
+      "tracking": 0,
+      "leading": 0.9,
+      "upper": true,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "left",
+      "widthRatio": 0.41,
+      "top": 4556,
+      "tag": "h2",
+      "kind": "heading"
+     },
+     {
+      "text": "TRACK PANTS",
+      "words": 2,
+      "chars": 11,
+      "lines": 1,
+      "size": 56,
+      "vw": 7.3,
+      "font": "Anton",
+      "weight": 400,
+      "tracking": 0,
+      "leading": 0.9,
+      "upper": true,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "left",
+      "widthRatio": 0.35,
+      "top": 5848,
+      "tag": "h2",
+      "kind": "heading"
+     },
+     {
+      "text": "CHOOSE YOUR QUALITY GRADE",
+      "words": 4,
+      "chars": 25,
+      "lines": 2,
+      "size": 60,
+      "vw": 7.8,
+      "font": "Anton",
+      "weight": 400,
+      "tracking": 0,
+      "leading": 0.9,
+      "upper": true,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "center",
+      "widthRatio": 0.92,
+      "top": 7150,
+      "tag": "h2",
+      "kind": "heading"
+     },
+     {
+      "text": "ATHLETIC",
+      "words": 1,
+      "chars": 8,
+      "lines": 1,
+      "size": 42,
+      "vw": 5.5,
+      "font": "Anton",
+      "weight": 400,
+      "tracking": 0,
+      "leading": 1,
+      "upper": true,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "center",
+      "widthRatio": 0.18,
+      "top": 7508,
+      "tag": "span",
+      "kind": "heading"
+     },
+     {
+      "text": "ORIGINAL",
+      "words": 1,
+      "chars": 8,
+      "lines": 1,
+      "size": 42,
+      "vw": 5.5,
+      "font": "Anton",
+      "weight": 400,
+      "tracking": 0,
+      "leading": 1,
+      "upper": true,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "left",
+      "widthRatio": 0.18,
+      "top": 7536,
+      "tag": "span",
+      "kind": "heading"
+     },
+     {
+      "text": "SHOWROOM",
+      "words": 1,
+      "chars": 8,
+      "lines": 1,
+      "size": 42,
+      "vw": 5.5,
+      "font": "Anton",
+      "weight": 400,
+      "tracking": 0,
+      "leading": 1,
+      "upper": true,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "right",
+      "widthRatio": 0.24,
+      "top": 7538,
+      "tag": "span",
+      "kind": "heading"
+     },
+     {
+      "text": "COMMUNITY DISPATCH & REVIEWS",
+      "words": 4,
+      "chars": 28,
+      "lines": 2,
+      "size": 56,
+      "vw": 7.3,
+      "font": "Anton",
+      "weight": 400,
+      "tracking": 0,
+      "leading": 0.9,
+      "upper": true,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "left",
+      "widthRatio": 0.64,
+      "top": 8196,
+      "tag": "h2",
+      "kind": "heading"
+     },
+     {
+      "text": "KITVERSE",
+      "words": 1,
+      "chars": 8,
+      "lines": 1,
+      "size": 26,
+      "vw": 3.4,
+      "font": "Anton",
+      "weight": 400,
+      "tracking": 0.05,
+      "leading": 1,
+      "upper": true,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "left",
+      "widthRatio": 0.13,
+      "top": 8716,
+      "tag": "span",
+      "kind": "heading"
+     }
+    ],
+    "headingSummary": {
+     "count": 13,
+     "maxLines": 2,
+     "over2Lines": 0,
+     "statements": 0,
+     "centered": 1,
+     "medianWords": 2,
+     "mixedFontHeadings": 0
+    },
+    "type": {
+     "families": [
+      {
+       "family": "Hardbop",
+       "share": 0.82,
+       "mono": false
+      },
+      {
+       "family": "Material Symbols Outlined",
+       "share": 0.07,
+       "mono": true
+      },
+      {
+       "family": "Anton",
+       "share": 0.06,
+       "mono": false
+      },
+      {
+       "family": "Barlow",
+       "share": 0.02,
+       "mono": false
+      },
+      {
+       "family": "Bebas Neue",
+       "share": 0.01,
+       "mono": false
+      },
+      {
+       "family": "Barlow Condensed",
+       "share": 0.01,
+       "mono": false
+      }
+     ],
+     "familyCount": 7,
+     "sizes": [
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      22,
+      23,
+      24,
+      26,
+      42,
+      52,
+      54,
+      56,
+      60
+     ],
+     "sizeCount": 22,
+     "notLoaded": [
+      "Hardbop"
+     ],
+     "body": {
+      "font": "Hardbop",
+      "size": 14,
+      "leading": 1.65,
+      "weight": 400,
+      "tracking": 0,
+      "contrast": 5.6
+     },
+     "measureChars": 53,
+     "max": {
+      "size": 60,
+      "vw": 7.8,
+      "font": "Anton",
+      "text": "CHOOSE YOURQUALITY GRADE"
+     },
+     "monoShare": 0.07,
+     "monoProseShare": 0.07,
+     "monoFamilies": [
+      "Material Symbols Outlined"
+     ],
+     "monoSamples": [
+      "search",
+      "person",
+      "chevron_left",
+      "chevron_right",
+      "chevron_left",
+      "chevron_right"
+     ],
+     "microLabels": 67,
+     "microLabelShare": 0.209,
+     "microSamples": [
+      "MOST DEMANDED",
+      "KV-041",
+      "TOP SELLER",
+      "KV-042",
+      "PAN-AFRICAN",
+      "KV-043"
+     ],
+     "upperShare": 0.46,
+     "centerShare": 0.13,
+     "smallText": 69
+    },
+    "eyebrows": [
+     {
+      "text": "MOST DEMANDED",
+      "above": "FEATURED KITS",
+      "upper": true,
+      "tracked": true,
+      "mono": false,
+      "pill": true,
+      "size": 10,
+      "top": 1083
+     },
+     {
+      "text": "FUTURE REVEALS & PROTOTYPES",
+      "above": "26/27 NEW SEASON KITS",
+      "upper": true,
+      "tracked": true,
+      "mono": false,
+      "pill": false,
+      "size": 11,
+      "top": 2437
+     },
+     {
+      "text": "CLUB ARCHIVE DIRECTORY",
+      "above": "CHOOSE BY TEAM",
+      "upper": true,
+      "tracked": true,
+      "mono": false,
+      "pill": false,
+      "size": 11,
+      "top": 3788
+     },
+     {
+      "text": "STREETWEAR UNIFORM",
+      "above": "MATCH SHORTS",
+      "upper": true,
+      "tracked": true,
+      "mono": false,
+      "pill": false,
+      "size": 11,
+      "top": 4534
+     },
+     {
+      "text": "PRO TRAINING & MATCHDAY",
+      "above": "TRACK PANTS",
+      "upper": true,
+      "tracked": true,
+      "mono": false,
+      "pill": false,
+      "size": 11,
+      "top": 5826
+     },
+     {
+      "text": "ENGINEERING SPECS",
+      "above": "CHOOSE YOUR QUALITY GRADE",
+      "upper": true,
+      "tracked": true,
+      "mono": false,
+      "pill": false,
+      "size": 11,
+      "top": 7128
+     },
+     {
+      "text": "VERIFIED FOOTBALL COLLECTORS",
+      "above": "COMMUNITY DISPATCH & REVIEWS",
+      "upper": true,
+      "tracked": true,
+      "mono": false,
+      "pill": false,
+      "size": 11,
+      "top": 8174
+     }
+    ],
+    "numbered": [],
+    "color": {
+     "bodyBg": "#ffffff",
+     "bodyBgHsl": {
+      "h": 0,
+      "s": 0,
+      "l": 1
+     },
+     "dark": false,
+     "sectionBgs": [
+      {
+       "color": "#000000",
+       "top": -1024,
+       "hsl": {
+        "h": 0,
+        "s": 0,
+        "l": 0
+       }
+      },
+      {
+       "color": "#fbf9f5",
+       "top": 0,
+       "hsl": {
+        "h": 40,
+        "s": 0.43,
+        "l": 0.97
+       }
+      },
+      {
+       "color": "#18191b",
+       "top": 0,
+       "hsl": {
+        "h": 220,
+        "s": 0.06,
+        "l": 0.1
+       }
+      },
+      {
+       "color": "#f4f0e8",
+       "top": 1024,
+       "hsl": {
+        "h": 40,
+        "s": 0.35,
+        "l": 0.93
+       }
+      },
+      {
+       "color": "#1a1918",
+       "top": 8071,
+       "hsl": {
+        "h": 30,
+        "s": 0.04,
+        "l": 0.1
+       }
+      },
+      {
+       "color": "#ece6dc",
+       "top": 8658,
+       "hsl": {
+        "h": 37,
+        "s": 0.3,
+        "l": 0.89
+       }
+      }
+     ],
+     "textColors": [
+      {
+       "color": "#ece6dc",
+       "share": 0.31
+      },
+      {
+       "color": "#635e59",
+       "share": 0.14
+      },
+      {
+       "color": "#1a1918",
+       "share": 0.13
+      },
+      {
+       "color": "#fbf9f5",
+       "share": 0.12
+      },
+      {
+       "color": "#a38a6d",
+       "share": 0.1
+      }
+     ],
+     "button": {
+      "bg": "#fbf9f5",
+      "hsl": {
+       "h": 40,
+       "s": 0.43,
+       "l": 0.97
+      },
+      "fg": "#1a1918"
+     },
+     "lowContrast": [
+      {
+       "text": "LA LIGA",
+       "ratio": 3.2,
+       "need": 4.5,
+       "size": 10,
+       "fg": "#8c847b",
+       "bg": "#f4f0e8"
+      },
+      {
+       "text": "LA LIGA",
+       "ratio": 3.2,
+       "need": 4.5,
+       "size": 10,
+       "fg": "#8c847b",
+       "bg": "#f4f0e8"
+      },
+      {
+       "text": "PREMIER LEAGUE",
+       "ratio": 3.2,
+       "need": 4.5,
+       "size": 10,
+       "fg": "#8c847b",
+       "bg": "#f4f0e8"
+      },
+      {
+       "text": "PREMIER LEAGUE",
+       "ratio": 3.2,
+       "need": 4.5,
+       "size": 10,
+       "fg": "#8c847b",
+       "bg": "#f4f0e8"
+      },
+      {
+       "text": "PREMIER LEAGUE",
+       "ratio": 3.2,
+       "need": 4.5,
+       "size": 10,
+       "fg": "#8c847b",
+       "bg": "#f4f0e8"
+      },
+      {
+       "text": "PREMIER LEAGUE",
+       "ratio": 3.2,
+       "need": 4.5,
+       "size": 10,
+       "fg": "#8c847b",
+       "bg": "#f4f0e8"
+      }
+     ]
+    },
+    "buttons": {
+     "count": 22,
+     "inHero": 1,
+     "radius": "pill",
+     "height": 32,
+     "withShadow": 0,
+     "withGradient": 0,
+     "mono": 0,
+     "upper": 22,
+     "heroLabels": [
+      "SHOP ALL KITS"
+     ]
+    },
+    "surfaces": {
+     "shadowStatic": 41,
+     "shadowOverlay": 1,
+     "shadowSamples": [
+      "div.w-[78vw].max-w-[300px] → rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0",
+      "div.w-[78vw].max-w-[300px] → rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0",
+      "div.w-[78vw].max-w-[300px] → rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0",
+      "div.w-[78vw].max-w-[300px] → rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0"
+     ],
+     "gradients": 0,
+     "scrims": 0,
+     "gradientSamples": [],
+     "gradientText": 0,
+     "hairlines": 14,
+     "hairlineSamples": [
+      "section.w-full.bg-[#FBF9F5] 768px",
+      "section#shorts.w-full.bg-[#FBF9F5] 768px",
+      "section#quality.w-full.bg-[#FBF9F5] 768px",
+      "section.w-full.bg-[#1A1918] 768px",
+      "div.flex.items-center 370px"
+     ],
+     "outlinedBoxes": 35,
+     "dashed": 0,
+     "blurred": 1,
+     "roundedBoxes": 43,
+     "boxRadius": 16,
+     "squareMedia": 1,
+     "roundedMedia": 16,
+     "mediaRadius": 12,
+     "textShadow": 0,
+     "cardRows": [
+      {
+       "count": 4,
+       "iconTopped": false,
+       "rounded": true,
+       "top": 1197
+      },
+      {
+       "count": 4,
+       "iconTopped": false,
+       "rounded": true,
+       "top": 2541
+      },
+      {
+       "count": 4,
+       "iconTopped": false,
+       "rounded": true,
+       "top": 4638
+      },
+      {
+       "count": 4,
+       "iconTopped": false,
+       "rounded": true,
+       "top": 5931
+      },
+      {
+       "count": 3,
+       "iconTopped": false,
+       "rounded": true,
+       "top": 7384
+      },
+      {
+       "count": 8,
+       "iconTopped": false,
+       "rounded": true,
+       "top": 8337
+      }
+     ]
+    },
+    "heroMedia": [],
+    "nav": {
+     "links": 6,
+     "fixed": true,
+     "height": 58,
+     "floatingPill": false,
+     "blur": false
+    },
+    "fontsLoaded": [
+     "anton",
+     "barlow",
+     "barlow condensed",
+     "bebas neue",
+     "inter",
+     "material symbols outlined"
+    ]
+   },
+   "layout": {
+    "viewport": {
+     "w": 768,
+     "h": 1024
+    },
+    "pageH": 9209,
+    "margins": {
+     "left": 24,
+     "right": 32
+    },
+    "sections": [
+     {
+      "sel": "section.home-hero-v2",
+      "tag": "section",
+      "top": 0,
+      "height": 1024,
+      "words": 28,
+      "media": 7,
+      "middle": 0,
+      "heading": {
+       "text": "FIND YOUR",
+       "size": 54,
+       "tag": "h1"
+      },
+      "left": 0,
+      "right": 0,
+      "textLeft": 24,
+      "textRight": 24,
+      "fullBleed": false,
+      "footer": false,
+      "hero": true,
+      "continues": true,
+      "pinned": false
+     },
+     {
+      "sel": "section#featured.w-full.bg-[#F4F0E8]",
+      "tag": "section",
+      "top": 1024,
+      "height": 1356,
+      "words": 60,
+      "media": 4,
+      "middle": 58,
+      "heading": {
+       "text": "FEATURED KITS",
+       "size": 56,
+       "tag": "h2"
+      },
+      "left": 32,
+      "right": 32,
+      "textLeft": 32,
+      "textRight": 40,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": true,
+      "pinned": false
+     },
+     {
+      "sel": "section.w-full.bg-[#FBF9F5]",
+      "tag": "section",
+      "top": 2380,
+      "height": 1344,
+      "words": 63,
+      "media": 4,
+      "middle": 0,
+      "heading": {
+       "text": "26/27 NEW SEASON KITS",
+       "size": 56,
+       "tag": "h2"
+      },
+      "left": 32,
+      "right": 32,
+      "textLeft": 32,
+      "textRight": 40,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": true,
+      "pinned": false
+     },
+     {
+      "sel": "section#teams.w-full.bg-[#F4F0E8]",
+      "tag": "section",
+      "top": 3724,
+      "height": 753,
+      "words": 65,
+      "media": 0,
+      "middle": 0,
+      "heading": {
+       "text": "CHOOSE BY TEAM",
+       "size": 56,
+       "tag": "h2"
+      },
+      "left": 29,
+      "right": 28,
+      "textLeft": 29,
+      "textRight": 28,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": true,
+      "pinned": false
+     },
+     {
+      "sel": "section#shorts.w-full.bg-[#FBF9F5]",
+      "tag": "section",
+      "top": 4477,
+      "height": 1294,
+      "words": 66,
+      "media": 4,
+      "middle": 50,
+      "heading": {
+       "text": "MATCH SHORTS",
+       "size": 56,
+       "tag": "h2"
+      },
+      "left": 32,
+      "right": 32,
+      "textLeft": 32,
+      "textRight": 40,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": true,
+      "pinned": false
+     },
+     {
+      "sel": "section#trackpants.w-full.bg-[#F4F0E8]",
+      "tag": "section",
+      "top": 5770,
+      "height": 1293,
+      "words": 68,
+      "media": 4,
+      "middle": 50,
+      "heading": {
+       "text": "TRACK PANTS",
+       "size": 56,
+       "tag": "h2"
+      },
+      "left": 32,
+      "right": 32,
+      "textLeft": 32,
+      "textRight": 40,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": true,
+      "pinned": false
+     },
+     {
+      "sel": "section#quality.w-full.bg-[#FBF9F5]",
+      "tag": "section",
+      "top": 7063,
+      "height": 1008,
+      "words": 155,
+      "media": 0,
+      "middle": 0,
+      "heading": {
+       "text": "CHOOSE YOUR",
+       "size": 60,
+       "tag": "h2"
+      },
+      "left": 32,
+      "right": 32,
+      "textLeft": 32,
+      "textRight": 32,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": true,
+      "pinned": false
+     },
+     {
+      "sel": "section.w-full.bg-[#1A1918]",
+      "tag": "section",
+      "top": 8071,
+      "height": 586,
+      "words": 89,
+      "media": 0,
+      "middle": 0,
+      "heading": {
+       "text": "COMMUNITY DISPATCH & REVIEWS",
+       "size": 56,
+       "tag": "h2"
+      },
+      "left": 0,
+      "right": 36,
+      "textLeft": 0,
+      "textRight": 36,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": true,
+      "pinned": false
+     },
+     {
+      "sel": "footer#footer.w-full.bg-[#ECE6DC]",
+      "tag": "footer",
+      "top": 8658,
+      "height": 551,
+      "words": 92,
+      "media": 0,
+      "middle": 32,
+      "heading": {
+       "text": "KITVERSE",
+       "size": 26,
+       "tag": "span"
+      },
+      "left": 62,
+      "right": 54,
+      "textLeft": 62,
+      "textRight": 54,
+      "fullBleed": false,
+      "footer": true,
+      "hero": false,
+      "continues": false,
+      "pinned": false
+     }
+    ],
+    "gaps": [],
+    "h1s": [
+     {
+      "text": "FIND YOUR NEXT KIT.",
+      "size": 54,
+      "top": 380,
+      "firstScreen": true
+     }
+    ],
+    "edgeText": [],
+    "edges": [
+     {
+      "x": 24,
+      "n": 8
+     },
+     {
+      "x": 45,
+      "n": 8
+     },
+     {
+      "x": 409,
+      "n": 8
+     },
+     {
+      "x": 134,
+      "n": 3
+     },
+     {
+      "x": 0,
+      "n": 1
+     },
+     {
+      "x": 369,
+      "n": 1
+     }
+    ],
+    "leftBlocks": 29,
+    "bodySize": 14,
+    "stage": false,
+    "explains": true,
+    "slivers": [],
+    "voidShare": 0,
+    "voidBox": null
+   },
+   "app": null,
+   "consoleErrors": []
+  },
+  {
+   "width": 390,
+   "height": 844,
+   "load": "load",
+   "screens": 10,
+   "filled": [
+    1,
+    1,
+    1,
+    0.96,
+    0.85,
+    0.9,
+    1,
+    1,
+    1,
+    0.94
+   ],
+   "motion": {
+    "elements": 52,
+    "css": 3,
+    "transitions": 0,
+    "scripted": 49,
+    "videos": 0,
+    "playingVideos": 0
+   },
+   "metrics": {
+    "viewport": {
+     "w": 390,
+     "h": 844
+    },
+    "page": {
+     "height": 8156,
+     "screens": 9.7,
+     "words": 927,
+     "img": 36,
+     "video": 0,
+     "canvas": 0,
+     "svg": 0,
+     "sections": 8,
+     "horizontalOverflow": 0,
+     "overflowCulprits": [],
+     "uiFragments": 0,
+     "uiAbuse": false,
+     "realPictures": 23,
+     "videoCount": 0,
+     "uiPictures": 0,
+     "pictureSamples": [
+      "real-madrid-neon.jpg",
+      "600?grayscale",
+      "barcelona-mamba-neon.jpg",
+      "400?grayscale",
+      "liverpool-neon.jpg",
+      "600?grayscale",
+      "400?grayscale",
+      "real-madrid-neon.jpg"
+     ],
+     "blendText": 0,
+     "sideScrollers": 4,
+     "brokenImages": [],
+     "emoji": [],
+     "videosNoPoster": 0
+    },
+    "hero": {
+     "text": "FIND YOUR NEXT KIT.",
+     "words": 4,
+     "chars": 19,
+     "lines": 2,
+     "size": 44,
+     "vw": 11.3,
+     "font": "Barlow Condensed",
+     "weight": 700,
+     "tracking": -0.04,
+     "leading": 0.95,
+     "upper": true,
+     "italic": false,
+     "mono": false,
+     "align": "left",
+     "position": "left",
+     "widthRatio": 0.38,
+     "top": 302,
+     "tag": "h1",
+     "kind": "heading"
+    },
+    "h1": {
+     "text": "KITVERSE",
+     "words": 1,
+     "lines": 1,
+     "size": 32,
+     "font": "Inter"
+    },
+    "headings": [
+     {
+      "text": "KITVERSE",
+      "words": 1,
+      "chars": 8,
+      "lines": 1,
+      "size": 32,
+      "vw": 8.2,
+      "font": "Inter",
+      "weight": 850,
+      "tracking": -0.04,
+      "leading": 1,
+      "upper": true,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "center",
+      "widthRatio": 0.39,
+      "top": -462,
+      "tag": "h1",
+      "kind": "heading"
+     },
+     {
+      "text": "KITVERSE",
+      "words": 1,
+      "chars": 8,
+      "lines": 1,
+      "size": 22,
+      "vw": 5.6,
+      "font": "Anton",
+      "weight": 400,
+      "tracking": 0.05,
+      "leading": 1,
+      "upper": true,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "left",
+      "widthRatio": 0.21,
+      "top": 32,
+      "tag": "a",
+      "kind": "heading"
+     },
+     {
+      "text": "FIND YOUR NEXT KIT.",
+      "words": 4,
+      "chars": 19,
+      "lines": 2,
+      "size": 44,
+      "vw": 11.3,
+      "font": "Barlow Condensed",
+      "weight": 700,
+      "tracking": -0.04,
+      "leading": 0.95,
+      "upper": true,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "left",
+      "widthRatio": 0.38,
+      "top": 302,
+      "tag": "h1",
+      "kind": "heading"
+     },
+     {
+      "text": "FEATURED KITS",
+      "words": 2,
+      "chars": 13,
+      "lines": 1,
+      "size": 40,
+      "vw": 10.3,
+      "font": "Anton",
+      "weight": 400,
+      "tracking": 0,
+      "leading": 0.9,
+      "upper": true,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "center",
+      "widthRatio": 0.92,
+      "top": 935,
+      "tag": "h2",
+      "kind": "heading"
+     },
+     {
+      "text": "REAL MADRID",
+      "words": 2,
+      "chars": 11,
+      "lines": 1,
+      "size": 22,
+      "vw": 5.6,
+      "font": "Anton",
+      "weight": 400,
+      "tracking": 0.025,
+      "leading": 1.2,
+      "upper": true,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "left",
+      "widthRatio": 0.29,
+      "top": 1417,
+      "tag": "h3",
+      "kind": "heading"
+     },
+     {
+      "text": "ARSENAL FC",
+      "words": 2,
+      "chars": 10,
+      "lines": 1,
+      "size": 22,
+      "vw": 5.6,
+      "font": "Anton",
+      "weight": 400,
+      "tracking": 0.025,
+      "leading": 1.2,
+      "upper": true,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "right",
+      "widthRatio": 0.26,
+      "top": 1417,
+      "tag": "h3",
+      "kind": "heading"
+     },
+     {
+      "text": "LIVERPOOL FC",
+      "words": 2,
+      "chars": 12,
+      "lines": 1,
+      "size": 22,
+      "vw": 5.6,
+      "font": "Anton",
+      "weight": 400,
+      "tracking": 0.025,
+      "leading": 1.2,
+      "upper": true,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "right",
+      "widthRatio": 0.3,
+      "top": 1417,
+      "tag": "h3",
+      "kind": "heading"
+     },
+     {
+      "text": "AC MILAN",
+      "words": 2,
+      "chars": 8,
+      "lines": 1,
+      "size": 22,
+      "vw": 5.6,
+      "font": "Anton",
+      "weight": 400,
+      "tracking": 0.025,
+      "leading": 1.2,
+      "upper": true,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "right",
+      "widthRatio": 0.21,
+      "top": 1417,
+      "tag": "h3",
+      "kind": "heading"
+     },
+     {
+      "text": "26/27 NEW SEASON KITS",
+      "words": 4,
+      "chars": 21,
+      "lines": 2,
+      "size": 40,
+      "vw": 10.3,
+      "font": "Anton",
+      "weight": 400,
+      "tracking": 0,
+      "leading": 0.9,
+      "upper": true,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "center",
+      "widthRatio": 0.92,
+      "top": 1695,
+      "tag": "h2",
+      "kind": "heading"
+     },
+     {
+      "text": "FC BARCELONA",
+      "words": 2,
+      "chars": 12,
+      "lines": 1,
+      "size": 22,
+      "vw": 5.6,
+      "font": "Anton",
+      "weight": 400,
+      "tracking": 0.025,
+      "leading": 1.2,
+      "upper": true,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "left",
+      "widthRatio": 0.32,
+      "top": 2213,
+      "tag": "h3",
+      "kind": "heading"
+     },
+     {
+      "text": "INTER MILAN",
+      "words": 2,
+      "chars": 11,
+      "lines": 1,
+      "size": 22,
+      "vw": 5.6,
+      "font": "Anton",
+      "weight": 400,
+      "tracking": 0.025,
+      "leading": 1.2,
+      "upper": true,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "right",
+      "widthRatio": 0.27,
+      "top": 2213,
+      "tag": "h3",
+      "kind": "heading"
+     },
+     {
+      "text": "PARIS SAINT-G.",
+      "words": 2,
+      "chars": 14,
+      "lines": 1,
+      "size": 22,
+      "vw": 5.6,
+      "font": "Anton",
+      "weight": 400,
+      "tracking": 0.025,
+      "leading": 1.2,
+      "upper": true,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "right",
+      "widthRatio": 0.33,
+      "top": 2213,
+      "tag": "h3",
+      "kind": "heading"
+     },
+     {
+      "text": "BAYERN MUNICH",
+      "words": 2,
+      "chars": 13,
+      "lines": 1,
+      "size": 22,
+      "vw": 5.6,
+      "font": "Anton",
+      "weight": 400,
+      "tracking": 0.025,
+      "leading": 1.2,
+      "upper": true,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "right",
+      "widthRatio": 0.35,
+      "top": 2213,
+      "tag": "h3",
+      "kind": "heading"
+     },
+     {
+      "text": "CHOOSE BY TEAM",
+      "words": 3,
+      "chars": 14,
+      "lines": 1,
+      "size": 44,
+      "vw": 11.3,
+      "font": "Anton",
+      "weight": 400,
+      "tracking": 0,
+      "leading": 0.9,
+      "upper": true,
+      "italic": false,
+      "mono": false,
+      "align": "center",
+      "position": "center",
+      "widthRatio": 0.92,
+      "top": 2499,
+      "tag": "h2",
+      "kind": "heading"
+     },
+     {
+      "text": "MATCH SHORTS",
+      "words": 2,
+      "chars": 12,
+      "lines": 1,
+      "size": 40,
+      "vw": 10.3,
+      "font": "Anton",
+      "weight": 400,
+      "tracking": 0,
+      "leading": 0.9,
+      "upper": true,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "center",
+      "widthRatio": 0.92,
+      "top": 3445,
+      "tag": "h2",
+      "kind": "heading"
+     },
+     {
+      "text": "TRACK PANTS",
+      "words": 2,
+      "chars": 11,
+      "lines": 1,
+      "size": 40,
+      "vw": 10.3,
+      "font": "Anton",
+      "weight": 400,
+      "tracking": 0,
+      "leading": 0.9,
+      "upper": true,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "center",
+      "widthRatio": 0.92,
+      "top": 4180,
+      "tag": "h2",
+      "kind": "heading"
+     },
+     {
+      "text": "CHOOSE YOUR QUALITY GRADE",
+      "words": 4,
+      "chars": 25,
+      "lines": 2,
+      "size": 46,
+      "vw": 11.8,
+      "font": "Anton",
+      "weight": 400,
+      "tracking": 0,
+      "leading": 0.9,
+      "upper": true,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "center",
+      "widthRatio": 0.92,
+      "top": 4923,
+      "tag": "h2",
+      "kind": "heading"
+     },
+     {
+      "text": "shield FAN VERSION",
+      "words": 3,
+      "chars": 18,
+      "lines": 1,
+      "size": 24,
+      "vw": 6.2,
+      "font": "Material Symbols Outlined",
+      "weight": 400,
+      "tracking": 0,
+      "leading": 1,
+      "upper": false,
+      "italic": false,
+      "mono": true,
+      "align": "left",
+      "position": "center",
+      "widthRatio": 0.77,
+      "top": 5183,
+      "mixedFonts": [
+       "Material Symbols Outlined",
+       "Bebas Neue"
+      ],
+      "tag": "div",
+      "kind": "heading"
+     },
+     {
+      "text": "ORIGINAL",
+      "words": 1,
+      "chars": 8,
+      "lines": 1,
+      "size": 42,
+      "vw": 10.8,
+      "font": "Anton",
+      "weight": 400,
+      "tracking": 0,
+      "leading": 1,
+      "upper": true,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "left",
+      "widthRatio": 0.35,
+      "top": 5268,
+      "tag": "span",
+      "kind": "heading"
+     },
+     {
+      "text": "EMBROIDERED",
+      "words": 1,
+      "chars": 11,
+      "lines": 1,
+      "size": 24,
+      "vw": 6.2,
+      "font": "Bebas Neue",
+      "weight": 400,
+      "tracking": 0,
+      "leading": 1.2,
+      "upper": true,
+      "italic": false,
+      "mono": false,
+      "align": "right",
+      "position": "right",
+      "widthRatio": 0.26,
+      "top": 5294,
+      "tag": "span",
+      "kind": "heading"
+     },
+     {
+      "text": "speed PLAYER VERSION",
+      "words": 3,
+      "chars": 20,
+      "lines": 1,
+      "size": 24,
+      "vw": 6.2,
+      "font": "Material Symbols Outlined",
+      "weight": 400,
+      "tracking": 0,
+      "leading": 1,
+      "upper": false,
+      "italic": false,
+      "mono": true,
+      "align": "left",
+      "position": "center",
+      "widthRatio": 0.77,
+      "top": 5673,
+      "mixedFonts": [
+       "Material Symbols Outlined",
+       "Bebas Neue"
+      ],
+      "tag": "div",
+      "kind": "heading"
+     },
+     {
+      "text": "ATHLETIC",
+      "words": 1,
+      "chars": 8,
+      "lines": 1,
+      "size": 42,
+      "vw": 10.8,
+      "font": "Anton",
+      "weight": 400,
+      "tracking": 0,
+      "leading": 1,
+      "upper": true,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "left",
+      "widthRatio": 0.35,
+      "top": 5758,
+      "tag": "span",
+      "kind": "heading"
+     },
+     {
+      "text": "RUBBERISED",
+      "words": 1,
+      "chars": 10,
+      "lines": 1,
+      "size": 24,
+      "vw": 6.2,
+      "font": "Bebas Neue",
+      "weight": 400,
+      "tracking": 0,
+      "leading": 1.2,
+      "upper": true,
+      "italic": false,
+      "mono": false,
+      "align": "right",
+      "position": "right",
+      "widthRatio": 0.23,
+      "top": 5784,
+      "tag": "span",
+      "kind": "heading"
+     },
+     {
+      "text": "verified MASTER VERSION",
+      "words": 3,
+      "chars": 23,
+      "lines": 1,
+      "size": 24,
+      "vw": 6.2,
+      "font": "Material Symbols Outlined",
+      "weight": 400,
+      "tracking": 0,
+      "leading": 1,
+      "upper": false,
+      "italic": false,
+      "mono": true,
+      "align": "left",
+      "position": "center",
+      "widthRatio": 0.77,
+      "top": 6203,
+      "mixedFonts": [
+       "Material Symbols Outlined",
+       "Bebas Neue"
+      ],
+      "tag": "div",
+      "kind": "heading"
+     },
+     {
+      "text": "SHOWROOM",
+      "words": 1,
+      "chars": 8,
+      "lines": 1,
+      "size": 42,
+      "vw": 10.8,
+      "font": "Anton",
+      "weight": 400,
+      "tracking": 0,
+      "leading": 1,
+      "upper": true,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "left",
+      "widthRatio": 0.47,
+      "top": 6288,
+      "tag": "span",
+      "kind": "heading"
+     },
+     {
+      "text": "EMBROIDERED",
+      "words": 1,
+      "chars": 11,
+      "lines": 1,
+      "size": 24,
+      "vw": 6.2,
+      "font": "Bebas Neue",
+      "weight": 400,
+      "tracking": 0,
+      "leading": 1.2,
+      "upper": true,
+      "italic": false,
+      "mono": false,
+      "align": "right",
+      "position": "right",
+      "widthRatio": 0.26,
+      "top": 6314,
+      "tag": "span",
+      "kind": "heading"
+     },
+     {
+      "text": "COMMUNITY DISPATCH & REVIEWS",
+      "words": 4,
+      "chars": 28,
+      "lines": 2,
+      "size": 42,
+      "vw": 10.8,
+      "font": "Anton",
+      "weight": 400,
+      "tracking": 0,
+      "leading": 0.9,
+      "upper": true,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "center",
+      "widthRatio": 0.88,
+      "top": 6787,
+      "tag": "h2",
+      "kind": "heading"
+     },
+     {
+      "text": "KITVERSE",
+      "words": 1,
+      "chars": 8,
+      "lines": 1,
+      "size": 26,
+      "vw": 6.7,
+      "font": "Anton",
+      "weight": 400,
+      "tracking": 0.05,
+      "leading": 1,
+      "upper": true,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "left",
+      "widthRatio": 0.25,
+      "top": 7309,
+      "tag": "span",
+      "kind": "heading"
+     }
+    ],
+    "headingSummary": {
+     "count": 28,
+     "maxLines": 2,
+     "over2Lines": 0,
+     "statements": 0,
+     "centered": 1,
+     "medianWords": 2,
+     "mixedFontHeadings": 3
+    },
+    "type": {
+     "families": [
+      {
+       "family": "Hardbop",
+       "share": 0.83,
+       "mono": false
+      },
+      {
+       "family": "Material Symbols Outlined",
+       "share": 0.07,
+       "mono": true
+      },
+      {
+       "family": "Anton",
+       "share": 0.06,
+       "mono": false
+      },
+      {
+       "family": "Barlow",
+       "share": 0.02,
+       "mono": false
+      },
+      {
+       "family": "Bebas Neue",
+       "share": 0.01,
+       "mono": false
+      },
+      {
+       "family": "Barlow Condensed",
+       "share": 0.01,
+       "mono": false
+      }
+     ],
+     "familyCount": 7,
+     "sizes": [
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      16,
+      17,
+      18,
+      19,
+      20,
+      22,
+      24,
+      26,
+      32,
+      40,
+      42,
+      44,
+      46
+     ],
+     "sizeCount": 20,
+     "notLoaded": [
+      "Hardbop"
+     ],
+     "body": {
+      "font": "Hardbop",
+      "size": 14,
+      "leading": 1.65,
+      "weight": 400,
+      "tracking": 0,
+      "contrast": 5.6
+     },
+     "measureChars": 44,
+     "max": {
+      "size": 46,
+      "vw": 11.8,
+      "font": "Anton",
+      "text": "CHOOSE YOURQUALITY GRADE"
+     },
+     "monoShare": 0.07,
+     "monoProseShare": 0.07,
+     "monoFamilies": [
+      "Material Symbols Outlined"
+     ],
+     "monoSamples": [
+      "search",
+      "person",
+      "chevron_left",
+      "chevron_right",
+      "chevron_left",
+      "chevron_right"
+     ],
+     "microLabels": 71,
+     "microLabelShare": 0.223,
+     "microSamples": [
+      "MOST DEMANDED",
+      "SWIPE TO BROWSE →",
+      "KV-041",
+      "TOP SELLER",
+      "KV-042",
+      "PAN-AFRICAN"
+     ],
+     "upperShare": 0.46,
+     "centerShare": 0.13,
+     "smallText": 72
+    },
+    "eyebrows": [
+     {
+      "text": "MOST DEMANDED",
+      "above": "FEATURED KITS",
+      "upper": true,
+      "tracked": true,
+      "mono": false,
+      "pill": true,
+      "size": 10,
+      "top": 903
+     },
+     {
+      "text": "FUTURE REVEALS & PROTOTYPES",
+      "above": "26/27 NEW SEASON KITS",
+      "upper": true,
+      "tracked": true,
+      "mono": false,
+      "pill": false,
+      "size": 11,
+      "top": 1673
+     },
+     {
+      "text": "CLUB ARCHIVE DIRECTORY",
+      "above": "CHOOSE BY TEAM",
+      "upper": true,
+      "tracked": true,
+      "mono": false,
+      "pill": false,
+      "size": 11,
+      "top": 2477
+     },
+     {
+      "text": "STREETWEAR UNIFORM",
+      "above": "MATCH SHORTS",
+      "upper": true,
+      "tracked": true,
+      "mono": false,
+      "pill": false,
+      "size": 11,
+      "top": 3423
+     },
+     {
+      "text": "PRO TRAINING & MATCHDAY",
+      "above": "TRACK PANTS",
+      "upper": true,
+      "tracked": true,
+      "mono": false,
+      "pill": false,
+      "size": 11,
+      "top": 4158
+     },
+     {
+      "text": "ENGINEERING SPECS",
+      "above": "CHOOSE YOUR QUALITY GRADE",
+      "upper": true,
+      "tracked": true,
+      "mono": false,
+      "pill": false,
+      "size": 11,
+      "top": 4901
+     },
+     {
+      "text": "VERIFIED FOOTBALL COLLECTORS",
+      "above": "COMMUNITY DISPATCH & REVIEWS",
+      "upper": true,
+      "tracked": true,
+      "mono": false,
+      "pill": false,
+      "size": 11,
+      "top": 6765
+     }
+    ],
+    "numbered": [],
+    "color": {
+     "bodyBg": "#ffffff",
+     "bodyBgHsl": {
+      "h": 0,
+      "s": 0,
+      "l": 1
+     },
+     "dark": false,
+     "sectionBgs": [
+      {
+       "color": "#000000",
+       "top": -844,
+       "hsl": {
+        "h": 0,
+        "s": 0,
+        "l": 0
+       }
+      },
+      {
+       "color": "#fbf9f5",
+       "top": 0,
+       "hsl": {
+        "h": 40,
+        "s": 0.43,
+        "l": 0.97
+       }
+      },
+      {
+       "color": "#18191b",
+       "top": 0,
+       "hsl": {
+        "h": 220,
+        "s": 0.06,
+        "l": 0.1
+       }
+      },
+      {
+       "color": "#f4f0e8",
+       "top": 844,
+       "hsl": {
+        "h": 40,
+        "s": 0.35,
+        "l": 0.93
+       }
+      },
+      {
+       "color": "#1a1918",
+       "top": 1051,
+       "hsl": {
+        "h": 30,
+        "s": 0.04,
+        "l": 0.1
+       }
+      },
+      {
+       "color": "#ece6dc",
+       "top": 7251,
+       "hsl": {
+        "h": 37,
+        "s": 0.3,
+        "l": 0.89
+       }
+      }
+     ],
+     "textColors": [
+      {
+       "color": "#ece6dc",
+       "share": 0.32
+      },
+      {
+       "color": "#635e59",
+       "share": 0.14
+      },
+      {
+       "color": "#1a1918",
+       "share": 0.12
+      },
+      {
+       "color": "#fbf9f5",
+       "share": 0.12
+      },
+      {
+       "color": "#a38a6d",
+       "share": 0.1
+      }
+     ],
+     "button": {
+      "bg": "#fbf9f5",
+      "hsl": {
+       "h": 40,
+       "s": 0.43,
+       "l": 0.97
+      },
+      "fg": "#1a1918"
+     },
+     "lowContrast": [
+      {
+       "text": "SWIPE TO BROWSE →",
+       "ratio": 3.2,
+       "need": 4.5,
+       "size": 10,
+       "fg": "#8c847b",
+       "bg": "#f4f0e8"
+      },
+      {
+       "text": "LA LIGA",
+       "ratio": 3.2,
+       "need": 4.5,
+       "size": 9,
+       "fg": "#8c847b",
+       "bg": "#f4f0e8"
+      },
+      {
+       "text": "LA LIGA",
+       "ratio": 3.2,
+       "need": 4.5,
+       "size": 9,
+       "fg": "#8c847b",
+       "bg": "#f4f0e8"
+      },
+      {
+       "text": "PREMIER LEAGUE",
+       "ratio": 3.2,
+       "need": 4.5,
+       "size": 9,
+       "fg": "#8c847b",
+       "bg": "#f4f0e8"
+      },
+      {
+       "text": "PREMIER LEAGUE",
+       "ratio": 3.2,
+       "need": 4.5,
+       "size": 9,
+       "fg": "#8c847b",
+       "bg": "#f4f0e8"
+      },
+      {
+       "text": "PREMIER LEAGUE",
+       "ratio": 3.2,
+       "need": 4.5,
+       "size": 9,
+       "fg": "#8c847b",
+       "bg": "#f4f0e8"
+      }
+     ]
+    },
+    "buttons": {
+     "count": 22,
+     "inHero": 1,
+     "radius": "pill",
+     "height": 32,
+     "withShadow": 0,
+     "withGradient": 0,
+     "mono": 0,
+     "upper": 22,
+     "heroLabels": [
+      "SHOP ALL KITS"
+     ]
+    },
+    "surfaces": {
+     "shadowStatic": 41,
+     "shadowOverlay": 1,
+     "shadowSamples": [
+      "div.w-[78vw].max-w-[300px] → rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0",
+      "div.w-[78vw].max-w-[300px] → rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0",
+      "div.w-[78vw].max-w-[300px] → rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0",
+      "div.w-[78vw].max-w-[300px] → rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0"
+     ],
+     "gradients": 0,
+     "scrims": 0,
+     "gradientSamples": [],
+     "gradientText": 0,
+     "hairlines": 14,
+     "hairlineSamples": [
+      "section.w-full.bg-[#FBF9F5] 390px",
+      "section#shorts.w-full.bg-[#FBF9F5] 390px",
+      "section#quality.w-full.bg-[#FBF9F5] 390px",
+      "section.w-full.bg-[#1A1918] 390px",
+      "div.flex.items-center 310px"
+     ],
+     "outlinedBoxes": 35,
+     "dashed": 0,
+     "blurred": 1,
+     "roundedBoxes": 43,
+     "boxRadius": 16,
+     "squareMedia": 1,
+     "roundedMedia": 16,
+     "mediaRadius": 12,
+     "textShadow": 0,
+     "cardRows": [
+      {
+       "count": 4,
+       "iconTopped": false,
+       "rounded": true,
+       "top": 1051
+      },
+      {
+       "count": 4,
+       "iconTopped": false,
+       "rounded": true,
+       "top": 1847
+      },
+      {
+       "count": 4,
+       "iconTopped": false,
+       "rounded": true,
+       "top": 3561
+      },
+      {
+       "count": 4,
+       "iconTopped": false,
+       "rounded": true,
+       "top": 4296
+      }
+     ]
+    },
+    "heroMedia": [
+     {
+      "type": "img",
+      "ratio": 0.12
+     },
+     {
+      "type": "img",
+      "ratio": 0.12
+     },
+     {
+      "type": "img",
+      "ratio": 0.11
+     },
+     {
+      "type": "img",
+      "ratio": 0.09
+     }
+    ],
+    "nav": {
+     "links": 2,
+     "fixed": true,
+     "height": 54,
+     "floatingPill": false,
+     "blur": false
+    },
+    "fontsLoaded": [
+     "anton",
+     "barlow",
+     "barlow condensed",
+     "bebas neue",
+     "inter",
+     "material symbols outlined"
+    ]
+   },
+   "layout": {
+    "viewport": {
+     "w": 390,
+     "h": 844
+    },
+    "pageH": 8156,
+    "margins": {
+     "left": 3,
+     "right": 0
+    },
+    "sections": [
+     {
+      "sel": "section.home-hero-v2",
+      "tag": "section",
+      "top": 0,
+      "height": 844,
+      "words": 23,
+      "media": 7,
+      "middle": 0,
+      "heading": {
+       "text": "FIND YOUR",
+       "size": 44,
+       "tag": "h1"
+      },
+      "left": 0,
+      "right": 0,
+      "textLeft": 20,
+      "textRight": 24,
+      "fullBleed": false,
+      "footer": false,
+      "hero": true,
+      "continues": true,
+      "pinned": false
+     },
+     {
+      "sel": "section#featured.w-full.bg-[#F4F0E8]",
+      "tag": "section",
+      "top": 844,
+      "height": 772,
+      "words": 31,
+      "media": 4,
+      "middle": 575,
+      "heading": {
+       "text": "FEATURED KITS",
+       "size": 40,
+       "tag": "h2"
+      },
+      "left": 16,
+      "right": 0,
+      "textLeft": 16,
+      "textRight": 0,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": true,
+      "pinned": false
+     },
+     {
+      "sel": "section.w-full.bg-[#FBF9F5]",
+      "tag": "section",
+      "top": 1616,
+      "height": 796,
+      "words": 36,
+      "media": 4,
+      "middle": 575,
+      "heading": {
+       "text": "26/27 NEW SEASON KITS",
+       "size": 40,
+       "tag": "h2"
+      },
+      "left": 16,
+      "right": 0,
+      "textLeft": 16,
+      "textRight": 0,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": true,
+      "pinned": false
+     },
+     {
+      "sel": "section#teams.w-full.bg-[#F4F0E8]",
+      "tag": "section",
+      "top": 2413,
+      "height": 954,
+      "words": 65,
+      "media": 0,
+      "middle": 0,
+      "heading": {
+       "text": "CHOOSE BY TEAM",
+       "size": 44,
+       "tag": "h2"
+      },
+      "left": 23,
+      "right": 23,
+      "textLeft": 23,
+      "textRight": 23,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": true,
+      "pinned": false
+     },
+     {
+      "sel": "section#shorts.w-full.bg-[#FBF9F5]",
+      "tag": "section",
+      "top": 3366,
+      "height": 735,
+      "words": 35,
+      "media": 4,
+      "middle": 584,
+      "heading": {
+       "text": "MATCH SHORTS",
+       "size": 40,
+       "tag": "h2"
+      },
+      "left": 13,
+      "right": 0,
+      "textLeft": 13,
+      "textRight": 0,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": true,
+      "pinned": false
+     },
+     {
+      "sel": "section#trackpants.w-full.bg-[#F4F0E8]",
+      "tag": "section",
+      "top": 4102,
+      "height": 734,
+      "words": 35,
+      "media": 4,
+      "middle": 584,
+      "heading": {
+       "text": "TRACK PANTS",
+       "size": 40,
+       "tag": "h2"
+      },
+      "left": 13,
+      "right": 0,
+      "textLeft": 13,
+      "textRight": 0,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": true,
+      "pinned": false
+     },
+     {
+      "sel": "section#quality.w-full.bg-[#FBF9F5]",
+      "tag": "section",
+      "top": 4836,
+      "height": 1848,
+      "words": 157,
+      "media": 0,
+      "middle": 0,
+      "heading": {
+       "text": "CHOOSE YOUR",
+       "size": 46,
+       "tag": "h2"
+      },
+      "left": 16,
+      "right": 19,
+      "textLeft": 16,
+      "textRight": 19,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": true,
+      "pinned": false
+     },
+     {
+      "sel": "section.w-full.bg-[#1A1918]",
+      "tag": "section",
+      "top": 6684,
+      "height": 568,
+      "words": 87,
+      "media": 0,
+      "middle": 0,
+      "heading": {
+       "text": "COMMUNITY DISPATCH & REVIEWS",
+       "size": 42,
+       "tag": "h2"
+      },
+      "left": 0,
+      "right": 0,
+      "textLeft": 0,
+      "textRight": 0,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": true,
+      "pinned": false
+     },
+     {
+      "sel": "footer#footer.w-full.bg-[#ECE6DC]",
+      "tag": "footer",
+      "top": 7251,
+      "height": 905,
+      "words": 92,
+      "media": 0,
+      "middle": 0,
+      "heading": {
+       "text": "KITVERSE",
+       "size": 26,
+       "tag": "span"
+      },
+      "left": 44,
+      "right": 51,
+      "textLeft": 44,
+      "textRight": 53,
+      "fullBleed": false,
+      "footer": true,
+      "hero": false,
+      "continues": false,
+      "pinned": false
+     }
+    ],
+    "gaps": [],
+    "h1s": [
+     {
+      "text": "FIND YOUR NEXT KIT.",
+      "size": 44,
+      "top": 302,
+      "firstScreen": true
+     }
+    ],
+    "edgeText": [
+     {
+      "text": "KV-042",
+      "side": "right",
+      "px": 0
+     },
+     {
+      "text": "ARSENAL FC",
+      "side": "right",
+      "px": 0
+     },
+     {
+      "text": "24/25 AWAY // LABRUM EDITION",
+      "side": "right",
+      "px": 0
+     },
+     {
+      "text": "ATELIER-27",
+      "side": "right",
+      "px": 0
+     },
+     {
+      "text": "INTER MILAN",
+      "side": "right",
+      "px": 0
+     },
+     {
+      "text": "26/27 HOME // FLUID MONOGRAM",
+      "side": "right",
+      "px": 0
+     },
+     {
+      "text": "REAL MADRID",
+      "side": "left",
+      "px": 13
+     },
+     {
+      "text": "24/25 HOME SHORTS // WHITE & GOLD",
+      "side": "left",
+      "px": 13
+     }
+    ],
+    "edges": [
+     {
+      "x": 13,
+      "n": 14
+     },
+     {
+      "x": 329,
+      "n": 4
+     },
+     {
+      "x": 0,
+      "n": 1
+     },
+     {
+      "x": 24,
+      "n": 1
+     },
+     {
+      "x": 315,
+      "n": 1
+     }
+    ],
+    "leftBlocks": 21,
+    "bodySize": 14,
+    "stage": false,
+    "explains": false,
+    "slivers": [],
+    "voidShare": 0,
+    "voidBox": null
+   },
+   "app": null,
+   "consoleErrors": []
+  }
+ ],
+ "findings": [
+  {
+   "level": "FAIL",
+   "id": "eyebrow",
+   "width": 1440,
+   "message": "7 eyebrow/kicker label(s) above headings: \"MOST DEMANDED\" (pill) above \"FEATURED KITS\"; \"FUTURE REVEALS & PROTOTYPES\" above \"26/27 NEW SEASON KITS\"; \"CLUB ARCHIVE DIRECTORY\" above \"CHOOSE BY TEAM\"; \"STREETWEAR UNIFORM\" above \"MATCH SHORTS\"; \"PRO TRAINING & MATCHDAY\" above \"TRACK PANTS\"",
+   "fix": "Delete them. If the label carried real information, fold it into the headline or the supporting sentence.",
+   "alsoAt": [
+    768,
+    390
+   ]
+  },
+  {
+   "level": "FAIL",
+   "id": "mono",
+   "width": 1440,
+   "message": "Monospace type outside code: Material Symbols Outlined — e.g. \"search\", \"person\", \"chevron_left\", \"chevron_right\"",
+   "fix": "Set it in the text face. Monospace is for literal code inside <pre>/<code> only.",
+   "alsoAt": [
+    768,
+    390
+   ]
+  },
+  {
+   "level": "FAIL",
+   "id": "micro-label",
+   "width": 1440,
+   "message": "67 tiny uppercase letter-spaced labels (e.g. \"MOST DEMANDED\", \"KV-041\", \"TOP SELLER\", \"KV-042\").",
+   "fix": "Use sentence-case text at a readable size, or delete the label.",
+   "alsoAt": [
+    768,
+    390
+   ]
+  },
+  {
+   "level": "FAIL",
+   "id": "shadow",
+   "width": 1440,
+   "message": "41 box-shadow(s) on elements at rest: div.w-[78vw].max-w-[300px] → rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0 | div.w-[78vw].max-w-[300px] → rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0 | div.w-[78vw].max-w-[300px] → rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0",
+   "fix": "Remove. Separate surfaces with a tone step or space. Shadows are for things that really float (menus, dialogs, sticky bars).",
+   "alsoAt": [
+    768,
+    390
+   ]
+  },
+  {
+   "level": "FAIL",
+   "id": "hairline",
+   "width": 1440,
+   "message": "14 thin rule(s)/divider line(s): section.w-full.bg-[#FBF9F5] 1440px | section#shorts.w-full.bg-[#FBF9F5] 1440px | section#quality.w-full.bg-[#FBF9F5] 1440px | section.w-full.bg-[#1A1918] 1440px",
+   "fix": "Delete. Separate with space, a tone change, or scale. Lines are only for real tables and form fields.",
+   "alsoAt": [
+    768,
+    390
+   ]
+  },
+  {
+   "level": "FAIL",
+   "id": "outlined-box",
+   "width": 1440,
+   "message": "35 boxes drawn with a 1px outline.",
+   "fix": "Define a surface by its fill (one tone step from the page) or leave the content unboxed.",
+   "alsoAt": [
+    768,
+    390
+   ]
+  },
+  {
+   "level": "WARN",
+   "id": "card-rows",
+   "width": 1440,
+   "message": "6 rows of identical boxed cards.",
+   "fix": "Vary the composition; not every section is a card grid.",
+   "alsoAt": [
+    768,
+    390
+   ]
+  },
+  {
+   "level": "WARN",
+   "id": "palette-cream",
+   "width": 1440,
+   "message": "Yellow-cream background (section #fbf9f5, section #f4f0e8, section #ece6dc).",
+   "fix": "Use the drawn palette. If you want warmth, take a low-chroma stone or bone, not a yellow cream.",
+   "alsoAt": [
+    768,
+    390
+   ]
+  },
+  {
+   "level": "WARN",
+   "id": "contrast",
+   "width": 1440,
+   "message": "Low-contrast text: \"© 2025 KITVERSE. ALL RIGHTS RESERVED. TH\" 3:1 needs 4.5:1; \"PRIVACY\" 3:1 needs 4.5:1; \"TERMS\" 3:1 needs 4.5:1; \"DISPATCH\" 3:1 needs 4.5:1",
+   "fix": "Darken or lighten the text colour.",
+   "alsoAt": [
+    768,
+    390
+   ]
+  },
+  {
+   "level": "FAIL",
+   "id": "font-count",
+   "width": 1440,
+   "message": "4 typefaces in use (Hardbop, Material Symbols Outlined, Anton, Barlow).",
+   "fix": "Two at most: one display, one text. Often one is enough.",
+   "alsoAt": [
+    768,
+    390
+   ]
+  },
+  {
+   "level": "WARN",
+   "id": "font-fallback",
+   "width": 1440,
+   "message": "Typeface(s) declared but not loaded, so a fallback is rendering: Hardbop",
+   "fix": "Fix the font URL / family name, or the screenshots you are judging are not the design.",
+   "alsoAt": [
+    768,
+    390
+   ]
+  },
+  {
+   "level": "WARN",
+   "id": "size-count",
+   "width": 1440,
+   "message": "21 different font sizes (8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 22, 24, 26, 42, 56, 64, 70, 78).",
+   "fix": "A page needs about five: display, heading, lead, body, small.",
+   "alsoAt": [
+    768,
+    390
+   ]
+  },
+  {
+   "level": "FAIL",
+   "id": "body-size",
+   "width": 1440,
+   "message": "Body text is 14px (the size most of the running text is set in).",
+   "fix": "Body copy 16–20px. Map small sizes from blueprints onto your body step.",
+   "alsoAt": [
+    768,
+    390
+   ]
+  },
+  {
+   "level": "WARN",
+   "id": "grey-body",
+   "width": 1440,
+   "message": "The running text is a soft grey on its ground (5.6:1).",
+   "fix": "Set body copy in the full ink (7:1 or more). Keep the muted ink for secondary notes; pages read thin and unfinished when everything is grey.",
+   "alsoAt": [
+    768,
+    390
+   ]
+  },
+  {
+   "level": "WARN",
+   "id": "no-footage",
+   "width": 1440,
+   "message": "No video anywhere on the page.",
+   "fix": "Look for one honest clip with scripts/assets.mjs --video (the place, the material, the process) and use it as a muted loop with a poster frame. Defend its absence only if no clip fits the subject."
+  },
+  {
+   "level": "FAIL",
+   "id": "small-text",
+   "width": 1440,
+   "message": "69 text blocks under 13px.",
+   "fix": "Nothing meant to be read goes below 13px.",
+   "alsoAt": [
+    768,
+    390
+   ]
+  },
+  {
+   "level": "WARN",
+   "id": "dev-server",
+   "width": 1440,
+   "message": "This page is served by a development server (Vite, webpack or Next in dev mode).",
+   "fix": "Run the last gate on the production build too (vite build && vite preview, next build && next start, or the built index.html): minifiers and bundlers change the CSS a visitor receives.",
+   "alsoAt": [
+    768,
+    390
+   ]
+  },
+  {
+   "level": "WARN",
+   "id": "font-not-dealt",
+   "width": 1440,
+   "message": "The sheet dealt Barlow Condensed and Barlow, but the page renders Hardbop, Material Symbols Outlined.",
+   "fix": "Load the dealt face (the link on the sheet) and put it first in font-family. A build that falls back to a default face lands on the default look."
+  },
+  {
+   "level": "WARN",
+   "id": "ragged-edges",
+   "width": 1440,
+   "message": "Left-aligned text starts at 11 different lines (32px, 393px, 45px, 745px, 1095px, 410px, 0px); the three most used hold only 48% of it.",
+   "fix": "Pick two or three anchor lines from the grid and start every heading and paragraph on one of them."
+  },
+  {
+   "level": "WARN",
+   "id": "long-pin",
+   "width": 1440,
+   "message": "The same large text stays on screen for 6 screens in a row: \"26/27 NEW SEASON KITS\"; \"CHOOSE BY TEAM\"",
+   "fix": "A pinned element earns two screens, and something must change at each. Shorten the run or give every screen its own content."
+  },
+  {
+   "level": "FAIL",
+   "id": "late-title",
+   "width": 768,
+   "message": "The title is not readable 1.2s after the page loaded (it is at 0% opacity).",
+   "fix": "Put the headline in the HTML, painted on the first frame; the load sequence only adds arrival and is settled by 1.2s (references/motion.md, \"Load sequence in 1.2 seconds\"). No preloader, no gate, no waiting for the load event."
+  },
+  {
+   "level": "WARN",
+   "id": "mixed-font-headline",
+   "width": 390,
+   "message": "3 headline(s) switch typeface or to italic mid-line (the \"one italic serif word\" move).",
+   "fix": "Set the whole headline in one face. Emphasis comes from the words."
+  },
+  {
+   "level": "WARN",
+   "id": "side-scroll",
+   "width": 390,
+   "message": "4 row(s) scroll sideways with content past their edge.",
+   "fix": "Jurors and most visitors read a row cut at the edge as clipped, not as scrollable. Wrap it onto more lines, or end it inside the grid."
+  },
+  {
+   "level": "FAIL",
+   "id": "edge-text",
+   "width": 390,
+   "message": "6 text block(s) sit within 12px of the screen edge: \"KV-042\" (0px from the right); \"ARSENAL FC\" (0px from the right); \"24/25 AWAY // LABRUM EDITION\" (0px from the right); \"ATELIER-27\" (0px from the right)",
+   "fix": "Keep text inside the page margin (16–20px). Only display type deliberately bled past the edge may touch it."
+  }
+ ],
+ "images": [
+  {
+   "viewport": "desktop",
+   "width": 1440,
+   "fold": "c:\\Users\\AJITH\\OneDrive\\Desktop\\kitverse\\.taste-skill\\inspect\\desktop-fold.jpg",
+   "pages": [
+    "c:\\Users\\AJITH\\OneDrive\\Desktop\\kitverse\\.taste-skill\\inspect\\desktop-page-01.jpg",
+    "c:\\Users\\AJITH\\OneDrive\\Desktop\\kitverse\\.taste-skill\\inspect\\desktop-page-02.jpg"
+   ],
+   "film": []
+  },
+  {
+   "viewport": "tablet",
+   "width": 768,
+   "fold": "c:\\Users\\AJITH\\OneDrive\\Desktop\\kitverse\\.taste-skill\\inspect\\tablet-fold.jpg",
+   "pages": [
+    "c:\\Users\\AJITH\\OneDrive\\Desktop\\kitverse\\.taste-skill\\inspect\\tablet-page-01.jpg",
+    "c:\\Users\\AJITH\\OneDrive\\Desktop\\kitverse\\.taste-skill\\inspect\\tablet-page-02.jpg"
+   ],
+   "film": []
+  },
+  {
+   "viewport": "mobile",
+   "width": 390,
+   "fold": "c:\\Users\\AJITH\\OneDrive\\Desktop\\kitverse\\.taste-skill\\inspect\\mobile-fold.jpg",
+   "pages": [
+    "c:\\Users\\AJITH\\OneDrive\\Desktop\\kitverse\\.taste-skill\\inspect\\mobile-page-01.jpg",
+    "c:\\Users\\AJITH\\OneDrive\\Desktop\\kitverse\\.taste-skill\\inspect\\mobile-page-02.jpg"
+   ],
+   "film": []
+  }
+ ]
+}

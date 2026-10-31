@@ -19,7 +19,7 @@ export default {
         // Semantic mappings based on the design system
         primary: 'var(--color-primary)',
         secondary: 'var(--color-secondary)',
-        accent: 'var(--color-accent)',
+        
         background: 'var(--color-background)',
         foreground: 'var(--color-foreground)',
         'text-light': 'var(--color-text-light)',
@@ -29,8 +29,7 @@ export default {
         card: 'var(--color-card)',
         border: 'var(--color-border)'
       }, 
-      borderRadius: { DEFAULT: '0px', lg: '0px', xl: '0px', full: '0px' }, 
-      spacing: { 
+            spacing: { 
         'space-1': '7px',
         'space-2': '8px',
         'space-3': '10px',

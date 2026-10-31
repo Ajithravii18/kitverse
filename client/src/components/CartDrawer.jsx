@@ -130,7 +130,7 @@ export default function CartDrawer({ isOpen, onClose }) {
             <button 
               type="button" 
               onClick={handleCheckout}
-              className="w-full mt-2 py-4 bg-foreground hover:bg-primary-container text-background hover:text-foreground font-label-mono-bold text-[13px] uppercase tracking-widest flex items-center justify-center gap-2 transition-colors duration-200 group"
+              className="w-full mt-2 py-4 rounded-full bg-black hover:bg-neutral-800 text-white font-label-mono-bold text-[13px] uppercase tracking-widest flex items-center justify-center gap-2 transition-all duration-300 shadow-sm active:scale-[0.98] group cursor-pointer"
             >
               <span>PROCEED TO CHECKOUT</span>
               <UiIcon name="arrow_forward" className="text-[18px] group-hover:translate-x-1 transition-transform" />

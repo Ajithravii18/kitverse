@@ -62,9 +62,9 @@ export function ProductCard({ p, onOpen, pIdx, forceDarkTheme }) {
         <div className="flex flex-col gap-1">
           <div className="flex justify-between items-start gap-4">
             <h3 className="font-display text-xl uppercase text-foreground leading-tight m-0">{p.name}</h3>
-            <span className="font-sans font-bold text-[13px] text-foreground shrink-0">{money(p.price)}</span>
+            <span className="font-sans font-black text-base text-foreground shrink-0">{money(p.price)}</span>
           </div>
-          <span className="font-sans text-[10px] uppercase tracking-widest text-secondary mt-1">{p.team} // {p.season || 'ARCHIVE'}</span>
+          <span className="font-sans text-[10px] uppercase tracking-widest text-secondary mt-1">{p.team}</span>
         </div>
 
         <div className="flex flex-col gap-4 mt-auto pt-2 border-t border-border/50">

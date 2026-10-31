@@ -104,7 +104,7 @@ export default function ProductDetailModal({product, products = [], onSelectRela
             </div>
             {demo && <p className="detail-demo-note">Preview stock only. Orders are not enabled in preview mode.</p>}
             {error && <p className="detail-form-error" role="alert">{error}</p>}
-            <button className="w-full bg-foreground text-background py-5 font-label-mono-bold text-[14px] uppercase mt-8 hover:bg-accent hover:text-foreground transition-colors disabled:opacity-50 disabled:cursor-not-allowed border-2 border-transparent hover:border-foreground" type="submit" disabled={!selectedSize || remaining(selectedSize) < 1}>ADD TO CART <span>+</span></button>
+            <button className="w-full rounded-full bg-black text-white py-4 font-label-mono-bold text-[14px] uppercase mt-8 hover:bg-neutral-800 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed shadow-sm active:scale-[0.98] cursor-pointer" type="submit" disabled={!selectedSize || remaining(selectedSize) < 1}>ADD TO CART <span>+</span></button>
             
             {cms && (cms['shipping-info']?.isActive !== false || cms['returns-info']?.isActive !== false) && (
               <div className="mt-8 flex flex-col gap-2 border-t pt-6">
