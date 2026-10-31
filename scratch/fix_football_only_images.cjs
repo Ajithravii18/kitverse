@@ -101,3 +101,4 @@ code = code.slice(0, startIdx) + newCategories + '\n\n' + code.slice(endIdx);
 
 fs.writeFileSync('client/src/pages/Storefront.jsx', code, 'utf8');
 console.log('Successfully updated PRODUCT_CATEGORIES to pure football apparel!');
+

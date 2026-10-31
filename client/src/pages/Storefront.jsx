@@ -367,7 +367,7 @@ const PRODUCT_CATEGORIES = [
     tag: 'MATCH UNIFORM',
     stat: 'TOP + SHORTS BUNDLE',
     desc: 'Complete pitch-ready sets with matching technical shorts, engineered for weekly matches and turf sessions.',
-    image: '/images/hero/liverpool-launch.jpg',
+    image: '/images/categories/combo.png',
     link: '/shop?quality=First%20copy%20%2B%20shorts',
   },
   {
@@ -377,7 +377,7 @@ const PRODUCT_CATEGORIES = [
     tag: 'TERRACE DRAPE',
     stat: 'DAILY WEAR FIT',
     desc: 'Roomier lifestyle cut with woven heritage badges, built for all-day comfort and casual terrace wear.',
-    image: '/images/hero/barcelona-editorial.jpg',
+    image: '/images/gear/arsenal-away-white.jpg',
     link: '/shop?quality=Embroidery',
   },
   {
