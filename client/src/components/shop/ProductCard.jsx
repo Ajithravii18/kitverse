@@ -12,7 +12,7 @@ export function ProductCard({ p, onOpen, pIdx, forceDarkTheme }) {
 
   return (
     <article 
-      className="group relative flex flex-col bg-card hover:shadow-xl hover:shadow-black/5 transition-all duration-500 overflow-hidden rounded-none ring-1 ring-border hover:ring-foreground/10" 
+      className="group relative flex flex-col bg-white hover:border-black transition-all duration-300 overflow-hidden rounded-none border border-[#1d1d1d] shadow-none" 
       data-home-reveal=""
       style={{ '--i': pIdx % 8 }}
     >
@@ -84,7 +84,7 @@ export function ProductCard({ p, onOpen, pIdx, forceDarkTheme }) {
 
           <button 
             type="button" 
-            className={`w-full py-3 font-sans text-xs uppercase tracking-widest transition-all duration-300 ${isSoldOut ? 'bg-border/30 text-secondary/40 cursor-not-allowed' : 'bg-transparent text-foreground border border-border hover:bg-foreground hover:text-background hover:border-transparent active:scale-[0.98]'}`}
+            className={`w-full h-[44px] rounded-full font-sans text-xs font-semibold uppercase tracking-widest transition-colors ${isSoldOut ? 'bg-[#d0d0d0] text-[#5f5f5f] cursor-not-allowed' : 'bg-[#1d1d1d] text-white hover:bg-black shadow-none active:scale-[0.98]'}`}
             onClick={() => onOpen(p)}
             disabled={isSoldOut}
           >

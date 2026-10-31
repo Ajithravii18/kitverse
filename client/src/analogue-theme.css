@@ -5,8 +5,12 @@
 */
 
 /* Universal Typography Uniformity across Storefront */
-html, body, button, input, select, textarea, h1, h2, h3, h4, h5, h6, p, a {
+html, body, button, input, select, textarea, p, a {
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !important;
+}
+
+.font-condensed, h1, h2 {
+  font-family: 'Barlow Condensed', 'NeuePlakUA', -apple-system, sans-serif !important;
 }
 
 /* Specific monospace overrides strictly for technical serials, timestamps, and data chips */
