@@ -76,3 +76,4 @@ function download(item) {
   }
   console.log('All 4K category images downloaded successfully!');
 })();
+

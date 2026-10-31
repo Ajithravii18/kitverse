@@ -24,3 +24,4 @@ code = code.replace(oldMobileBtn, newMobileBtn);
 
 fs.writeFileSync('client/src/pages/Storefront.jsx', code, 'utf8');
 console.log('Successfully updated Shop By Category with 4K images and rounded-none sharp buttons!');
+

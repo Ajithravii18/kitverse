@@ -347,7 +347,7 @@ const PRODUCT_CATEGORIES = [
     tag: 'PRO MATCH FIT',
     stat: 'HEAT-PRESSED BADGE',
     desc: 'Athletic aerodynamic taper with laser ventilation and ultra-lightweight matchday fabric.',
-    image: '/images/categories/4k/player-version.jpg',
+    image: '/images/hero/real-madrid-26-27-hanger.jpg',
     link: '/shop?quality=Player%20version',
   },
   {
@@ -357,7 +357,7 @@ const PRODUCT_CATEGORIES = [
     tag: '1:1 SHOWROOM SPEC',
     stat: 'HIGH-DENSITY EMBROIDERY',
     desc: 'Exact stadium showroom recreation featuring embroidered club crests and authentic woven patches.',
-    image: '/images/categories/4k/master-copy.jpg',
+    image: '/images/hero/barca-26-27-plinth.jpg',
     link: '/shop?quality=Master%20copy',
   },
   {
@@ -367,7 +367,7 @@ const PRODUCT_CATEGORIES = [
     tag: 'MATCH UNIFORM',
     stat: 'TOP + SHORTS BUNDLE',
     desc: 'Complete pitch-ready sets with matching technical shorts, engineered for weekly matches and turf sessions.',
-    image: '/images/categories/4k/first-copy-sets.jpg',
+    image: '/images/hero/liverpool-launch.jpg',
     link: '/shop?quality=First%20copy%20%2B%20shorts',
   },
   {
@@ -377,7 +377,7 @@ const PRODUCT_CATEGORIES = [
     tag: 'TERRACE DRAPE',
     stat: 'DAILY WEAR FIT',
     desc: 'Roomier lifestyle cut with woven heritage badges, built for all-day comfort and casual terrace wear.',
-    image: '/images/categories/4k/fan-version.jpg',
+    image: '/images/hero/barcelona-editorial.jpg',
     link: '/shop?quality=Embroidery',
   },
   {
@@ -387,7 +387,7 @@ const PRODUCT_CATEGORIES = [
     tag: 'PITCH BOTTOMS',
     stat: 'ZIP POCKETS & DRAWSTRING',
     desc: 'Breathable, moisture-wicking shorts with elastane gusset for full range of motion.',
-    image: '/images/gear/liverpool-shorts.jpg',
+    image: '/images/gear/barcelona-mamba-shorts.jpg',
     link: '/shop?type=shorts',
   },
   {
@@ -397,7 +397,7 @@ const PRODUCT_CATEGORIES = [
     tag: 'ATHLEISURE',
     stat: 'TAPERED ANKLE ZIPS',
     desc: 'Slim-fitting training pants with stretch calf panels, concealed side zips, and water-repellent weave.',
-    image: '/images/gear/real-madrid-lifestyler-pants.jpg',
+    image: '/images/gear/barcelona-mamba-pants.png',
     link: '/shop?type=track-pants',
   },
   {
@@ -407,7 +407,7 @@ const PRODUCT_CATEGORIES = [
     tag: 'HERITAGE ARCHIVE',
     stat: '1988 — 2006 REISSUES',
     desc: 'Iconic throwback jerseys celebrating historic Champions League and World Cup campaigns.',
-    image: '/images/categories/4k/retro-archive.jpg',
+    image: '/images/retro-portugal-jersey-crt.jpg',
     link: '/shop?retro=true',
   },
   {
@@ -417,7 +417,7 @@ const PRODUCT_CATEGORIES = [
     tag: 'SMART CASUAL',
     stat: 'RIBBED COLLAR & PLACKET',
     desc: 'Classic knit cotton pique club polos with tipped collar detailing, ideal for smart casual wear.',
-    image: '/images/categories/4k/collar-polos.jpg',
+    image: '/images/categories/collar.jpg',
     link: '/shop?type=collar-tshirt',
   }
 ];
