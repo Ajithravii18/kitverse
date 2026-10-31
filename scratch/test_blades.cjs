@@ -44,3 +44,4 @@ const fs = require('fs');
   console.log('Screenshots taken and copied successfully!');
   await browser.close();
 })();
+

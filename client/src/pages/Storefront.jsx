@@ -207,7 +207,7 @@ const SHORTS = [
     originalPrice: '₹1,899',
     monogram: 'LFC',
     tagline: 'ANFIELD CRIMSON',
-    image: '/images/gear/liverpool-shorts.jpg',
+    image: '/images/categories/4k/match-shorts.jpg',
     quality: 'First copy + shorts',
     productType: 'shorts',
     team: 'Liverpool',
@@ -228,7 +228,7 @@ const TRACK_PANTS = [
     originalPrice: '₹3,499',
     monogram: 'RM',
     tagline: 'EMERALD ARCHIVE',
-    image: '/images/gear/real-madrid-lifestyler-pants.jpg',
+    image: '/images/categories/4k/track-pants.jpg',
     quality: 'Player version',
     productType: 'track-pants',
     team: 'Real Madrid',
@@ -347,7 +347,7 @@ const PRODUCT_CATEGORIES = [
     tag: 'PRO MATCH FIT',
     stat: 'HEAT-PRESSED BADGE',
     desc: 'Athletic aerodynamic taper with laser ventilation and ultra-lightweight matchday fabric.',
-    image: '/images/categories/player-version.jpg',
+    image: '/images/categories/4k/player-version.jpg',
     link: '/shop?quality=Player%20version',
   },
   {
@@ -357,7 +357,7 @@ const PRODUCT_CATEGORIES = [
     tag: '1:1 SHOWROOM SPEC',
     stat: 'HIGH-DENSITY EMBROIDERY',
     desc: 'Exact stadium showroom recreation featuring embroidered club crests and authentic woven patches.',
-    image: '/images/categories/master-copy.jpeg',
+    image: '/images/categories/4k/master-copy.jpg',
     link: '/shop?quality=Master%20copy',
   },
   {
@@ -367,7 +367,7 @@ const PRODUCT_CATEGORIES = [
     tag: 'MATCH UNIFORM',
     stat: 'TOP + SHORTS BUNDLE',
     desc: 'Complete pitch-ready sets with matching technical shorts, engineered for weekly matches and turf sessions.',
-    image: '/images/categories/combo.jpg',
+    image: '/images/categories/4k/first-copy-sets.jpg',
     link: '/shop?quality=First%20copy%20%2B%20shorts',
   },
   {
@@ -377,7 +377,7 @@ const PRODUCT_CATEGORIES = [
     tag: 'TERRACE DRAPE',
     stat: 'DAILY WEAR FIT',
     desc: 'Roomier lifestyle cut with woven heritage badges, built for all-day comfort and casual terrace wear.',
-    image: '/images/categories/embroidery.jpg',
+    image: '/images/categories/4k/fan-version.jpg',
     link: '/shop?quality=Embroidery',
   },
   {
@@ -407,7 +407,7 @@ const PRODUCT_CATEGORIES = [
     tag: 'HERITAGE ARCHIVE',
     stat: '1988 — 2006 REISSUES',
     desc: 'Iconic throwback jerseys celebrating historic Champions League and World Cup campaigns.',
-    image: '/images/retro-portugal-jersey-crt.jpg',
+    image: '/images/categories/4k/retro-archive.jpg',
     link: '/shop?retro=true',
   },
   {
@@ -417,7 +417,7 @@ const PRODUCT_CATEGORIES = [
     tag: 'SMART CASUAL',
     stat: 'RIBBED COLLAR & PLACKET',
     desc: 'Classic knit cotton pique club polos with tipped collar detailing, ideal for smart casual wear.',
-    image: '/images/categories/collar.jpg',
+    image: '/images/categories/4k/collar-polos.jpg',
     link: '/shop?type=collar-tshirt',
   }
 ];
@@ -1102,7 +1102,7 @@ export default function Storefront() {
                         <Link
                           to={cat.link}
                           onClick={(e) => e.stopPropagation()}
-                          className="inline-flex items-center gap-2.5 h-[44px] px-6 rounded-full bg-white text-[#1d1d1d] hover:bg-[#f0f0f0] font-sans text-xs font-bold tracking-wider uppercase transition-all duration-200"
+                          className="inline-flex items-center gap-2.5 h-[44px] px-6 bg-white text-[#1d1d1d] hover:bg-[#1d1d1d] hover:text-white border border-white font-sans text-xs font-bold tracking-wider uppercase rounded-none transition-all duration-200"
                         >
                           <span>EXPLORE {cat.name}</span>
                           <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
@@ -1169,7 +1169,7 @@ export default function Storefront() {
                           <Link
                             to={cat.link}
                             onClick={(e) => e.stopPropagation()}
-                            className="inline-flex items-center justify-center gap-2 w-full h-[44px] rounded-full bg-white text-[#1d1d1d] font-sans text-xs font-bold tracking-wider uppercase active:scale-95 transition-all"
+                            className="inline-flex items-center justify-center gap-2 w-full h-[44px] bg-white text-[#1d1d1d] hover:bg-[#1d1d1d] hover:text-white border border-white font-sans text-xs font-bold tracking-wider uppercase rounded-none active:scale-95 transition-all"
                           >
                             <span>EXPLORE {cat.name}</span>
                             <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">

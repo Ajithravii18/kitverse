@@ -251,3 +251,4 @@ const newSection = `{/* BEGIN: ShopByCategorySection (UNDER ARMOUR EXPANDING BLA
 const updatedCode = code.slice(0, beginIdx) + newSection + code.slice(endIdx);
 fs.writeFileSync('client/src/pages/Storefront.jsx', updatedCode, 'utf8');
 console.log('Successfully applied Under Armour Expanding Blades!');
+
