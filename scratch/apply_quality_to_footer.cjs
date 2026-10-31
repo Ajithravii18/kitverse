@@ -300,3 +300,4 @@ const newSection = `{/* BEGIN: QualityGradesSection (ENGINEERING SPECS) */}
 const updatedCode = code.slice(0, beginIdx) + newSection + code.slice(endIdx);
 fs.writeFileSync('client/src/pages/Storefront.jsx', updatedCode, 'utf8');
 console.log('Successfully updated Quality Grades to Footer!');
+

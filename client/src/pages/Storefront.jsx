@@ -973,9 +973,9 @@ export default function Storefront() {
       {/* END: ScrollZoomHero Section */}
 
       {/* BEGIN: CuratedCollectionSection (FEATURED KITS) */}
-      <section className="relative z-20 py-20 bg-[#f7f7f7] text-[#1d1d1d] border-b border-[#d0d0d0] shadow-none section-reveal" id="featured-kits">
+      <section className="relative z-20 py-20 bg-[#f7f7f7] text-[#1d1d1d] shadow-none section-reveal" id="featured-kits">
         <div className="max-w-[1720px] mx-auto px-6 md:px-12">
-          <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 pb-4 border-b border-[#d0d0d0] gap-4">
+          <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
             <div>
               <h2 className="text-3xl md:text-4xl font-['Barlow_Condensed',sans-serif] font-bold tracking-tight uppercase text-[#1d1d1d] leading-none">
                 Featured kits
@@ -996,10 +996,10 @@ export default function Storefront() {
       </section>
 
       {/* BEGIN: ShopByCategorySection (UNDER ARMOUR EXPANDING BLADES) */}
-      <section className="py-20 bg-white text-[#1d1d1d] border-b border-[#d0d0d0] section-reveal relative z-20" id="shop-by-category" data-purpose="shop-by-category">
+      <section className="py-20 bg-white text-[#1d1d1d] section-reveal relative z-20" id="shop-by-category" data-purpose="shop-by-category">
         <div className="max-w-[1720px] mx-auto px-6 md:px-12">
           {/* Header Row */}
-          <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 pb-4 border-b border-[#d0d0d0] gap-4">
+          <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
             <div>
               <div className="flex items-center gap-2 mb-2">
                 <span className="w-1.5 h-1.5 bg-[#1d1d1d]"></span>
@@ -1217,9 +1217,9 @@ export default function Storefront() {
       </section>
 
       {/* BEGIN: PrototypeSection (26/27 NEW SEASON KITS) */}
-      <section className="py-20 bg-[#f7f7f7] text-[#1d1d1d] border-b border-[#d0d0d0] section-reveal" id="new-season-prototypes">
+      <section className="py-20 bg-[#f7f7f7] text-[#1d1d1d] section-reveal" id="new-season-prototypes">
         <div className="max-w-[1720px] mx-auto px-6 md:px-12">
-          <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 pb-4 border-b border-[#d0d0d0] gap-4">
+          <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
             <div>
               <h2 className="text-3xl md:text-4xl font-['Barlow_Condensed',sans-serif] font-bold tracking-tight uppercase text-[#1d1d1d] leading-none">
                 26/27 new season kits
@@ -1240,9 +1240,9 @@ export default function Storefront() {
       </section>
 
       {/* BEGIN: ChooseByTeamSection (CHOOSE BY TEAM) */}
-      <section className="py-20 bg-white text-[#1d1d1d] border-b border-[#d0d0d0] section-reveal" id="choose-by-team">
+      <section className="py-20 bg-white text-[#1d1d1d] section-reveal" id="choose-by-team">
         <div className="max-w-[1720px] mx-auto px-6 md:px-12">
-          <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 pb-4 border-b border-[#d0d0d0] gap-4 text-left">
+          <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4 text-left">
             <div>
               <h2 className="text-3xl md:text-4xl font-['Barlow_Condensed',sans-serif] font-bold tracking-tight uppercase text-[#1d1d1d] leading-none">
                 Choose your team
@@ -1310,9 +1310,9 @@ export default function Storefront() {
       </section>
 
       {/* BEGIN: MatchShortsSection (MATCH SHORTS) */}
-      <section className="py-20 bg-[#1d1d1d] text-white border-b border-black section-reveal" id="match-shorts">
+      <section className="py-20 bg-[#1d1d1d] text-white section-reveal" id="match-shorts">
         <div className="max-w-[1720px] mx-auto px-6 md:px-12">
-          <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 pb-4 border-b border-[#444444] gap-4">
+          <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
             <div>
               <h2 className="text-3xl md:text-4xl font-['Barlow_Condensed',sans-serif] font-bold tracking-tight uppercase text-white leading-none">
                 Match shorts
@@ -1333,9 +1333,9 @@ export default function Storefront() {
       </section>
 
       {/* BEGIN: TrackPantsSection (TRACK PANTS) */}
-      <section className="py-20 bg-[#f7f7f7] text-[#1d1d1d] border-b border-[#d0d0d0] section-reveal" id="track-pants">
+      <section className="py-20 bg-[#f7f7f7] text-[#1d1d1d] section-reveal" id="track-pants">
         <div className="max-w-[1720px] mx-auto px-6 md:px-12">
-          <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 pb-4 border-b border-neutral-200">
+          <div className="flex flex-col md:flex-row md:items-end justify-between mb-8">
             <div>
               <span className="text-xs font-mono uppercase tracking-widest text-[#5f5f5f]">05 // TRAVEL &amp; RUNNERS</span>
               <h2 className="text-3xl md:text-5xl font-['Barlow_Condensed',sans-serif] font-bold tracking-tight uppercase text-[#1d1d1d] mt-1 font-sans">TRACK PANTS</h2>
@@ -1352,9 +1352,9 @@ export default function Storefront() {
       </section>
 
       {/* BEGIN: QualityGradesSection (ENGINEERING SPECS) */}
-      <section className="py-20 bg-white text-[#1d1d1d] border-b border-[#d0d0d0] section-reveal" id="quality-grades">
+      <section className="py-20 bg-white text-[#1d1d1d] section-reveal" id="quality-grades">
         <div className="max-w-[1720px] mx-auto px-6 md:px-12">
-          <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 pb-4 border-b border-[#d0d0d0] gap-4">
+          <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
             <div>
               <div className="flex items-center gap-2 mb-2">
                 <span className="w-1.5 h-1.5 bg-[#1d1d1d]"></span>
@@ -1400,7 +1400,7 @@ export default function Storefront() {
                   </li>
                 </ul>
               </div>
-              <div className="pt-6 border-t border-[#f0f0f0] mt-6">
+              <div className="pt-4 mt-auto">
                 <button
                   onClick={() => navigate('/shop?quality=fan')}
                   className="h-[44px] w-full rounded-none bg-white text-[#1d1d1d] hover:bg-[#1d1d1d] hover:text-white border border-[#1d1d1d] font-semibold text-xs uppercase tracking-wider transition-colors font-sans cursor-pointer"
@@ -1441,7 +1441,7 @@ export default function Storefront() {
                   </li>
                 </ul>
               </div>
-              <div className="pt-6 border-t border-[#333333] mt-6">
+              <div className="pt-4 mt-auto">
                 <button
                   onClick={() => navigate('/shop?quality=player')}
                   className="h-[44px] w-full rounded-none bg-white text-[#1d1d1d] hover:bg-[#e5e5e5] border border-white font-semibold text-xs uppercase tracking-wider transition-colors font-sans cursor-pointer"
@@ -1479,7 +1479,7 @@ export default function Storefront() {
                   </li>
                 </ul>
               </div>
-              <div className="pt-6 border-t border-[#f0f0f0] mt-6">
+              <div className="pt-4 mt-auto">
                 <button
                   onClick={() => navigate('/shop?quality=master')}
                   className="h-[44px] w-full rounded-none bg-white text-[#1d1d1d] hover:bg-[#1d1d1d] hover:text-white border border-[#1d1d1d] font-semibold text-xs uppercase tracking-wider transition-colors font-sans cursor-pointer"
@@ -1493,9 +1493,9 @@ export default function Storefront() {
       </section>
 
       {/* BEGIN: CommunityReviewsSection (COMMUNITY DISPATCH & REVIEWS) */}
-      <section className="py-20 bg-[#f7f7f7] text-[#1d1d1d] border-b border-[#d0d0d0] section-reveal" id="reviews">
+      <section className="py-20 bg-[#f7f7f7] text-[#1d1d1d] section-reveal" id="reviews">
         <div className="max-w-[1720px] mx-auto px-6 md:px-12">
-          <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 pb-4 border-b border-[#d0d0d0] gap-4">
+          <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
             <div>
               <div className="flex items-center gap-2 mb-2">
                 <span className="w-1.5 h-1.5 bg-[#1d1d1d]"></span>
@@ -1519,7 +1519,7 @@ export default function Storefront() {
               <blockquote className="my-2 text-[15px] leading-relaxed text-[#1d1d1d] font-sans">
                 "The fit is exactly right and the crest is crisp. Worth every rupee."
               </blockquote>
-              <p className="mt-auto pt-4 border-t border-[#d0d0d0] text-xs text-[#5f5f5f] font-sans">
+              <p className="mt-auto pt-4 text-xs text-[#5f5f5f] font-sans">
                 Tomas R. · Madrid, ES · Verified buyer
               </p>
             </article>
@@ -1530,7 +1530,7 @@ export default function Storefront() {
               <blockquote className="my-2 text-[15px] leading-relaxed text-[#1d1d1d] font-sans">
                 "Fabric feels light on match day. Delivery was fast and packaging was careful."
               </blockquote>
-              <p className="mt-auto pt-4 border-t border-[#d0d0d0] text-xs text-[#5f5f5f] font-sans">
+              <p className="mt-auto pt-4 text-xs text-[#5f5f5f] font-sans">
                 Amrit S. · Kochi, IN · Verified buyer
               </p>
             </article>
@@ -1541,7 +1541,7 @@ export default function Storefront() {
               <blockquote className="my-2 text-[15px] leading-relaxed text-[#1d1d1d] font-sans">
                 "The showroom grade looks identical to the one on the pitch. Very impressed."
               </blockquote>
-              <p className="mt-auto pt-4 border-t border-[#d0d0d0] text-xs text-[#5f5f5f] font-sans">
+              <p className="mt-auto pt-4 text-xs text-[#5f5f5f] font-sans">
                 Marcus N. · London, UK · Verified buyer
               </p>
             </article>
