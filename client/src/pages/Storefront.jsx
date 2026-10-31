@@ -886,7 +886,7 @@ export default function Storefront() {
               >
                 <img
                   alt="Kitverse Editorial Drop Models"
-                  className="h-full max-h-[64vh] sm:max-h-[67vh] lg:max-h-[70vh] w-auto max-w-full object-contain mx-auto filter drop-shadow-[0_24px_45px_rgba(0,0,0,0.28)] transition-all block align-bottom"
+                  className="h-full max-h-[74vh] sm:max-h-[78vh] lg:max-h-[82vh] w-auto max-w-full object-contain mx-auto filter drop-shadow-[0_24px_45px_rgba(0,0,0,0.28)] transition-all block align-bottom"
                   style={{ imageRendering: '-webkit-optimize-contrast' }}
                   src="/images/stitch/hero_model_cutout_hd.png"
                   onError={(e) => {
@@ -898,7 +898,7 @@ export default function Storefront() {
 
             {/* Layer 1 (Back Display Text): KITVERSE.IN elevating and fading smoothly */}
             <motion.div
-              className="absolute inset-x-0 top-[46.5%] -translate-y-1/2 flex items-center justify-center pointer-events-none select-none z-0 w-full px-1 will-change-transform"
+              className="absolute inset-x-0 top-[48%] -translate-y-1/2 flex items-center justify-center pointer-events-none select-none z-0 w-full px-1 will-change-transform"
               style={{
                 y: textY,
                 opacity: textOpacity,
@@ -919,7 +919,7 @@ export default function Storefront() {
 
             {/* Layer 3 (Front Stroked Outline Text): Registered over models */}
             <motion.div
-              className="absolute inset-x-0 top-[46.5%] -translate-y-1/2 flex items-center justify-center pointer-events-none select-none z-20 w-full px-1 will-change-transform"
+              className="absolute inset-x-0 top-[48%] -translate-y-1/2 flex items-center justify-center pointer-events-none select-none z-20 w-full px-1 will-change-transform"
               style={{
                 y: textY,
                 opacity: textOpacity,

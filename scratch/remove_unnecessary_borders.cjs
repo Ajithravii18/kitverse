@@ -98,3 +98,4 @@ code = code.replace(
 
 fs.writeFileSync('client/src/pages/Storefront.jsx', code, 'utf8');
 console.log('Successfully cleaned unnecessary borders and horizontal lines!');
+
