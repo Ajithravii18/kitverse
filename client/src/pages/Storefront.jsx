@@ -357,7 +357,7 @@ const PRODUCT_CATEGORIES = [
     tag: '1:1 SHOWROOM SPEC',
     stat: 'HIGH-DENSITY EMBROIDERY',
     desc: 'Exact stadium showroom recreation featuring embroidered club crests and authentic woven patches.',
-    image: '/images/categories/master-copy.jpg',
+    image: '/images/categories/master-copy.jpeg',
     link: '/shop?quality=Master%20copy',
   },
   {
@@ -387,7 +387,7 @@ const PRODUCT_CATEGORIES = [
     tag: 'PITCH BOTTOMS',
     stat: 'ZIP POCKETS & DRAWSTRING',
     desc: 'Breathable, moisture-wicking shorts with elastane gusset for full range of motion.',
-    image: '/images/categories/shorts.jpg',
+    image: '/images/gear/liverpool-shorts.jpg',
     link: '/shop?type=shorts',
   },
   {
@@ -397,7 +397,7 @@ const PRODUCT_CATEGORIES = [
     tag: 'ATHLEISURE',
     stat: 'TAPERED ANKLE ZIPS',
     desc: 'Slim-fitting training pants with stretch calf panels, concealed side zips, and water-repellent weave.',
-    image: '/images/categories/track-pants.jpg',
+    image: '/images/gear/real-madrid-lifestyler-pants.jpg',
     link: '/shop?type=track-pants',
   },
   {
@@ -407,7 +407,7 @@ const PRODUCT_CATEGORIES = [
     tag: 'HERITAGE ARCHIVE',
     stat: '1988 — 2006 REISSUES',
     desc: 'Iconic throwback jerseys celebrating historic Champions League and World Cup campaigns.',
-    image: '/images/categories/retro.jpg',
+    image: '/images/retro-portugal-jersey-crt.jpg',
     link: '/shop?retro=true',
   },
   {
@@ -449,9 +449,6 @@ export default function Storefront() {
   };
 
   const cartCount = cart.reduce((total, item) => total + item.qty, 0);
-
-  // Shop By Category: Expanding Blades Vitrine State
-  const [activeBlade, setActiveBlade] = useState(0);
 
   // Scroll-Zoom Hero Animation Hooks (inspired by examples.motion.dev/react/scroll-zoom-hero)
   const heroContainerRef = useRef(null);
@@ -995,229 +992,71 @@ export default function Storefront() {
         </div>
       </section>
 
-      {/* BEGIN: ShopByCategorySection (EXPANDING BLADES VITRINE) */}
-      <section className="py-24 bg-white text-[#1d1d1d] border-b border-[#d0d0d0] section-reveal relative z-20 overflow-hidden" id="shop-by-category" data-purpose="shop-by-category">
-        
-        {/* Subtle Ambient Radial Lighting */}
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[450px] bg-neutral-800/20 blur-[140px] pointer-events-none rounded-full" />
-
-        <div className="max-w-[1720px] mx-auto px-6 md:px-12 mb-10">
-          {/* Header Row */}
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between pb-6 border-b border-neutral-800 gap-6">
-            <div>
-              <div className="flex items-center gap-2.5 mb-1.5">
-                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                <span className="text-xs font-mono uppercase tracking-widest text-neutral-400">
-                  02 // ARCHIVE VITRINE // 8 CATEGORIES
-                </span>
-              </div>
-              <h2 className="text-3xl md:text-5xl font-black tracking-tight uppercase text-white font-sans">
-                SHOP BY CATEGORY
-              </h2>
-            </div>
-            
-            <div className="flex items-center gap-4 sm:gap-6">
-              {/* Active Blade Counter Pill */}
-              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-neutral-900 border border-neutral-800 text-xs font-mono tracking-wider text-neutral-300">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-                <span className="uppercase text-neutral-400">ACTIVE:</span>
-                <span className="text-white font-bold">0{activeBlade + 1} / 08</span>
-              </div>
-
-              <Link
-                to="/shop"
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white text-black hover:bg-neutral-200 text-xs font-bold uppercase tracking-wider transition-all duration-300 whitespace-nowrap active:scale-95 cursor-pointer font-sans shadow-md"
-              >
-                <span>VIEW ALL (85+)</span>
-                <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
-                </svg>
-              </Link>
-            </div>
-          </div>
-        </div>
-
-        {/* Desktop Expanding Blades Vitrine Layout */}
+      {/* BEGIN: ShopByCategorySection */}
+      <section className="py-20 bg-white text-[#1d1d1d] border-b border-[#d0d0d0] section-reveal relative z-20" id="shop-by-category" data-purpose="shop-by-category">
         <div className="max-w-[1720px] mx-auto px-6 md:px-12">
-          <div className="hidden lg:flex w-full h-[520px] gap-2.5 items-stretch select-none">
-            {PRODUCT_CATEGORIES.map((cat, idx) => {
-              const isActive = activeBlade === idx;
-              return (
-                <div
-                  key={cat.id}
-                  onMouseEnter={() => setActiveBlade(idx)}
-                  onClick={() => navigate(cat.link)}
-                  className={`relative rounded-[20px] overflow-hidden cursor-pointer transition-[flex] duration-700 ease-[cubic-bezier(0.25,1,0.5,1)] border ${
-                    isActive
-                      ? 'flex-[5] border-white/40 shadow-[0_20px_50px_rgba(0,0,0,0.8)]'
-                      : 'flex-[1] border-neutral-800/80 hover:border-neutral-700 bg-neutral-950'
-                  }`}
-                >
+          {/* Header Row */}
+          <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 pb-4 border-b border-[#d0d0d0] gap-4">
+            <div>
+              <h2 className="text-3xl md:text-4xl font-['Barlow_Condensed',sans-serif] font-bold tracking-tight uppercase text-[#1d1d1d] leading-none">
+                Shop by category
+              </h2>
+              <p className="text-[#5f5f5f] text-sm sm:text-base mt-2 max-w-lg font-sans">
+                Archival vitrine of 8 distinct match-grade silhouettes and tournament garments.
+              </p>
+            </div>
+            <Link
+              to="/shop"
+              className="text-[#1d1d1d] font-semibold text-sm underline underline-offset-4 tracking-wide hover:text-[#5f5f5f] transition-colors whitespace-nowrap"
+            >
+              View all (85+) &rarr;
+            </Link>
+          </div>
+
+          {/* 8 Category Cards in Under Armour flat border theme */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {PRODUCT_CATEGORIES.map((cat, idx) => (
+              <Link
+                key={cat.id}
+                to={cat.link}
+                className="group flex flex-col justify-between bg-white border border-[#1d1d1d] hover:border-black rounded-none p-4 transition-all duration-200"
+              >
+                <div className="aspect-square w-full bg-[#f0f0f0] rounded-none p-4 overflow-hidden mb-4 relative flex items-center justify-center">
                   <img
                     src={cat.image}
                     alt={cat.name}
-                    className={`absolute inset-0 w-full h-full object-cover transition-all duration-700 ${
-                      isActive ? 'scale-105 filter grayscale-0 brightness-100' : 'scale-100 filter grayscale brightness-[0.35]'
-                    }`}
+                    className="w-full h-full object-contain object-center transition-transform duration-500 group-hover:scale-105"
+                    loading="lazy"
                   />
-                  <div className={`absolute inset-0 transition-opacity duration-500 ${
-                    isActive
-                      ? 'bg-gradient-to-t from-black via-black/40 to-transparent opacity-95'
-                      : 'bg-black/60 hover:bg-black/40'
-                  }`} />
-
-                  {/* Collapsed Blade Strip */}
-                  {!isActive && (
-                    <div className="relative z-10 w-full h-full flex flex-col justify-between items-center py-6 px-1">
-                      <span className="text-[11px] font-mono text-neutral-400 font-bold">
-                        0{idx + 1}
-                      </span>
-                      <div className="rotate-180 [writing-mode:vertical-rl] text-xs font-sans uppercase font-bold tracking-widest text-neutral-300">
-                        {cat.name}
-                      </div>
-                      <span className="w-6 h-6 rounded-full bg-white/5 flex items-center justify-center text-neutral-400 text-xs">
-                        →
-                      </span>
-                    </div>
-                  )}
-
-                  {/* Expanded Blade Content */}
-                  {isActive && (
-                    <div className="relative z-10 w-full h-full p-8 md:p-10 flex flex-col justify-between animate-fadeIn">
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs font-mono tracking-widest uppercase text-white/70">
-                          0{idx + 1} // ARCHIVE
-                        </span>
-                        <span className="text-[11px] font-mono tracking-wider uppercase text-emerald-400 bg-black/60 backdrop-blur-md px-3 py-1 rounded-full border border-emerald-500/30">
-                          ● {cat.tag}
-                        </span>
-                      </div>
-
-                      <div className="max-w-xl">
-                        <span className="text-xs font-mono font-bold tracking-widest uppercase text-emerald-400 block mb-2">
-                          {cat.subtitle}
-                        </span>
-                        <h3 className="text-3xl md:text-5xl font-black uppercase tracking-tight text-white font-sans leading-none mb-3">
-                          {cat.name}
-                        </h3>
-                        <p className="text-sm text-neutral-300 font-normal leading-relaxed mb-6 max-w-md">
-                          {cat.desc}
-                        </p>
-                        <Link
-                          to={cat.link}
-                          onClick={(e) => e.stopPropagation()}
-                          className="inline-flex items-center gap-2.5 px-6 py-3 rounded-full bg-white text-black font-sans text-xs font-black tracking-wider uppercase shadow-xl hover:bg-neutral-200 active:scale-95 transition-all duration-200"
-                        >
-                          <span>EXPLORE {cat.name}</span>
-                          <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
-                          </svg>
-                        </Link>
-                      </div>
-                    </div>
+                  {cat.tag && (
+                    <span className="absolute top-3 left-3 bg-[#1d1d1d] text-white text-[10px] font-mono font-semibold uppercase px-2 py-0.5 tracking-wider rounded-none">
+                      {cat.tag}
+                    </span>
                   )}
                 </div>
-              );
-            })}
-          </div>
 
-          {/* Mobile Accordion / Vertical Blades Layout */}
-          <div className="flex lg:hidden flex-col gap-3">
-            {PRODUCT_CATEGORIES.map((cat, idx) => {
-              const isActive = activeBlade === idx;
-              return (
-                <div
-                  key={cat.id}
-                  onClick={() => setActiveBlade(idx)}
-                  className={`relative rounded-[16px] overflow-hidden cursor-pointer transition-all duration-500 border ${
-                    isActive
-                      ? 'h-[360px] border-white/40 shadow-xl'
-                      : 'h-[68px] border-neutral-800 bg-neutral-950'
-                  }`}
-                >
-                  <img
-                    src={cat.image}
-                    alt={cat.name}
-                    className={`absolute inset-0 w-full h-full object-cover transition-all duration-500 ${
-                      isActive ? 'filter grayscale-0 brightness-100' : 'filter grayscale brightness-[0.35]'
-                    }`}
-                  />
-                  <div className={`absolute inset-0 ${
-                    isActive
-                      ? 'bg-gradient-to-t from-black via-black/50 to-transparent'
-                      : 'bg-black/60'
-                  }`} />
-
-                  {isActive ? (
-                    <div className="relative z-10 h-full p-5 flex flex-col justify-between">
-                      <div className="flex items-center justify-between">
-                        <span className="text-[11px] font-mono tracking-widest uppercase text-white/70">
-                          0{idx + 1} // ARCHIVE
-                        </span>
-                        <span className="text-[10px] font-mono tracking-wider uppercase text-emerald-400 bg-black/60 backdrop-blur-md px-2.5 py-1 rounded-full border border-emerald-500/30">
-                          ● {cat.tag}
-                        </span>
-                      </div>
-
-                      <div className="flex flex-col gap-2">
-                        <span className="text-[11px] font-mono font-bold tracking-widest uppercase text-emerald-400">
-                          {cat.subtitle}
-                        </span>
-                        <h3 className="text-2xl font-black uppercase tracking-tight text-white font-sans">
-                          {cat.name}
-                        </h3>
-                        <p className="text-xs text-neutral-300 font-normal line-clamp-2">
-                          {cat.desc}
-                        </p>
-                        <div className="pt-2">
-                          <Link
-                            to={cat.link}
-                            onClick={(e) => e.stopPropagation()}
-                            className="inline-flex items-center justify-center gap-2 w-full py-3 rounded-full bg-white text-black font-sans text-xs font-black tracking-wider uppercase shadow-xl active:scale-95 transition-all"
-                          >
-                            <span>EXPLORE {cat.name}</span>
-                            <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
-                              <path strokeLinecap="round" strokeLinejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
-                            </svg>
-                          </Link>
-                        </div>
-                      </div>
+                <div className="flex-1 flex flex-col justify-between">
+                  <div>
+                    <div className="flex items-center justify-between text-[11px] font-mono text-[#5f5f5f] mb-1">
+                      <span>0{idx + 1} // ARCHIVE</span>
+                      <span>{cat.stat}</span>
                     </div>
-                  ) : (
-                    <div className="relative z-10 h-full px-5 flex items-center justify-between">
-                      <div className="flex items-center gap-3">
-                        <span className="text-xs font-mono font-bold text-neutral-400">
-                          0{idx + 1}
-                        </span>
-                        <span className="font-sans text-sm font-bold uppercase tracking-wider text-white">
-                          {cat.name}
-                        </span>
-                      </div>
-                      <div className="flex items-center gap-2.5">
-                        <span className="text-[10px] font-mono uppercase tracking-wider text-emerald-400 hidden sm:inline-block">
-                          {cat.tag}
-                        </span>
-                        <span className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-white">
-                          <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
-                          </svg>
-                        </span>
-                      </div>
-                    </div>
-                  )}
+                    <h3 className="text-xl sm:text-2xl font-['Barlow_Condensed',sans-serif] font-bold uppercase tracking-tight text-[#1d1d1d] group-hover:text-black leading-tight">
+                      {cat.name}
+                    </h3>
+                    <p className="text-xs text-[#5f5f5f] font-sans mt-1 line-clamp-2">
+                      {cat.desc}
+                    </p>
+                  </div>
+
+                  <div className="mt-4 pt-3 border-t border-[#e5e5e5] flex items-center justify-between">
+                    <span className="text-xs font-semibold uppercase tracking-wider text-[#1d1d1d] underline underline-offset-4 group-hover:text-[#5f5f5f] transition-colors">
+                      Explore category &rarr;
+                    </span>
+                  </div>
                 </div>
-              );
-            })}
-          </div>
-
-          {/* Vitrine Footer Hint */}
-          <div className="mt-6 flex items-center justify-between text-neutral-500 font-mono text-[11px] uppercase tracking-wider">
-            <div className="flex items-center gap-2">
-              <span>✦ HOVER OR CLICK TO EXPAND SILHOUETTES</span>
-            </div>
-            <div className="hidden sm:block">
-              <span>PRESS CATEGORY TO VIEW ARCHIVE PRODUCTS</span>
-            </div>
+              </Link>
+            ))}
           </div>
         </div>
       </section>
