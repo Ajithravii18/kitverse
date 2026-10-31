@@ -426,7 +426,9 @@ export default function Storefront() {
   const { cart, setCart } = useBag();
   const [selectedProduct, setSelectedProduct] = useState(null);
   const [isCartOpen, setIsCartOpen] = useState(false);
+  // Teams for Choose by Team (Rows displayed progressively: 2 -> 4 -> 6)
   const [visibleTeamRows, setVisibleTeamRows] = useState(2);
+  const totalTeamRows = 6;
   const [toastMessage, setToastMessage] = useState('');
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
@@ -511,12 +513,13 @@ export default function Storefront() {
 
   const handleToggleTeams = (e) => {
     e.preventDefault();
-    if (visibleTeamRows >= 6) {
+    if (visibleTeamRows >= totalTeamRows) {
       setVisibleTeamRows(2);
       const el = document.getElementById('choose-by-team');
       if (el) el.scrollIntoView({ behavior: 'smooth' });
     } else {
-      setVisibleTeamRows(6);
+      // Step forward by 2 rows (+12 clubs)
+      setVisibleTeamRows((prev) => Math.min(totalTeamRows, prev + 2));
     }
   };
 
@@ -799,7 +802,7 @@ export default function Storefront() {
 
             <button
               onClick={() => setIsCartOpen(true)}
-              className="h-[44px] px-5 rounded-full bg-[#1d1d1d] text-white hover:bg-black font-semibold text-xs tracking-wider uppercase transition-all shadow-none flex items-center gap-2 cursor-pointer"
+              className="h-[44px] px-4 sm:px-5 rounded-none bg-[#1d1d1d] text-white hover:bg-black font-semibold text-xs tracking-wider uppercase transition-all shadow-none flex items-center gap-2 cursor-pointer active:scale-95"
             >
               <span>CART ({cartCount})</span>
             </button>
@@ -839,7 +842,7 @@ export default function Storefront() {
       </header>
 
       {/* BEGIN: ScrollZoomHero Section (Powered by motion.dev scroll-zoom-hero pattern) */}
-      <section ref={heroContainerRef} className="relative w-full h-[175vh] bg-white border-b border-[#e5e5e7]" data-purpose="hero-editorial">
+      <section ref={heroContainerRef} className="relative w-full h-[125vh] sm:h-[150vh] lg:h-[175vh] bg-white border-b border-[#e5e5e7]" data-purpose="hero-editorial">
         <div className="sticky top-[80px] h-[calc(100vh-114px)] w-full overflow-hidden relative bg-white select-none">
           
           {/* Editorial Top Subhead Row */}
@@ -886,7 +889,7 @@ export default function Storefront() {
               >
                 <img
                   alt="Kitverse Editorial Drop Models"
-                  className="h-full max-h-[74vh] sm:max-h-[78vh] lg:max-h-[82vh] w-auto max-w-full object-contain mx-auto filter drop-shadow-[0_24px_45px_rgba(0,0,0,0.28)] transition-all block align-bottom"
+                  className="h-full max-h-[67vh] sm:max-h-[70vh] lg:max-h-[73vh] w-auto max-w-full object-contain mx-auto filter drop-shadow-[0_24px_45px_rgba(0,0,0,0.28)] transition-all block align-bottom"
                   style={{ imageRendering: '-webkit-optimize-contrast' }}
                   src="/images/stitch/hero_model_cutout_hd.png"
                   onError={(e) => {
@@ -898,7 +901,7 @@ export default function Storefront() {
 
             {/* Layer 1 (Back Display Text): KITVERSE.IN elevating and fading smoothly */}
             <motion.div
-              className="absolute inset-x-0 top-[48%] -translate-y-1/2 flex items-center justify-center pointer-events-none select-none z-0 w-full px-1 will-change-transform"
+              className="absolute inset-x-0 top-[47%] -translate-y-1/2 flex items-center justify-center pointer-events-none select-none z-0 w-full px-1 will-change-transform"
               style={{
                 y: textY,
                 opacity: textOpacity,
@@ -919,7 +922,7 @@ export default function Storefront() {
 
             {/* Layer 3 (Front Stroked Outline Text): Registered over models */}
             <motion.div
-              className="absolute inset-x-0 top-[48%] -translate-y-1/2 flex items-center justify-center pointer-events-none select-none z-20 w-full px-1 will-change-transform"
+              className="absolute inset-x-0 top-[47%] -translate-y-1/2 flex items-center justify-center pointer-events-none select-none z-20 w-full px-1 will-change-transform"
               style={{
                 y: textY,
                 opacity: textOpacity,
@@ -955,9 +958,9 @@ export default function Storefront() {
                 </div>
               </div>
 
-              {/* Bottom-right: a white pill button "SHOP COLLECTION" with an arrow icon */}
+              {/* Bottom-right: a white sharp button "SHOP COLLECTION" with an arrow icon */}
               <a
-                className="h-[44px] px-6 rounded-full bg-white text-[#1d1d1d] border border-[#1d1d1d] hover:bg-[#f7f7f7] transition-all inline-flex items-center gap-2.5 text-[14px] font-semibold uppercase tracking-wider shadow-none cursor-pointer"
+                className="h-[44px] px-6 rounded-none bg-white text-[#1d1d1d] border border-[#1d1d1d] hover:bg-[#1d1d1d] hover:text-white transition-all inline-flex items-center gap-2.5 text-xs sm:text-[14px] font-semibold uppercase tracking-wider shadow-none cursor-pointer active:scale-95"
                 href="#featured-kits"
               >
                 <span>Shop Collection</span>
@@ -973,7 +976,7 @@ export default function Storefront() {
       {/* END: ScrollZoomHero Section */}
 
       {/* BEGIN: CuratedCollectionSection (FEATURED KITS) */}
-      <section className="relative z-20 py-20 bg-[#f7f7f7] text-[#1d1d1d] shadow-none section-reveal" id="featured-kits">
+      <section className="relative z-20 py-10 sm:py-16 lg:py-20 bg-[#f7f7f7] text-[#1d1d1d] shadow-none section-reveal" id="featured-kits">
         <div className="max-w-[1720px] mx-auto px-6 md:px-12">
           <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
             <div>
@@ -996,7 +999,7 @@ export default function Storefront() {
       </section>
 
       {/* BEGIN: ShopByCategorySection (UNDER ARMOUR EXPANDING BLADES) */}
-      <section className="py-20 bg-white text-[#1d1d1d] section-reveal relative z-20" id="shop-by-category" data-purpose="shop-by-category">
+      <section className="py-10 sm:py-16 lg:py-20 bg-white text-[#1d1d1d] section-reveal relative z-20" id="shop-by-category" data-purpose="shop-by-category">
         <div className="max-w-[1720px] mx-auto px-6 md:px-12">
           {/* Header Row */}
           <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
@@ -1217,7 +1220,7 @@ export default function Storefront() {
       </section>
 
       {/* BEGIN: PrototypeSection (26/27 NEW SEASON KITS) */}
-      <section className="py-20 bg-[#f7f7f7] text-[#1d1d1d] section-reveal" id="new-season-prototypes">
+      <section className="py-10 sm:py-16 lg:py-20 bg-[#f7f7f7] text-[#1d1d1d] section-reveal" id="new-season-prototypes">
         <div className="max-w-[1720px] mx-auto px-6 md:px-12">
           <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
             <div>
@@ -1240,7 +1243,7 @@ export default function Storefront() {
       </section>
 
       {/* BEGIN: ChooseByTeamSection (CHOOSE BY TEAM) */}
-      <section className="py-20 bg-white text-[#1d1d1d] section-reveal" id="choose-by-team">
+      <section className="py-10 sm:py-16 lg:py-20 bg-white text-[#1d1d1d] section-reveal" id="choose-by-team">
         <div className="max-w-[1720px] mx-auto px-6 md:px-12">
           <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4 text-left">
             <div>
@@ -1256,19 +1259,19 @@ export default function Storefront() {
             </Link>
           </div>
           
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+          <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-4 lg:grid-cols-6 gap-2 sm:gap-3.5 md:gap-4">
             {visibleTeams.map((team) => (
               <button
                 key={team.name}
                 type="button"
                 onClick={() => navigate(`/shop?q=${encodeURIComponent(team.name)}`)}
-                className="group p-5 rounded-none bg-white border border-[#1d1d1d] hover:bg-[#f7f7f7] transition-all flex flex-col items-center justify-between text-left cursor-pointer shadow-none"
+                className="group p-2.5 sm:p-4 rounded-none bg-white border border-[#1d1d1d] hover:bg-[#f7f7f7] transition-all flex flex-col items-center justify-between text-left cursor-pointer shadow-none active:scale-95"
               >
-                <div className="w-16 h-16 rounded-full bg-[#f7f7f7] border border-[#d0d0d0] flex items-center justify-center mb-3 group-hover:scale-105 transition-transform">
+                <div className="w-11 h-11 sm:w-14 sm:h-14 rounded-full bg-[#f7f7f7] border border-[#d0d0d0] flex items-center justify-center mb-1.5 sm:mb-2.5 group-hover:scale-105 transition-transform">
                   <img
                     src={team.image || team.crest}
                     alt={team.name}
-                    className="w-10 h-10 object-contain"
+                    className="w-7 h-7 sm:w-9 sm:h-9 object-contain"
                     onError={(e) => {
                       e.currentTarget.style.display = 'none';
                       if (e.currentTarget.nextSibling) {
@@ -1276,27 +1279,27 @@ export default function Storefront() {
                       }
                     }}
                   />
-                  <div className="hidden w-10 h-10 rounded-full bg-white text-black font-black font-mono text-xs items-center justify-center shadow-sm">
+                  <div className="hidden w-7 h-7 sm:w-9 sm:h-9 rounded-full bg-white text-black font-black font-mono text-[10px] sm:text-xs items-center justify-center shadow-sm">
                     {team.code}
                   </div>
                 </div>
-                <span className="text-sm font-['Barlow_Condensed',sans-serif] font-bold uppercase tracking-wider text-[#1d1d1d] text-center">{team.name}</span>
-                <span className="text-[11px] font-mono text-[#5f5f5f] uppercase text-center">{team.league}</span>
+                <span className="text-xs sm:text-sm font-['Barlow_Condensed',sans-serif] font-bold uppercase tracking-tight sm:tracking-wider text-[#1d1d1d] text-center leading-tight truncate w-full">{team.name}</span>
+                <span className="text-[9px] sm:text-[11px] font-mono text-[#5f5f5f] uppercase text-center mt-0.5 truncate w-full">{team.league}</span>
               </button>
             ))}
           </div>
 
-          {/* Progressive Expansion "VIEW MORE" Button */}
-          <div className="mt-12 flex justify-center">
+          {/* Progressive Expansion: Next 2 rows at a time */}
+          <div className="mt-8 sm:mt-12 flex justify-center">
             <button
               type="button"
               onClick={handleToggleTeams}
-              className="inline-flex items-center gap-3 px-8 h-[44px] rounded-full bg-[#1d1d1d] text-white hover:bg-black text-[14px] font-semibold uppercase tracking-wider transition-colors shadow-none cursor-pointer group"
-              aria-label={visibleTeamRows >= 6 ? 'Show fewer teams' : 'Show more teams'}
+              className="inline-flex items-center gap-2.5 px-6 sm:px-8 h-[44px] rounded-none bg-[#1d1d1d] text-white hover:bg-black text-xs sm:text-[13px] font-semibold uppercase tracking-wider transition-colors shadow-none cursor-pointer group active:scale-95"
+              aria-label={visibleTeamRows >= totalTeamRows ? 'Show fewer teams' : 'View more teams'}
             >
-              <span>{visibleTeamRows >= 6 ? 'SHOW LESS' : 'VIEW MORE TEAMS (36 CLUBS)'}</span>
+              <span>{visibleTeamRows >= totalTeamRows ? 'SHOW LESS' : 'VIEW MORE'}</span>
               <svg
-                className={`w-4 h-4 transition-transform duration-300 ${visibleTeamRows >= 6 ? 'rotate-180' : 'group-hover:translate-y-0.5'}`}
+                className={`w-3.5 h-3.5 transition-transform duration-300 ${visibleTeamRows >= totalTeamRows ? 'rotate-180' : 'group-hover:translate-y-0.5'}`}
                 fill="none"
                 stroke="currentColor"
                 strokeWidth="2.5"
@@ -1310,7 +1313,7 @@ export default function Storefront() {
       </section>
 
       {/* BEGIN: MatchShortsSection (MATCH SHORTS) */}
-      <section className="py-20 bg-[#1d1d1d] text-white section-reveal" id="match-shorts">
+      <section className="py-10 sm:py-16 lg:py-20 bg-[#1d1d1d] text-white section-reveal" id="match-shorts">
         <div className="max-w-[1720px] mx-auto px-6 md:px-12">
           <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
             <div>
@@ -1333,7 +1336,7 @@ export default function Storefront() {
       </section>
 
       {/* BEGIN: TrackPantsSection (TRACK PANTS) */}
-      <section className="py-20 bg-[#f7f7f7] text-[#1d1d1d] section-reveal" id="track-pants">
+      <section className="py-10 sm:py-16 lg:py-20 bg-[#f7f7f7] text-[#1d1d1d] section-reveal" id="track-pants">
         <div className="max-w-[1720px] mx-auto px-6 md:px-12">
           <div className="flex flex-col md:flex-row md:items-end justify-between mb-8">
             <div>
@@ -1352,7 +1355,7 @@ export default function Storefront() {
       </section>
 
       {/* BEGIN: QualityGradesSection (ENGINEERING SPECS) */}
-      <section className="py-20 bg-white text-[#1d1d1d] section-reveal" id="quality-grades">
+      <section className="py-10 sm:py-16 lg:py-20 bg-white text-[#1d1d1d] section-reveal" id="quality-grades">
         <div className="max-w-[1720px] mx-auto px-6 md:px-12">
           <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
             <div>
@@ -1493,7 +1496,7 @@ export default function Storefront() {
       </section>
 
       {/* BEGIN: CommunityReviewsSection (COMMUNITY DISPATCH & REVIEWS) */}
-      <section className="py-20 bg-[#f7f7f7] text-[#1d1d1d] section-reveal" id="reviews">
+      <section className="py-10 sm:py-16 lg:py-20 bg-[#f7f7f7] text-[#1d1d1d] section-reveal" id="reviews">
         <div className="max-w-[1720px] mx-auto px-6 md:px-12">
           <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
             <div>
