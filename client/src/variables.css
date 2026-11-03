@@ -1,14 +1,22 @@
 :root {
-  /* Under Armour DESIGN.md Achromatic Palette */
-  --ua-ink: #1d1d1d;
+  /* Under Armour DESIGN.md Palette with High-Performance Athletic Accents */
+  --ua-ink: #111111;
   --ua-ink-muted: #5f5f5f;
-  --ua-ink-mid: #444444;
-  --ua-canvas: #ffffff;
-  --ua-surface-1: #f7f7f7;
-  --ua-surface-2: #f0f0f0;
-  --ua-hairline: #d0d0d0;
-  --ua-hairline-mid: #949494;
-  --ua-canvas-dark: #000000;
+  --ua-ink-mid: #333333;
+  --ua-canvas: #fdfdfe; /* Cloudy White */
+  --ua-surface-1: #f7f8fa;
+  --ua-surface-2: #edf0f5;
+  --ua-hairline: #d8dce2;
+  --ua-hairline-mid: #949aa4;
+  --ua-canvas-dark: #0a0a0a;
+
+  /* Theme Accents (Option A) */
+  --color-sky-blue: #0099ff; /* Athletic Sky Blue */
+  --color-sky-blue-hover: #0080d6;
+  --color-sky-blue-tint: rgba(0, 153, 255, 0.08);
+  --color-amber-red: #ff3314; /* Amber Red */
+  --color-amber-red-hover: #e02609;
+  --color-amber-red-tint: rgba(255, 51, 20, 0.08);
 
   /* Typography */
   --font-condensed: 'Barlow Condensed', 'NeuePlakUA', sans-serif;

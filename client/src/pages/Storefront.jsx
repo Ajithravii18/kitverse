@@ -566,19 +566,19 @@ export default function Storefront() {
           isDarkSection ? 'bg-[#252525]' : 'bg-[#f0f0f0]'
         } rounded-none flex items-center justify-center p-3 overflow-hidden mb-3 relative`}>
           
-          {/* Subtle Wishlist Heart */}
-          <button
-            type="button"
-            onClick={(e) => handleToggleWishlist(item, e)}
-            aria-label="Wishlist"
-            className={`absolute top-2.5 right-2.5 w-7 h-7 rounded-full flex items-center justify-center z-10 cursor-pointer transition-colors ${
-              isWishlisted
-                ? 'text-rose-500'
-                : isDarkSection
-                ? 'text-[#949494] hover:text-white'
-                : 'text-[#5f5f5f] hover:text-[#1d1d1d]'
-            }`}
-          >
+              {/* Subtle Wishlist Heart */}
+              <button
+                type="button"
+                onClick={(e) => handleToggleWishlist(item, e)}
+                aria-label="Wishlist"
+                className={`absolute top-2.5 right-2.5 w-7 h-7 rounded-none flex items-center justify-center z-10 cursor-pointer transition-colors ${
+                  isWishlisted
+                    ? 'text-[#ff3314]'
+                    : isDarkSection
+                    ? 'text-[#949494] hover:text-[#0099ff]'
+                    : 'text-[#5f5f5f] hover:text-[#0099ff]'
+                }`}
+              >
             <svg
               className="w-4 h-4"
               fill={isWishlisted ? 'currentColor' : 'none'}
@@ -643,8 +643,8 @@ export default function Storefront() {
               e.stopPropagation();
               handleQuickAdd(item, 'M', e);
             }}
-            className={`text-[13px] sm:text-[14px] font-semibold underline underline-offset-4 cursor-pointer hover:opacity-75 transition-opacity ${
-              isDarkSection ? 'text-white' : 'text-[#1d1d1d]'
+            className={`text-[13px] sm:text-[14px] font-semibold underline underline-offset-4 cursor-pointer hover:text-[#0099ff] transition-colors ${
+              isDarkSection ? 'text-white' : 'text-[#111111]'
             }`}
           >
             Add to bag
@@ -802,9 +802,12 @@ export default function Storefront() {
 
             <button
               onClick={() => setIsCartOpen(true)}
-              className="h-[44px] px-4 sm:px-5 rounded-none bg-[#1d1d1d] text-white hover:bg-black font-semibold text-xs tracking-wider uppercase transition-all shadow-none flex items-center gap-2 cursor-pointer active:scale-95"
+              className="h-[44px] px-4 sm:px-5 rounded-none bg-[#111111] hover:bg-[#ff3314] text-white font-semibold text-xs tracking-wider uppercase transition-all shadow-none flex items-center gap-2 cursor-pointer active:scale-95"
             >
-              <span>CART ({cartCount})</span>
+              <span>CART</span>
+              <span className="w-5 h-5 rounded-none bg-[#0099ff] text-white font-bold text-[11px] flex items-center justify-center">
+                {cartCount}
+              </span>
             </button>
 
             {/* Mobile Hamburger Toggle */}
@@ -857,7 +860,7 @@ export default function Storefront() {
               className="max-w-[1720px] w-full mx-auto px-6 md:px-12 flex items-center justify-between border-b border-black/15 pb-2 mb-1 font-mono text-xs uppercase tracking-wider text-black/75"
             >
               <div className="flex items-center gap-3">
-                <span className="w-2 h-2 rounded-full bg-black animate-pulse"></span>
+                <span className="w-2 h-2 rounded-full pulse-dot-red animate-pulse"></span>
                 <span>Tokyo — Milan — Amsterdam</span>
               </div>
               <div className="hidden md:block font-medium">
@@ -950,17 +953,18 @@ export default function Storefront() {
             <div className="max-w-[1720px] mx-auto flex items-end justify-between border-t border-[#d0d0d0] pt-2 sm:pt-2.5">
               {/* Bottom-left: a small "NEW DROP" label above a large date "01/02.07 2026" in condensed bold */}
               <div className="flex flex-col">
-                <span className="text-[11px] font-mono uppercase tracking-widest text-[#5f5f5f] font-semibold">
+                <span className="text-[11px] font-mono uppercase tracking-widest text-[#ff3314] font-bold flex items-center gap-1.5">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#ff3314]"></span>
                   NEW DROP
                 </span>
-                <div className="font-['Barlow_Condensed',sans-serif] text-2xl sm:text-4xl lg:text-5xl font-extrabold uppercase tracking-tight text-[#1d1d1d] leading-none mt-1">
-                  01/02.07 <span className="font-normal text-xl sm:text-3xl text-[#5f5f5f]">2026</span>
+                <div className="font-['Barlow_Condensed',sans-serif] text-2xl sm:text-4xl lg:text-5xl font-extrabold uppercase tracking-tight text-[#111111] leading-none mt-1">
+                  01/02.07 <span className="font-normal text-xl sm:text-3xl text-[#0099ff]">2026</span>
                 </div>
               </div>
 
               {/* Bottom-right: a white sharp button "SHOP COLLECTION" with an arrow icon */}
               <a
-                className="h-[44px] px-6 rounded-none bg-white text-[#1d1d1d] border border-[#1d1d1d] hover:bg-[#1d1d1d] hover:text-white transition-all inline-flex items-center gap-2.5 text-xs sm:text-[14px] font-semibold uppercase tracking-wider shadow-none cursor-pointer active:scale-95"
+                className="h-[44px] px-6 rounded-none bg-[#111111] text-white border border-[#111111] hover:bg-[#ff3314] hover:border-[#ff3314] transition-all inline-flex items-center gap-2.5 text-xs sm:text-[14px] font-semibold uppercase tracking-wider shadow-none cursor-pointer active:scale-95"
                 href="#featured-kits"
               >
                 <span>Shop Collection</span>
@@ -1005,12 +1009,12 @@ export default function Storefront() {
           <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
             <div>
               <div className="flex items-center gap-2 mb-2">
-                <span className="w-1.5 h-1.5 bg-[#1d1d1d]"></span>
-                <span className="text-xs font-mono uppercase tracking-widest text-[#5f5f5f]">
+                <span className="w-1.5 h-1.5 bg-[#0099ff]"></span>
+                <span className="text-xs font-mono uppercase tracking-widest text-[#0099ff] font-semibold">
                   ARCHIVE VITRINE // 08 CATEGORIES
                 </span>
               </div>
-              <h2 className="text-3xl md:text-5xl font-['Barlow_Condensed',sans-serif] font-bold tracking-tight uppercase text-[#1d1d1d] leading-none">
+              <h2 className="text-3xl md:text-5xl font-['Barlow_Condensed',sans-serif] font-bold tracking-tight uppercase text-[#111111] leading-none">
                 Shop by category
               </h2>
               <p className="text-[#5f5f5f] text-sm sm:text-base mt-2 max-w-lg font-sans">
@@ -1019,16 +1023,16 @@ export default function Storefront() {
             </div>
             
             <div className="flex items-center gap-4">
-              {/* Active Blade Counter Pill (Achromatic Under Armour) */}
-              <div className="inline-flex items-center gap-2 px-3 py-1.5 border border-[#1d1d1d] bg-white text-xs font-mono tracking-wider text-[#1d1d1d] uppercase rounded-none">
-                <span className="w-1.5 h-1.5 bg-[#1d1d1d]"></span>
+              {/* Active Blade Counter Pill */}
+              <div className="inline-flex items-center gap-2 px-3 py-1.5 border border-[#111111] bg-[#fdfdfe] text-xs font-mono tracking-wider text-[#111111] uppercase rounded-none">
+                <span className="w-1.5 h-1.5 bg-[#ff3314]"></span>
                 <span className="text-[#5f5f5f]">ACTIVE:</span>
-                <span className="font-bold text-[#1d1d1d]">0{activeBlade + 1} / 08</span>
+                <span className="font-bold text-[#111111]">0{activeBlade + 1} / 08</span>
               </div>
 
               <Link
                 to="/shop"
-                className="text-[#1d1d1d] font-semibold text-sm underline underline-offset-4 tracking-wide hover:text-[#5f5f5f] transition-colors whitespace-nowrap"
+                className="text-[#0099ff] hover:text-[#0080d6] font-semibold text-sm underline underline-offset-4 tracking-wide transition-colors whitespace-nowrap"
               >
                 View all (85+) &rarr;
               </Link>
@@ -1413,13 +1417,13 @@ export default function Storefront() {
               </div>
             </div>
 
-            {/* Grade 02 - Athletic / Player Version (THE ONLY NEAR-BLACK CARD IN ITS ROW) */}
-            <div style={{ '--stagger-idx': 1 }} className="stagger-item p-7 rounded-none bg-[#1d1d1d] text-white border border-[#1d1d1d] shadow-none flex flex-col justify-between relative">
-              <div className="absolute -top-3 left-6 bg-white text-[#1d1d1d] font-mono text-[10px] font-bold uppercase tracking-widest px-3 py-0.5 rounded-none border border-[#1d1d1d]">
+            {/* Grade 02 - Athletic / Player Version (NEAR-BLACK WITH AMBER RED BADGE & SKY BLUE CTA) */}
+            <div style={{ '--stagger-idx': 1 }} className="stagger-item p-7 rounded-none bg-[#111111] text-white border border-[#111111] shadow-none flex flex-col justify-between relative">
+              <div className="absolute -top-3 left-6 bg-[#ff3314] text-white font-mono text-[10px] font-bold uppercase tracking-widest px-3 py-0.5 rounded-none border border-[#ff3314] shadow-sm">
                 Most chosen
               </div>
               <div>
-                <span className="text-xs font-mono font-semibold uppercase tracking-wider text-[#d0d0d0] block mb-1">
+                <span className="text-xs font-mono font-semibold uppercase tracking-wider text-[#0099ff] block mb-1">
                   Pro Match Issue
                 </span>
                 <h3 className="text-3xl font-['Barlow_Condensed',sans-serif] font-bold tracking-tight uppercase text-white leading-none mb-4">
@@ -1427,19 +1431,19 @@ export default function Storefront() {
                 </h3>
                 <ul className="space-y-3 text-sm text-[#d0d0d0] font-sans my-4 leading-relaxed">
                   <li className="flex items-start gap-2.5">
-                    <span className="text-[#999999] font-mono">—</span>
+                    <span className="text-[#0099ff] font-mono">—</span>
                     <span>Heat-applied bonded crest &amp; sponsor logos (exact match spec)</span>
                   </li>
                   <li className="flex items-start gap-2.5">
-                    <span className="text-[#999999] font-mono">—</span>
+                    <span className="text-[#0099ff] font-mono">—</span>
                     <span>Laser-cut ventilation and ultra-lightweight matchday fabric</span>
                   </li>
                   <li className="flex items-start gap-2.5">
-                    <span className="text-[#999999] font-mono">—</span>
+                    <span className="text-[#0099ff] font-mono">—</span>
                     <span>Athletic aerodynamic slim cut (same cut as worn by pro athletes)</span>
                   </li>
                   <li className="flex items-start gap-2.5">
-                    <span className="text-[#999999] font-mono">—</span>
+                    <span className="text-[#0099ff] font-mono">—</span>
                     <span>Built for high-intensity match-day play &amp; tournament action</span>
                   </li>
                 </ul>
@@ -1447,7 +1451,7 @@ export default function Storefront() {
               <div className="pt-4 mt-auto">
                 <button
                   onClick={() => navigate('/shop?quality=player')}
-                  className="h-[44px] w-full rounded-none bg-white text-[#1d1d1d] hover:bg-[#e5e5e5] border border-white font-semibold text-xs uppercase tracking-wider transition-colors font-sans cursor-pointer"
+                  className="h-[44px] w-full rounded-none bg-[#0099ff] text-white hover:bg-[#0080d6] border border-[#0099ff] font-semibold text-xs uppercase tracking-wider transition-colors font-sans cursor-pointer active:scale-95"
                 >
                   Choose athletic
                 </button>
