@@ -844,23 +844,23 @@ export default function Storefront() {
         )}
       </header>
 
-      {/* BEGIN: ScrollZoomHero Section (Powered by motion.dev scroll-zoom-hero pattern) */}
-      <section ref={heroContainerRef} className="relative w-full h-[125vh] sm:h-[150vh] lg:h-[175vh] bg-white border-b border-[#e5e5e7]" data-purpose="hero-editorial">
-        <div className="sticky top-[80px] h-[calc(100vh-114px)] w-full overflow-hidden relative bg-white select-none">
+      {/* BEGIN: ScrollZoomHero Section (Sky Blue #0099FF, Cloudy White #FDFDFE Text, Amber Red #FF3314 Accents) */}
+      <section ref={heroContainerRef} className="relative w-full h-[125vh] sm:h-[150vh] lg:h-[175vh] bg-[#0099ff] border-b border-[#0080d6]" data-purpose="hero-editorial">
+        <div className="sticky top-[80px] h-[calc(100vh-114px)] w-full overflow-hidden relative bg-[#0099ff] select-none">
           
           {/* Editorial Top Subhead Row */}
           <motion.div
             style={{ opacity: metaOpacity, y: metaYTop }}
-            className="absolute top-0 inset-x-0 z-30 pt-2 sm:pt-3.5 pb-2 bg-gradient-to-b from-white via-white/80 to-transparent pointer-events-auto"
+            className="absolute top-0 inset-x-0 z-30 pt-2 sm:pt-3.5 pb-2 bg-gradient-to-b from-[#0099ff] via-[#0099ff]/90 to-transparent pointer-events-auto"
           >
             <motion.div
               initial={{ opacity: 0, y: -20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1], delay: 0.08 }}
-              className="max-w-[1720px] w-full mx-auto px-6 md:px-12 flex items-center justify-between border-b border-black/15 pb-2 mb-1 font-mono text-xs uppercase tracking-wider text-black/75"
+              className="max-w-[1720px] w-full mx-auto px-6 md:px-12 flex items-center justify-between border-b border-white/20 pb-2 mb-1 font-mono text-xs uppercase tracking-wider text-white"
             >
               <div className="flex items-center gap-3">
-                <span className="w-2 h-2 rounded-full pulse-dot-red animate-pulse"></span>
+                <span className="w-2 h-2 rounded-full bg-[#ff3314] shadow-[0_0_8px_#ff3314] animate-pulse"></span>
                 <span>Tokyo — Milan — Amsterdam</span>
               </div>
               <div className="hidden md:block font-medium">
@@ -872,7 +872,7 @@ export default function Storefront() {
             </motion.div>
           </motion.div>
 
-          {/* Center Stage: Background Model Subject Zoom + KITVERSE.IN Text (in place of PRAGUE) */}
+          {/* Center Stage: Background Model Subject Zoom + KITVERSE.IN Text (Cloudy White #FDFDFE) */}
           <div className="relative w-full h-full flex items-end justify-center overflow-hidden">
             
             {/* Zooming & Blurring Background / Model Layer */}
@@ -892,7 +892,7 @@ export default function Storefront() {
               >
                 <img
                   alt="Kitverse Editorial Drop Models"
-                  className="h-full max-h-[67vh] sm:max-h-[70vh] lg:max-h-[73vh] w-auto max-w-full object-contain mx-auto filter drop-shadow-[0_24px_45px_rgba(0,0,0,0.28)] transition-all block align-bottom"
+                  className="h-full max-h-[67vh] sm:max-h-[70vh] lg:max-h-[73vh] w-auto max-w-full object-contain mx-auto filter drop-shadow-[0_28px_50px_rgba(0,0,0,0.35)] transition-all block align-bottom"
                   style={{ imageRendering: '-webkit-optimize-contrast' }}
                   src="/images/stitch/hero_model_cutout_hd.png"
                   onError={(e) => {
@@ -902,7 +902,7 @@ export default function Storefront() {
               </motion.div>
             </motion.div>
 
-            {/* Layer 1 (Back Display Text): KITVERSE.IN elevating and fading smoothly */}
+            {/* Layer 1 (Back Display Text): KITVERSE.IN in Cloudy White #FDFDFE elevating smoothly */}
             <motion.div
               className="absolute inset-x-0 top-[47%] -translate-y-1/2 flex items-center justify-center pointer-events-none select-none z-0 w-full px-1 will-change-transform"
               style={{
@@ -917,13 +917,13 @@ export default function Storefront() {
                 transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1], delay: 0.2 }}
                 className="w-full flex items-center justify-center"
               >
-                <h1 className="giant-hero-title text-black text-center font-black leading-none select-none uppercase w-full whitespace-nowrap" style={{ textShadow: 'rgba(0, 0, 0, 0.08) 0px 14px 28px' }}>
+                <h1 className="giant-hero-title text-[#fdfdfe] text-center font-black leading-none select-none uppercase w-full whitespace-nowrap" style={{ textShadow: '0 16px 40px rgba(0, 0, 0, 0.25)' }}>
                   {heroTitleText}
                 </h1>
               </motion.div>
             </motion.div>
 
-            {/* Layer 3 (Front Stroked Outline Text): Registered over models */}
+            {/* Layer 3 (Front Stroked Outline Text): Registered over models in Cloudy White */}
             <motion.div
               className="absolute inset-x-0 top-[47%] -translate-y-1/2 flex items-center justify-center pointer-events-none select-none z-20 w-full px-1 will-change-transform"
               style={{
@@ -950,21 +950,21 @@ export default function Storefront() {
             style={{ opacity: metaOpacity, y: metaYBottom }}
             className="absolute bottom-2 sm:bottom-3 inset-x-0 z-30 px-6 md:px-12 pointer-events-auto"
           >
-            <div className="max-w-[1720px] mx-auto flex items-end justify-between border-t border-[#d0d0d0] pt-2 sm:pt-2.5">
-              {/* Bottom-left: a small "NEW DROP" label above a large date "01/02.07 2026" in condensed bold */}
+            <div className="max-w-[1720px] mx-auto flex items-end justify-between border-t border-white/20 pt-2 sm:pt-2.5">
+              {/* Bottom-left: a bold "NEW DROP" label with Amber Red badge above large date in Cloudy White */}
               <div className="flex flex-col">
-                <span className="text-[11px] font-mono uppercase tracking-widest text-[#ff3314] font-bold flex items-center gap-1.5">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#ff3314]"></span>
-                  NEW DROP
+                <span className="text-[11px] font-mono uppercase tracking-widest text-[#fdfdfe] font-bold flex items-center gap-1.5">
+                  <span className="w-2 h-2 rounded-none bg-[#ff3314]"></span>
+                  <span className="bg-[#ff3314] text-white px-2 py-0.5 text-[10px] tracking-wider font-bold">NEW DROP</span>
                 </span>
-                <div className="font-['Barlow_Condensed',sans-serif] text-2xl sm:text-4xl lg:text-5xl font-extrabold uppercase tracking-tight text-[#111111] leading-none mt-1">
-                  01/02.07 <span className="font-normal text-xl sm:text-3xl text-[#0099ff]">2026</span>
+                <div className="font-['Barlow_Condensed',sans-serif] text-2xl sm:text-4xl lg:text-5xl font-extrabold uppercase tracking-tight text-[#fdfdfe] leading-none mt-1">
+                  01/02.07 <span className="font-normal text-xl sm:text-3xl text-white/80">2026</span>
                 </div>
               </div>
 
-              {/* Bottom-right: a white sharp button "SHOP COLLECTION" with an arrow icon */}
+              {/* Bottom-right: Amber Red action button with Cloudy White text */}
               <a
-                className="h-[44px] px-6 rounded-none bg-[#111111] text-white border border-[#111111] hover:bg-[#ff3314] hover:border-[#ff3314] transition-all inline-flex items-center gap-2.5 text-xs sm:text-[14px] font-semibold uppercase tracking-wider shadow-none cursor-pointer active:scale-95"
+                className="h-[44px] px-7 rounded-none bg-[#ff3314] text-white border border-[#ff3314] hover:bg-[#111111] hover:border-[#111111] transition-all inline-flex items-center gap-2.5 text-xs sm:text-[14px] font-semibold uppercase tracking-wider shadow-[0_4px_16px_rgba(255,51,20,0.4)] cursor-pointer active:scale-95"
                 href="#featured-kits"
               >
                 <span>Shop Collection</span>
