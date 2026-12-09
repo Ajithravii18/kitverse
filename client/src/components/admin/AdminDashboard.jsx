@@ -1,62 +1,156 @@
 import React, { useEffect, useState } from 'react';
-import { money } from '../../format.js';
 import { Link } from 'react-router-dom';
+import { money } from '../../format.js';
 
 export default function AdminDashboard() {
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
+  const [refreshing, setRefreshing] = useState(false);
 
-  useEffect(() => {
+  const loadDashboard = () => {
+    setRefreshing(true);
+    setError(null);
     fetch('/api/admin/dashboard')
-      .then(res => res.json())
-      .then(resData => {
+      .then((res) => res.json())
+      .then((resData) => {
         if (resData.error) throw new Error(resData.error);
         setData(resData);
       })
-      .catch(err => setError(err.message));
+      .catch((err) => setError(err.message))
+      .finally(() => setRefreshing(false));
+  };
+
+  useEffect(() => {
+    loadDashboard();
   }, []);
 
-  if (error) return <div style={{ color: 'red', padding: '20px' }}>Error loading dashboard: {error}</div>;
-  if (!data) return <div style={{ padding: '20px' }}>Loading metrics...</div>;
+  if (error) {
+    return (
+      <div className="p-5 rounded-2xl bg-[#fef2f2] border border-[#fecaca] text-[#991b1b] text-[13px]">
+        Error loading dashboard metrics: {error}
+      </div>
+    );
+  }
+
+  if (!data) {
+    return (
+      <div className="flex items-center gap-3 p-6 text-[13px] text-[#525252]">
+        <div className="w-5 h-5 rounded-full border-2 border-[#000000] border-t-transparent animate-spin" />
+        <span>Loading dashboard metrics…</span>
+      </div>
+    );
+  }
 
   return (
-    <div className="p-6">
-      <h1 className="text-2xl font-bold mb-6 uppercase tracking-wider">Dashboard Overview</h1>
-      
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-        <div className="bg-white p-6 border border-gray-200 rounded shadow-sm">
-          <div className="text-gray-500 text-sm uppercase tracking-wide mb-2">Paid Sales (Today)</div>
-          <div className="text-3xl font-bold">{money(data.salesToday)}</div>
+    <div className="flex flex-col gap-8">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b border-[#000000]/10">
+        <div>
+          <span className="text-[11px] uppercase tracking-[0.14em] text-[#737373] font-semibold">
+            System Metrics &amp; Health
+          </span>
+          <h1 className="text-[32px] sm:text-[38px] font-semibold tracking-[-0.04em] text-[#000000] leading-none mt-1">
+            Dashboard Overview
+          </h1>
         </div>
-        <div className="bg-white p-6 border border-gray-200 rounded shadow-sm">
-          <div className="text-gray-500 text-sm uppercase tracking-wide mb-2">Pending Orders</div>
-          <div className="text-3xl font-bold">{data.pendingOrders}</div>
-          <Link to="/admin/orders?status=paid" className="text-blue-600 text-sm mt-2 inline-block">View Orders &rarr;</Link>
-        </div>
-        <div className="bg-white p-6 border border-gray-200 rounded shadow-sm">
-          <div className="text-gray-500 text-sm uppercase tracking-wide mb-2">Low Stock Items</div>
-          <div className="text-3xl font-bold text-orange-600">{data.lowStockCount}</div>
-          <Link to="/admin/products" className="text-blue-600 text-sm mt-2 inline-block">Manage Inventory &rarr;</Link>
-        </div>
-        <div className="bg-white p-6 border border-gray-200 rounded shadow-sm">
-          <div className="text-gray-500 text-sm uppercase tracking-wide mb-2">Payments to Review</div>
-          <div className="text-3xl font-bold text-red-600">{data.paymentsToReview}</div>
-          <Link to="/admin/orders?status=payment_review" className="text-blue-600 text-sm mt-2 inline-block">Review Payments &rarr;</Link>
+        <div className="flex gap-2 self-start sm:self-auto">
+          <button type="button" onClick={loadDashboard} disabled={refreshing} className="h-9 px-4 rounded-md border border-[#deded9] bg-white text-[12px] font-semibold disabled:opacity-40">
+            {refreshing ? 'Refreshing…' : 'Refresh'}
+          </button>
+          <Link
+            to="/admin/products"
+            className="h-9 px-4 rounded-md bg-[#171717] text-white text-[12px] font-semibold inline-flex items-center"
+          >
+            Add product
+          </Link>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="bg-white border border-gray-200 rounded shadow-sm">
-          <div className="p-4 border-b border-gray-200 font-bold uppercase tracking-wide">Low Stock Alert</div>
-          <ul className="divide-y divide-gray-200">
-            {data.lowStockItems.length === 0 ? <li className="p-4 text-gray-500">No low stock items.</li> : null}
-            {data.lowStockItems.map(item => (
-              <li key={item.slug} className="p-4 flex justify-between items-center">
-                <span className="font-medium">{item.name}</span>
-                <Link to={`/admin/products?search=${item.slug}`} className="text-sm border border-gray-300 px-3 py-1 rounded hover:bg-gray-50">Restock</Link>
-              </li>
-            ))}
-          </ul>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <div className="rounded-2xl bg-[#ffffff] p-6 border border-[#000000]/10 flex flex-col justify-between">
+          <span className="text-[11px] uppercase tracking-[0.12em] text-[#737373] font-semibold">
+            Paid Sales (Today)
+          </span>
+          <div className="text-[32px] font-semibold tracking-[-0.03em] text-[#000000] my-2 tabular-nums leading-none">
+            {money(data.salesToday || 0)}
+          </div>
+          <span className="text-[11px] text-[#166534] font-semibold">✓ Live Dispatch Queue</span>
+        </div>
+
+        <div className="rounded-2xl bg-[#ffffff] p-6 border border-[#000000]/10 flex flex-col justify-between">
+          <span className="text-[11px] uppercase tracking-[0.12em] text-[#737373] font-semibold">
+            Pending Dispatch
+          </span>
+          <div className="text-[32px] font-semibold tracking-[-0.03em] text-[#000000] my-2 tabular-nums leading-none">
+            {data.pendingOrders}
+          </div>
+          <Link to="/admin/orders?status=paid" className="text-[12px] font-semibold text-[#000000] underline underline-offset-4">
+            View Orders →
+          </Link>
+        </div>
+
+        <div className="rounded-2xl bg-[#ffffff] p-6 border border-[#000000]/10 flex flex-col justify-between">
+          <span className="text-[11px] uppercase tracking-[0.12em] text-[#737373] font-semibold">
+            Low Stock SKUs
+          </span>
+          <div className="text-[32px] font-semibold tracking-[-0.03em] text-[#b91c1c] my-2 tabular-nums leading-none">
+            {data.lowStockCount}
+          </div>
+          <Link to="/admin/inventory" className="text-[12px] font-semibold text-[#000000] underline underline-offset-4">
+            Manage Inventory →
+          </Link>
+        </div>
+
+        <div className="rounded-2xl bg-[#ffffff] p-6 border border-[#000000]/10 flex flex-col justify-between">
+          <span className="text-[11px] uppercase tracking-[0.12em] text-[#737373] font-semibold">
+            Payments to Review
+          </span>
+          <div className="text-[32px] font-semibold tracking-[-0.03em] text-[#b45309] my-2 tabular-nums leading-none">
+            {data.paymentsToReview}
+          </div>
+          <Link to="/admin/orders?status=payment_review" className="text-[12px] font-semibold text-[#000000] underline underline-offset-4">
+            Review Gateway →
+          </Link>
+        </div>
+      </div>
+
+      <div className="rounded-2xl bg-[#ffffff] border border-[#000000]/10 overflow-hidden">
+        <div className="px-6 py-4 bg-[#000000] text-[#ffffff] flex items-center justify-between">
+          <h2 className="text-[16px] font-semibold tracking-[-0.02em]">Low Inventory Alerts</h2>
+          <span className="text-[11px] uppercase tracking-[0.12em] text-[#a3a3a3]">Inventory Monitor</span>
+        </div>
+
+        <div className="divide-y divide-[#000000]/[0.08]">
+          {!data.lowStockItems || data.lowStockItems.length === 0 ? (
+            <div className="p-8 text-center text-[13px] text-[#525252]">
+              ✓ All products have adequate stock levels across all sizes.
+            </div>
+          ) : (
+            data.lowStockItems.map((item) => (
+              <div key={item.slug} className="px-6 py-4 flex items-center justify-between gap-4 hover:bg-[#f4f4f2] transition-colors">
+                <div className="flex items-center gap-3">
+                  <div className="w-9 h-9 rounded-full bg-[#f4f4f2] border border-[#000000]/10 flex items-center justify-center font-semibold text-[11px] text-[#000000]">
+                    KV
+                  </div>
+                  <div>
+                    <strong className="text-[14px] font-semibold text-[#000000] block">{item.name}</strong>
+                    <span className="text-[12px] text-[#737373]">{item.slug}</span>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-3">
+                  <span className="px-2.5 py-0.5 rounded-full bg-[#fef2f2] text-[#991b1b] border border-[#fecaca] text-[10px] font-semibold uppercase">
+                    Low Units
+                  </span>
+                  <Link
+                    to={`/admin/products?search=${item.slug}`}
+                    className="h-8 px-4 rounded-full bg-[#000000] hover:bg-[#222222] text-[#ffffff] text-[11px] font-semibold uppercase tracking-[0.06em] inline-flex items-center transition-colors"
+                  >
+                    Restock →
+                  </Link>
+                </div>
+              </div>
+            ))
+          )}
         </div>
       </div>
     </div>

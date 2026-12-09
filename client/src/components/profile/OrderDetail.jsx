@@ -1,79 +1,261 @@
-import React from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { money } from '../../format.js';
 
 export default function OrderDetail({ selectedOrder, setSelectedOrder }) {
+  const [liveTracking, setLiveTracking] = useState(null);
+  const [loadingTracking, setLoadingTracking] = useState(false);
+
+  const loadLiveTracking = useCallback(async () => {
+    if (!selectedOrder?.orderRef) return;
+    setLoadingTracking(true);
+    try {
+      const res = await fetch(`/api/tracking/${encodeURIComponent(selectedOrder.orderRef)}`);
+      if (res.ok) {
+        const data = await res.json();
+        setLiveTracking(data);
+      }
+    } catch {
+      // Keep existing order data if live fetch fails
+    } finally {
+      setLoadingTracking(false);
+    }
+  }, [selectedOrder?.orderRef]);
+
+  useEffect(() => {
+    setLiveTracking(null);
+    loadLiveTracking();
+    if (['delivered', 'cancelled'].includes(selectedOrder?.fulfilmentStatus)) return undefined;
+    const timer = setInterval(loadLiveTracking, 30000);
+    return () => clearInterval(timer);
+  }, [loadLiveTracking, selectedOrder?.fulfilmentStatus]);
+
+  const statusLabel = (
+    liveTracking?.currentStatus ||
+    selectedOrder.fulfilmentStatus ||
+    selectedOrder.paymentStatus ||
+    'Confirmed'
+  ).replace(/_/g, ' ');
+  const shippingInfo = liveTracking?.shipping || selectedOrder.shipping;
+  const trackingDetails = liveTracking?.trackingDetails || selectedOrder.trackingDetails;
+  const milestones = liveTracking?.milestones || [];
+  const scans = liveTracking?.scans || [];
+  const etd = liveTracking?.etd;
+
   return (
-    <div>
-      <button 
-        className="profile-back-button"
-        onClick={() => setSelectedOrder(null)}
-        style={{ background: 'none', border: 'none', fontSize: '13px', fontWeight: 'bold', cursor: 'pointer', textTransform: 'uppercase', marginBottom: '20px', padding: 0, color: '#666' }}
-      >
-        ← Back to Orders
-      </button>
-      <div className="detailed-header-top profile-detail-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '30px', paddingBottom: '20px', borderBottom: '1px solid #eaeaea', flexWrap: 'wrap', gap: '15px' }}>
-        <div className="profile-order-title"><span>ORDER FILE / 01</span><h2>ORDER #{selectedOrder.orderRef}</h2></div>
-        <div style={{ 
-          display: 'inline-block', padding: '6px 12px', fontSize: '12px', fontWeight: 'bold', textTransform: 'uppercase',
-          background: selectedOrder.paymentStatus === 'paid' ? 'var(--brand-yellow)' : selectedOrder.fulfilmentStatus !== 'unfulfilled' ? '#000' : '#ddd',
-          color: selectedOrder.fulfilmentStatus !== 'unfulfilled' ? '#fff' : '#000'
-        }}>
-          {selectedOrder.status.replace('_', ' ')}
-        </div>
-      </div>
-
-      <div className="detailed-header-stats">
-        <div>
-          <div style={{ fontSize: '11px', color: '#888', textTransform: 'uppercase', fontWeight: 'bold', marginBottom: '4px' }}>Date Placed</div>
-          <div style={{ fontSize: '15px' }}>{new Date(selectedOrder.createdAt).toLocaleDateString()}</div>
-        </div>
-        <div>
-          <div style={{ fontSize: '11px', color: '#888', textTransform: 'uppercase', fontWeight: 'bold', marginBottom: '4px' }}>Subtotal</div>
-          <div style={{ fontSize: '15px' }}>{money(selectedOrder.total)}</div>
-        </div>
-        <div>
-          <div style={{ fontSize: '11px', color: '#888', textTransform: 'uppercase', fontWeight: 'bold', marginBottom: '4px' }}>Shipping Cost</div>
-          <div style={{ fontSize: '15px' }}>Free</div>
-        </div>
-        <div>
-          <div style={{ fontSize: '11px', color: '#888', textTransform: 'uppercase', fontWeight: 'bold', marginBottom: '4px' }}>Total Amount</div>
-          <div style={{ fontSize: '15px', fontWeight: 'bold' }}>{money(selectedOrder.total)}</div>
-        </div>
-      </div>
-
-      {selectedOrder.customer && (
-        <div className="profile-detail-block" style={{ marginBottom: '30px', padding: '20px', background: '#fafafa', border: '1px solid #eaeaea' }}>
-          <div style={{ fontSize: '14px', fontWeight: 'bold', textTransform: 'uppercase', marginBottom: '10px' }}>Shipping Address</div>
-          <div style={{ fontSize: '14px', lineHeight: '1.6' }}>
-            <div>{selectedOrder.customer.firstName} {selectedOrder.customer.lastName}</div>
-            <div>{selectedOrder.customer.streetAddress}{selectedOrder.customer.apartment ? `, ${selectedOrder.customer.apartment}` : ''}</div>
-            <div>{selectedOrder.customer.city}, {selectedOrder.customer.state} {selectedOrder.customer.postcode}</div>
-            <div>{selectedOrder.customer.country}</div>
-            <div style={{ marginTop: '8px', color: '#555' }}>Phone: {selectedOrder.customer.phone}</div>
-            {selectedOrder.customer.email && <div style={{ color: '#555' }}>Email: {selectedOrder.customer.email}</div>}
-            {selectedOrder.customer.notes && <div style={{ color: '#555', marginTop: '5px', fontStyle: 'italic' }}>Notes: {selectedOrder.customer.notes}</div>}
-          </div>
-        </div>
-      )}
-
-      {selectedOrder.trackingDetails && (
-        <div className="profile-detail-block profile-tracking-block" style={{ marginBottom: '30px', padding: '20px', background: '#fafafa', borderLeft: '4px solid var(--brand-yellow)' }}>
-          <div style={{ fontSize: '11px', color: '#888', textTransform: 'uppercase', fontWeight: 'bold', marginBottom: '8px' }}>Tracking Information</div>
-          <div style={{ fontSize: '15px' }}>{selectedOrder.trackingDetails}</div>
-        </div>
-      )}
-
+    <div className="flex flex-col gap-6">
       <div>
-        <h3 style={{ fontSize: '16px', fontWeight: 'bold', textTransform: 'uppercase', borderBottom: '1px solid #eaeaea', paddingBottom: '10px', marginBottom: '20px' }}>Items in Order</h3>
-        {selectedOrder.lines.map((item, idx) => (
-          <div key={idx} className="order-item-row">
-            <div>
-              <div style={{ fontWeight: 'bold', fontSize: '16px', marginBottom: '4px' }}>{item.name}</div>
-              <div style={{ fontSize: '13px', color: '#666' }}>Size: {item.size} &nbsp;&bull;&nbsp; Qty: {item.qty}</div>
+        <button
+          type="button"
+          onClick={() => setSelectedOrder(null)}
+          className="text-[12px] font-semibold uppercase tracking-[0.08em] text-[#525252] hover:text-[#000000] transition-colors inline-flex items-center gap-1.5 cursor-pointer"
+        >
+          <span>← Back to All Orders</span>
+        </button>
+      </div>
+
+      <div className="rounded-2xl bg-[#000000] p-6 text-[#ffffff] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <span className="text-[10px] uppercase tracking-[0.14em] text-[#a3a3a3] font-semibold block mb-1">
+            Order Dossier
+          </span>
+          <h2 className="text-[26px] sm:text-[32px] font-semibold tracking-[-0.03em] text-[#ffffff] leading-none tabular-nums">
+            Order #{selectedOrder.orderRef}
+          </h2>
+        </div>
+
+        <div className="px-3.5 py-1.5 rounded-full bg-[#ffffff]/15 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#ffffff] self-start sm:self-auto">
+          {statusLabel}
+        </div>
+      </div>
+
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 p-5 rounded-2xl bg-[#f4f4f2] border border-[#000000]/[0.08]">
+        <div>
+          <span className="text-[10px] uppercase tracking-[0.1em] text-[#737373] font-semibold block mb-1">
+            Date Placed
+          </span>
+          <strong className="text-[13px] font-semibold text-[#000000] tabular-nums">
+            {new Date(selectedOrder.createdAt).toLocaleDateString('en-IN', {
+              day: 'numeric',
+              month: 'short',
+              year: 'numeric',
+            })}
+          </strong>
+        </div>
+        <div>
+          <span className="text-[10px] uppercase tracking-[0.1em] text-[#737373] font-semibold block mb-1">
+            Subtotal
+          </span>
+          <strong className="text-[13px] font-semibold text-[#000000] tabular-nums">
+            {money(selectedOrder.total)}
+          </strong>
+        </div>
+        <div>
+          <span className="text-[10px] uppercase tracking-[0.1em] text-[#737373] font-semibold block mb-1">
+            Shipping
+          </span>
+          <strong className="text-[13px] font-semibold text-[#000000] tabular-nums">
+            {selectedOrder.shippingFee > 0 ? money(selectedOrder.shippingFee) : 'Free Delivery'}
+          </strong>
+        </div>
+        <div>
+          <span className="text-[10px] uppercase tracking-[0.1em] text-[#737373] font-semibold block mb-1">
+            Total
+          </span>
+          <strong className="text-[18px] font-semibold text-[#000000] tabular-nums">
+            {money(selectedOrder.total)}
+          </strong>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+        {selectedOrder.customer && (
+          <div className="p-5 rounded-2xl bg-[#ffffff] border border-[#000000]/10 flex flex-col gap-2">
+            <span className="text-[11px] uppercase tracking-[0.12em] text-[#737373] font-semibold">
+              Delivery Address
+            </span>
+            <div className="text-[13px] text-[#525252] leading-relaxed pt-1">
+              <div className="font-semibold text-[14px] text-[#000000]">
+                {selectedOrder.customer.firstName} {selectedOrder.customer.lastName}
+              </div>
+              <div className="mt-1">
+                {selectedOrder.customer.streetAddress}
+                {selectedOrder.customer.apartment ? `, ${selectedOrder.customer.apartment}` : ''}
+              </div>
+              <div>
+                {selectedOrder.customer.city}, {selectedOrder.customer.state} {selectedOrder.customer.postcode}
+              </div>
+              <div className="mt-1">{selectedOrder.customer.country}</div>
+              <div className="mt-2 tabular-nums">Mobile: {selectedOrder.customer.phone}</div>
+              {selectedOrder.customer.email && <div>Email: {selectedOrder.customer.email}</div>}
+              {selectedOrder.customer.notes && <div className="mt-2 italic">Notes: {selectedOrder.customer.notes}</div>}
             </div>
-            <div style={{ fontWeight: 'bold', fontSize: '16px' }}>{money(item.price * item.qty)}</div>
           </div>
-        ))}
+        )}
+
+        <div className="p-5 rounded-2xl bg-[#ffffff] border border-[#000000]/10 flex flex-col gap-3">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[11px] uppercase tracking-[0.12em] text-[#737373] font-semibold">
+              Live Tracking &amp; Dispatch
+            </span>
+            <button
+              type="button"
+              onClick={loadLiveTracking}
+              disabled={loadingTracking}
+              className="text-[10px] font-semibold uppercase tracking-[0.1em] px-2.5 py-1 rounded-full border border-[#000000]/15 text-[#000000] hover:bg-[#f4f4f2] disabled:opacity-50 cursor-pointer"
+            >
+              {loadingTracking ? 'Syncing…' : 'Refresh'}
+            </button>
+          </div>
+
+          {shippingInfo?.trackingNumber && (
+            <div className="grid grid-cols-2 gap-3 p-3 rounded-xl bg-[#f4f4f2] text-[12px]">
+              <div>
+                <span className="text-[10px] uppercase tracking-[0.1em] text-[#737373] font-semibold block">
+                  Courier
+                </span>
+                <strong className="text-[#000000]">{shippingInfo.courier || 'Courier'}</strong>
+              </div>
+              <div>
+                <span className="text-[10px] uppercase tracking-[0.1em] text-[#737373] font-semibold block">
+                  AWB / Tracking ID
+                </span>
+                <strong className="text-[#000000] tabular-nums">{shippingInfo.trackingNumber}</strong>
+              </div>
+              {etd && (
+                <div className="col-span-2">
+                  <span className="text-[10px] uppercase tracking-[0.1em] text-[#737373] font-semibold block">
+                    Estimated Delivery
+                  </span>
+                  <strong className="text-[#000000]">{etd}</strong>
+                </div>
+              )}
+              {shippingInfo.trackingUrl && shippingInfo.trackingUrl.startsWith('http') && (
+                <div className="col-span-2 pt-1">
+                  <a
+                    href={shippingInfo.trackingUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#000000] underline underline-offset-4"
+                  >
+                    Open Courier Tracking →
+                  </a>
+                </div>
+              )}
+            </div>
+          )}
+
+          {milestones.length > 0 && (
+            <div className="grid grid-cols-2 gap-2">
+              {milestones.map((m) => (
+                <div
+                  key={m.key}
+                  className={`p-2.5 rounded-xl border text-[11px] ${
+                    m.done
+                      ? 'bg-[#000000] text-[#ffffff] border-[#000000]'
+                      : 'bg-[#f4f4f2] text-[#737373] border-[#000000]/[0.08]'
+                  }`}
+                >
+                  <span className="font-semibold block">{m.done ? '✓ ' : ''}{m.label}</span>
+                  {m.at && (
+                    <span className="text-[10px] mt-0.5 block opacity-75 tabular-nums">
+                      {new Date(m.at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}
+                    </span>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+
+          {scans.length > 0 && (
+            <div className="flex flex-col gap-1.5 max-h-40 overflow-y-auto pr-1">
+              <span className="text-[10px] uppercase tracking-[0.1em] text-[#737373] font-semibold">
+                Courier Scan History
+              </span>
+              {scans.slice(0, 6).map((scan, idx) => (
+                <div key={idx} className="p-2.5 rounded-lg bg-[#f4f4f2] text-[12px] flex flex-col gap-0.5">
+                  <span className="font-medium text-[#000000]">{scan.activity}</span>
+                  <span className="text-[10px] text-[#737373]">
+                    {[scan.location, scan.date].filter(Boolean).join(' · ')}
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {trackingDetails ? (
+            <div className="p-3 rounded-xl bg-[#f4f4f2] text-[12px] text-[#000000] leading-relaxed">
+              {trackingDetails}
+            </div>
+          ) : (
+            !shippingInfo?.trackingNumber && (
+              <div className="p-3.5 rounded-xl bg-[#f4f4f2] text-[12px] text-[#525252] leading-relaxed">
+                Your order is being quality checked and prepared for dispatch. Live courier details will appear here once shipped.
+              </div>
+            )
+          )}
+        </div>
+      </div>
+
+      <div className="rounded-2xl bg-[#ffffff] border border-[#000000]/10 p-5 flex flex-col gap-3">
+        <span className="text-[11px] uppercase tracking-[0.12em] text-[#737373] font-semibold pb-2 border-b border-[#000000]/10">
+          Items in This Order
+        </span>
+        <div className="flex flex-col divide-y divide-[#000000]/[0.08]">
+          {selectedOrder.lines.map((item, idx) => (
+            <div key={idx} className="py-3 flex justify-between items-center gap-4">
+              <div>
+                <span className="text-[15px] font-semibold text-[#000000] block">{item.name}</span>
+                <span className="text-[12px] text-[#525252]">
+                  Size <strong className="text-[#000000]">{item.size}</strong> · Qty{' '}
+                  <strong className="text-[#000000] tabular-nums">{item.qty}</strong>
+                </span>
+              </div>
+              <div className="font-semibold text-[14px] text-[#000000] tabular-nums">
+                {money(item.price * item.qty)}
+              </div>
+            </div>
+          ))}
+        </div>
       </div>
     </div>
   );

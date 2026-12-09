@@ -1,42 +1,52 @@
-import React, { useEffect } from 'react';
-import Navbar from '../components/Navbar.jsx';
+import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
-import { useState } from 'react';
+import Navbar from '../components/Navbar.jsx';
+import Footer from '../components/Footer.jsx';
 import Modal from '../components/Modal.jsx';
 
 export default function Login() {
-
   const navigate = useNavigate();
   const location = useLocation();
   const returnToCheckout = new URLSearchParams(location.search).get('redirect') === '/checkout';
   const authQuery = returnToCheckout ? '?redirect=/checkout' : '';
+
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState(null);
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-  const [showSuccessPopup, setShowSuccessPopup] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
   const [checkingSession, setCheckingSession] = useState(true);
+
   const [showForgotModal, setShowForgotModal] = useState(false);
   const [forgotEmail, setForgotEmail] = useState('');
   const [forgotOtp, setForgotOtp] = useState('');
   const [forgotNewPassword, setForgotNewPassword] = useState('');
   const [forgotStep, setForgotStep] = useState(1);
+  const [forgotError, setForgotError] = useState('');
+  const [forgotSuccess, setForgotSuccess] = useState('');
 
   useEffect(() => {
     let active = true;
     fetch('/api/customer/me')
-      .then(response => response.ok ? response.json() : { authenticated: false })
-      .then(data => {
+      .then((response) => (response.ok ? response.json() : { authenticated: false }))
+      .then((data) => {
         if (!active) return;
-        if (data.authenticated) navigate(returnToCheckout ? '/checkout' : '/', { replace: true, state: { signedIn: true, username: data.username } });
-        else setCheckingSession(false);
+        if (data.authenticated) {
+          navigate(returnToCheckout ? '/checkout' : '/', {
+            replace: true,
+            state: { signedIn: true, username: data.username },
+          });
+        } else {
+          setCheckingSession(false);
+        }
       })
       .catch(() => {
         if (active) setCheckingSession(false);
       });
-    return () => { active = false; };
+    return () => {
+      active = false;
+    };
   }, [navigate, returnToCheckout]);
 
   const handleSubmit = async (e) => {
@@ -47,13 +57,16 @@ export default function Login() {
       const res = await fetch('/api/customer/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password, rememberMe })
+        body: JSON.stringify({ email, password, rememberMe }),
       });
       const data = await res.json();
       if (!res.ok) {
-        throw new Error(data.error || 'Login failed');
+        throw new Error(data.error || 'Login failed. Please verify credentials.');
       }
-      navigate(returnToCheckout ? '/checkout' : '/', { replace: true, state: { signedIn: true, username: data.username } });
+      navigate(returnToCheckout ? '/checkout' : '/', {
+        replace: true,
+        state: { signedIn: true, username: data.username },
+      });
     } catch (err) {
       setError(err.message);
     } finally {
@@ -61,97 +74,290 @@ export default function Login() {
     }
   };
 
+  const handleSendResetCode = async (e) => {
+    e.preventDefault();
+    setIsLoading(true);
+    setForgotError('');
+    try {
+      const res = await fetch('/api/customer/forgot-password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: forgotEmail }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Failed to send reset code');
+      setForgotStep(2);
+    } catch (err) {
+      setForgotError(err.message);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleResetPassword = async (e) => {
+    e.preventDefault();
+    setIsLoading(true);
+    setForgotError('');
+    try {
+      const res = await fetch('/api/customer/reset-password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: forgotEmail,
+          otp: forgotOtp,
+          newPassword: forgotNewPassword,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Failed to reset password');
+      setForgotSuccess('Password updated successfully. You can now sign in.');
+      setTimeout(() => {
+        setShowForgotModal(false);
+        setForgotStep(1);
+        setForgotEmail('');
+        setForgotOtp('');
+        setForgotNewPassword('');
+        setForgotSuccess('');
+      }, 1800);
+    } catch (err) {
+      setForgotError(err.message);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   if (checkingSession) {
-    return <main className="min-h-screen bg-surface text-foreground flex items-center justify-center">
-      <div className="flex items-center gap-space-sm font-label-mono-bold text-label-mono-bold uppercase">
-        <span className="material-symbols-outlined" aria-hidden="true">person</span>
-        Checking account session
+    return (
+      <div className="min-h-screen bg-[#ffffff] text-[#000000] flex items-center justify-center">
+        <div className="flex items-center gap-3 text-[13px] text-[#525252] font-medium">
+          <div className="w-5 h-5 rounded-full border-2 border-[#000000] border-t-transparent animate-spin" />
+          <span>Checking member session…</span>
+        </div>
       </div>
-    </main>;
+    );
   }
 
   return (
-    <>
-<Navbar /><main className="w-full pt-28 bg-surface min-h-[calc(100vh-140px)]"><div className="w-full max-w-6xl mx-auto px-gutter-desktop lg:px-margin-desktop py-space-xl lg:py-space-2xl min-h-[calc(100vh-180px)] flex items-center"><div className="grid grid-cols-1 lg:grid-cols-12 gap-space-xl lg:gap-space-2xl items-center w-full"><div className="hidden lg:block lg:col-span-6"><div className="relative aspect-[4/5] bg-surface-container-high overflow-hidden shadow-sm"><img className="w-full h-full object-cover grayscale contrast-125" data-alt="Editorial minimal black and crimson technical football jersey garment" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBjzQZGQ7Xj8g3SvAU7_vS56iNM07dGmEbikj-8tryvBkegRn-GJknj1T1ku-jZBUcXUQ_Kd7FxGa_m8JCC7chP_Q7V54q_W1wiY5gQl5Ixil1q8PTk2L-Bue5a-CwWjotKd5l7aXIr-AEKTVQXKE4i8pVSWiXqARzXpd_-ON3ugzOqvso4eEX8jkC0RLPtUlrN27sS0MPYgDag5gp7t8c9LCIKCwi1TOsr4bgM6skej5LeE4dkfB3ZJQ"/><div className="absolute bottom-6 left-6 right-6 text-foreground bg-cardest/90 backdrop-blur-md p-space-md shadow-sm"><p className="font-title-editorial text-title-editorial uppercase text-foreground">Archive Series 01</p><p className="font-body-sm text-body-sm text-foreground/70 mt-1">Archival athletic silhouettes engineered with technical discipline.</p></div></div></div><div className="lg:col-span-6 max-w-md mx-auto w-full lg:pl-space-lg"><div className="mb-space-xl"><p className="font-body-sm text-body-sm uppercase tracking-widest text-foreground/70 mb-space-xs">Client Access</p><h1 className="font-headline-lg text-headline-lg-mobile lg:text-headline-lg tracking-tight text-foreground uppercase">Sign In</h1><p className="font-body-md text-body-md text-foreground/70 mt-space-xs">Enter your credentials to access your archive repository and allocations.</p></div>{error && <div className="p-3 bg-red-100 text-red-700 text-sm">{error}</div>}
-<form className="space-y-space-lg" id="authForm" onSubmit={handleSubmit}><div className="space-y-space-xs"><label className="block font-body-sm text-body-sm uppercase tracking-wider text-foreground" htmlFor="collectorEmail">Email Address</label><div className="relative bg-card"><input className="w-full bg-transparent px-space-md py-3.5 font-body-md text-body-md text-foreground placeholder:text-foreground/70/50 focus:outline-none focus:bg-cardest transition-all duration-150" id="collectorEmail" placeholder="name@domain.com" required type="email" value={email} onChange={e => setEmail(e.target.value)}/></div></div><div className="space-y-space-xs"><div className="flex justify-between items-center"><label className="block font-body-sm text-body-sm uppercase tracking-wider text-foreground" htmlFor="collectorPass">Password</label><button type="button" onClick={() => setShowForgotModal(true)} className="font-body-sm text-body-sm text-foreground/70 hover:text-foreground underline underline-offset-4 transition-colors">Forgot password?</button></div><div className="relative bg-card"><input className="w-full bg-transparent px-space-md py-3.5 font-body-md text-body-md text-foreground placeholder:text-foreground/70/50 focus:outline-none focus:bg-cardest transition-all duration-150 pr-20" id="collectorPass" placeholder="••••••••••••" required="" type={showPassword ? "text" : "password"} value={password} onChange={e => setPassword(e.target.value)}/><div className="absolute right-3 inset-y-0 flex items-center"><button className="px-2 py-1 text-foreground/70 hover:text-foreground font-body-sm text-body-sm uppercase tracking-wider transition-colors" id="togglePassBtn" type="button" onClick={() => setShowPassword(!showPassword)}>{showPassword ? "Hide" : "Show"}</button></div></div></div><div className="flex items-center justify-between pt-1"><label className="flex items-center gap-space-sm cursor-pointer"><input checked={rememberMe} onChange={e => setRememberMe(e.target.checked)} className="w-4 h-4 text-foreground accent-on-surface rounded-none focus:ring-0 cursor-pointer" type="checkbox"/><span className="font-body-sm text-body-sm text-foreground/70 hover:text-foreground transition-colors">Remember this session</span></label></div><div className="pt-space-sm"><button className="w-full py-4 px-space-md bg-foreground text-background hover:bg-primary-container hover:text-on-primary-container font-label-mono-bold text-label-mono-bold tracking-widest uppercase transition-all duration-150 flex items-center justify-center gap-space-sm shadow-sm" id="submitActionBtn" type="submit" disabled={isLoading}><span>{isLoading ? "Loading..." : "Continue"}</span><span className="material-symbols-outlined text-[18px]">arrow_forward</span></button></div><div className="text-center pt-space-sm"><p className="font-body-sm text-body-sm text-foreground/70">Don't have an account?<Link className="font-body-sm text-body-sm text-foreground hover:opacity-75 underline underline-offset-4 uppercase ml-1.5 transition-opacity" to={'/signup' + authQuery}>Create account</Link></p></div></form></div></div></div>  {showSuccessPopup && (
-    <Modal label="Authentication Confirmed" onClose={() => navigate('/shop')} className="bg-surface border border-surface-container-high p-8 shadow-xl max-w-sm w-full mx-auto backdrop:bg-surface/80 backdrop:backdrop-blur-sm relative overflow-hidden">
-      <div className="absolute top-0 left-0 w-full h-1 bg-foreground"></div>
-      <div className="text-center flex flex-col gap-space-sm pt-4">
-        <div className="mx-auto w-12 h-12 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center mb-2">
-          <span className="material-symbols-outlined text-[24px]">lock_open</span>
+    <div className="min-h-screen bg-[#f4f4f2] text-[#000000] flex flex-col selection:bg-[#000000] selection:text-[#ffffff]">
+      <Navbar />
+
+      <main className="min-h-[calc(100dvh-96px)] relative flex items-center justify-center py-6 px-4 sm:px-6 overflow-hidden bg-[#000000]">
+        <img
+          src="/images/hero/kitverse-stitch-lookbook.jpg"
+          alt=""
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 w-full h-full object-cover opacity-55 grayscale contrast-115 scale-105"
+        />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#000000]/75 via-[#000000]/55 to-[#000000]/85" />
+        <div className="relative z-10 w-full max-w-[900px] mx-auto grid grid-cols-1 lg:grid-cols-12 rounded-[22px] border border-[#ffffff]/15 bg-[#ffffff] shadow-[0_32px_80px_-16px_rgba(0,0,0,0.65)] overflow-hidden">
+          {/* Editorial Black Panel */}
+          <div className="hidden lg:flex lg:col-span-5 bg-[#0a0a0a] text-[#ffffff] flex-col justify-between p-9 border-r border-[#000000]/10">
+
+            <div className="relative z-10">
+              <span className="inline-flex items-center px-3 py-1 rounded-full bg-[#ffffff]/10 backdrop-blur-sm border border-[#ffffff]/15 text-[10px] uppercase tracking-[0.14em] text-[#d4d4d4] font-semibold">
+                Member Access
+              </span>
+              <h2 className="text-[32px] font-semibold tracking-[-0.04em] leading-[1.06] text-[#ffffff] mt-5">
+                Welcome back to the archive.
+              </h2>
+              <p className="text-[13.5px] text-[#d4d4d4] leading-relaxed mt-3">
+                Sign in to manage orders, track matchday dispatches, and access limited seasonal drops.
+              </p>
+            </div>
+
+            <div className="relative z-10 py-6 border-y border-[#ffffff]/15 flex flex-col gap-3 text-[13px] text-[#d4d4d4]">
+              <div className="flex items-center justify-between">
+                <span className="text-[#a3a3a3]">Dispatch</span>
+                <span className="font-medium text-[#ffffff]">Express Global</span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-[#a3a3a3]">Grades</span>
+                <span className="font-medium text-[#ffffff]">Player · Master · Fan</span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-[#a3a3a3]">Checkout</span>
+                <span className="font-medium text-[#ffffff]">Saved Addresses</span>
+              </div>
+            </div>
+
+            <div className="relative z-10 flex items-center justify-between text-[11px] uppercase tracking-[0.12em] text-[#a3a3a3]">
+              <span>Tokyo — Milan — Amsterdam</span>
+              <span>Est. 2026</span>
+            </div>
+          </div>
+
+          {/* Sign In Form */}
+          <div className="lg:col-span-7 p-7 sm:p-10 flex flex-col justify-center">
+            <div className="mb-6">
+              <span className="text-[11px] uppercase tracking-[0.14em] text-[#737373] font-semibold">
+                Account Sign In
+              </span>
+              <h1 className="text-[28px] sm:text-[32px] font-semibold tracking-[-0.04em] text-[#000000] mt-1">
+                Sign in to Kitverse
+              </h1>
+              {returnToCheckout && (
+                <p className="mt-1.5 text-[13px] text-[#525252]">
+                  Sign in to continue to express checkout.
+                </p>
+              )}
+            </div>
+
+            {error && (
+              <div role="alert" className="mb-5 px-4 py-3 rounded-xl bg-[#fef2f2] border border-[#fecaca] text-[#991b1b] text-[13px]">
+                {error}
+              </div>
+            )}
+
+            <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+              <label className="flex flex-col gap-1.5">
+                <span className="text-[11px] uppercase tracking-[0.12em] text-[#525252] font-semibold">Email</span>
+                <input
+                  type="email"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="you@example.com"
+                  className="h-11 px-4 rounded-xl bg-[#ffffff] border border-[#000000]/15 text-[14px] text-[#000000] placeholder-[#a3a3a3] focus:outline-none focus:border-[#000000] transition-colors"
+                />
+              </label>
+
+              <label className="flex flex-col gap-1.5">
+                <div className="flex items-center justify-between">
+                  <span className="text-[11px] uppercase tracking-[0.12em] text-[#525252] font-semibold">Password</span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setForgotEmail(email);
+                      setShowForgotModal(true);
+                    }}
+                    className="text-[12px] font-medium text-[#525252] hover:text-[#000000] underline underline-offset-4 cursor-pointer"
+                  >
+                    Forgot password?
+                  </button>
+                </div>
+                <div className="relative">
+                  <input
+                    type={showPassword ? 'text' : 'password'}
+                    required
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="••••••••"
+                    className="w-full h-11 pl-4 pr-16 rounded-xl bg-[#ffffff] border border-[#000000]/15 text-[14px] text-[#000000] placeholder-[#a3a3a3] focus:outline-none focus:border-[#000000] transition-colors"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[11px] uppercase tracking-wider font-semibold text-[#525252] hover:text-[#000000] cursor-pointer px-2 py-1"
+                  >
+                    {showPassword ? 'Hide' : 'Show'}
+                  </button>
+                </div>
+              </label>
+
+              <label className="flex items-center gap-2.5 cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  checked={rememberMe}
+                  onChange={(e) => setRememberMe(e.target.checked)}
+                  className="w-4 h-4 accent-[#000000] cursor-pointer"
+                />
+                <span className="text-[13px] text-[#525252]">Keep me signed in on this device</span>
+              </label>
+
+              <button
+                type="submit"
+                disabled={isLoading}
+                className="w-full h-11 mt-1 rounded-[54px] bg-[#000000] hover:bg-[#222222] text-[#ffffff] text-[13px] font-semibold uppercase tracking-[0.08em] transition-all disabled:opacity-40 cursor-pointer"
+              >
+                {isLoading ? 'Signing in…' : 'Sign In →'}
+              </button>
+            </form>
+
+            <div className="mt-6 pt-5 border-t border-[#000000]/10 flex flex-col sm:flex-row items-center justify-between gap-3 text-[13px] text-[#525252]">
+              <span>New to Kitverse?</span>
+              <Link
+                to={`/signup${authQuery}`}
+                className="font-semibold text-[#000000] underline underline-offset-4 hover:text-[#525252]"
+              >
+                Create an account →
+              </Link>
+            </div>
+          </div>
         </div>
-        <h2 className="font-headline-sm text-headline-sm uppercase text-foreground tracking-tighter">Identity Verified</h2>
-        <p className="font-body-sm text-body-sm text-foreground/70">Authentication successful. Entering KITVERSE archive.</p>
-        <button className="w-full bg-foreground text-surface hover:bg-inverse-surface font-label-mono-bold text-label-mono-bold uppercase py-space-md px-space-lg mt-space-md transition-colors flex items-center justify-center gap-2" onClick={() => navigate('/shop')}>
-          <span>Enter Archive</span>
-          <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
-        </button>
-      </div>
-    </Modal>
-  )}
+      </main>
 
-  {showForgotModal && (
-    <Modal label="Password Reset" onClose={() => setShowForgotModal(false)} className="bg-surface border border-surface-container-high p-8 shadow-xl max-w-sm w-full mx-auto backdrop:bg-surface/80 backdrop:backdrop-blur-sm relative overflow-hidden">
-      <div className="text-center flex flex-col gap-space-sm">
-        <h2 className="font-headline-sm text-headline-sm uppercase text-foreground tracking-tighter">Reset Password</h2>
-        
-        {forgotStep === 1 && (
-          <form onSubmit={async (e) => {
-            e.preventDefault();
-            setIsLoading(true);
-            try {
-              const res = await fetch('/api/customer/forgot-password', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ email: forgotEmail })
-              });
-              const data = await res.json();
-              if (!res.ok) throw new Error(data.error);
-              setForgotStep(2);
-            } catch(err) {
-              alert(err.message);
-            } finally {
-              setIsLoading(false);
-            }
-          }} className="flex flex-col gap-4 mt-4">
-            <input aria-label={forgotEmail ? "Email" : "Enter your email"} className="w-full bg-card px-4 py-3 text-sm focus:outline-none" placeholder="Enter your email" type="email" required value={forgotEmail} onChange={e => setForgotEmail(e.target.value)} />
-            <button type="submit" disabled={isLoading} className="w-full bg-black text-white font-label-mono-bold text-[12px] uppercase py-3 transition-colors">{isLoading ? 'Sending...' : 'Send Reset Code'}</button>
-          </form>
-        )}
+      <Footer />
 
-        {forgotStep === 2 && (
-          <form onSubmit={async (e) => {
-            e.preventDefault();
-            setIsLoading(true);
-            try {
-              const res = await fetch('/api/customer/reset-password', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ email: forgotEmail, otp: forgotOtp, newPassword: forgotNewPassword })
-              });
-              const data = await res.json();
-              if (!res.ok) throw new Error(data.error);
-              alert('Password reset successful. You can now login.');
-              setShowForgotModal(false);
-              setForgotStep(1);
-              setForgotEmail('');
-              setForgotOtp('');
-              setForgotNewPassword('');
-            } catch(err) {
-              alert(err.message);
-            } finally {
-              setIsLoading(false);
-            }
-          }} className="flex flex-col gap-4 mt-4">
-            <input className="w-full bg-card px-4 py-3 text-sm focus:outline-none" placeholder="Enter 6-digit code" required value={forgotOtp} onChange={e => setForgotOtp(e.target.value)} />
-            <input className="w-full bg-card px-4 py-3 text-sm focus:outline-none" placeholder="New Password" type="password" required value={forgotNewPassword} onChange={e => setForgotNewPassword(e.target.value)} minLength={8} />
-            <button type="submit" disabled={isLoading} className="w-full bg-black text-white font-label-mono-bold text-[12px] uppercase py-3 transition-colors">{isLoading ? 'Resetting...' : 'Confirm New Password'}</button>
-          </form>
-        )}
-      </div>
-    </Modal>
-  )}
-</main>
-    </>
+      {showForgotModal && (
+        <Modal label="Reset Password" className="w-[min(440px,92vw)] p-6 sm:p-8" onClose={() => setShowForgotModal(false)}>
+          <span className="text-[11px] uppercase tracking-[0.14em] text-[#737373] font-semibold">Account Recovery</span>
+          <h2 className="text-[24px] font-semibold tracking-[-0.03em] text-[#000000] mt-1 mb-2 pr-8">
+            Reset your password
+          </h2>
+          <p className="text-[13px] text-[#525252] mb-5">
+            {forgotStep === 1
+              ? 'Enter your account email and we will send a 6-digit verification code.'
+              : `Enter the 6-digit code sent to ${forgotEmail} and choose a new password.`}
+          </p>
+
+          {forgotError && (
+            <div role="alert" className="mb-4 px-3.5 py-2.5 rounded-xl bg-[#fef2f2] border border-[#fecaca] text-[#991b1b] text-[13px]">
+              {forgotError}
+            </div>
+          )}
+          {forgotSuccess && (
+            <div role="status" className="mb-4 px-3.5 py-2.5 rounded-xl bg-[#f0fdf4] border border-[#bbf7d0] text-[#166534] text-[13px]">
+              {forgotSuccess}
+            </div>
+          )}
+
+          {forgotStep === 1 ? (
+            <form onSubmit={handleSendResetCode} className="flex flex-col gap-4">
+              <input
+                type="email"
+                required
+                value={forgotEmail}
+                onChange={(e) => setForgotEmail(e.target.value)}
+                placeholder="you@example.com"
+                className="h-11 px-4 rounded-xl border border-[#000000]/15 text-[14px] focus:outline-none focus:border-[#000000]"
+              />
+              <button
+                type="submit"
+                disabled={isLoading}
+                className="h-11 rounded-[54px] bg-[#000000] text-[#ffffff] text-[12px] font-semibold uppercase tracking-[0.08em] hover:bg-[#222222] disabled:opacity-40 cursor-pointer"
+              >
+                {isLoading ? 'Sending…' : 'Send Reset Code'}
+              </button>
+            </form>
+          ) : (
+            <form onSubmit={handleResetPassword} className="flex flex-col gap-4">
+              <input
+                type="text"
+                required
+                value={forgotOtp}
+                onChange={(e) => setForgotOtp(e.target.value)}
+                placeholder="6-digit code"
+                className="h-11 px-4 rounded-xl border border-[#000000]/15 text-[14px] tabular-nums focus:outline-none focus:border-[#000000]"
+              />
+              <input
+                type="password"
+                required
+                value={forgotNewPassword}
+                onChange={(e) => setForgotNewPassword(e.target.value)}
+                placeholder="New password"
+                className="h-11 px-4 rounded-xl border border-[#000000]/15 text-[14px] focus:outline-none focus:border-[#000000]"
+              />
+              <button
+                type="submit"
+                disabled={isLoading}
+                className="h-11 rounded-[54px] bg-[#000000] text-[#ffffff] text-[12px] font-semibold uppercase tracking-[0.08em] hover:bg-[#222222] disabled:opacity-40 cursor-pointer"
+              >
+                {isLoading ? 'Updating…' : 'Update Password'}
+              </button>
+            </form>
+          )}
+        </Modal>
+      )}
+    </div>
   );
 }

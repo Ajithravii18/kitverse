@@ -20,7 +20,7 @@ Copy `.env.example` to `.env` and set `MONGODB_URI` to your local MongoDB or Mon
 
 `npm run build` builds React into `client/dist`; `npm start` serves it and the API from Express on port 4000. Put a TLS reverse proxy in front of the Node server for deployment. The default bind address is `127.0.0.1`; set `HOST=0.0.0.0` when required by container hosting.
 
-`npm test` runs tests covering catalogue responses, filtering, pagination bounds, public fields, inventory validation, saved-bag reconciliation and database-unavailable behaviour. MongoDB integration requires a running database; it is not simulated by the API tests.
+`npm test` runs tests covering catalogue responses, filtering, pagination bounds, public fields, inventory validation, saved-bag reconciliation and database-unavailable behaviour. MongoDB integration requires a running replica set; set `MONGOD_BINARY` and run `npm run test:integration` to start an isolated temporary replica set.
 
 `npm run test:browser` runs interaction checks against the production build, using an existing Playwright installation and Edge. Build first. Set `PLAYWRIGHT_MODULE` to the file URL of an installed Playwright `index.mjs` if it is outside this project; set `BROWSER_CHANNEL=chrome` to use Chrome instead. The check starts and closes its own local server and browser, blocks external image/font requests to exercise image fallbacks, and saves desktop/mobile screenshots in ignored `artifacts/`. It covers filtering from later pages, complete filter reset, bag persistence and stock limits, nested-dialog keyboard focus, mobile navigation, malformed local storage and API retry.
 
@@ -41,7 +41,7 @@ Product galleries use only that listing's `images` array (`[{url, label}]`), or 
 
 ## Stock-based listings
 
-Each listing has one quality and price, a `category` (`club` or `national`), and integer quantities in `stock` (`S`, `M`, `L`, `XL`, `XXL`). List a different quality as a separate SKU/slug only when actually stocked. The API hides sold-out listings; the UI disables sold-out sizes and caps bag quantities. These cart limits are not inventory reservations: a future checkout must atomically validate/decrement stock server-side.
+Each listing has one quality and price, a `category` (`club` or `national`), and integer quantities in `stock` (`S`, `M`, `L`, `XL`, `XXL`). List a different quality as a separate SKU/slug only when actually stocked. The API hides sold-out listings; the UI disables sold-out sizes and caps bag quantities. Checkout performs server-side stock validation and transaction-based reservation/decrement.
 
 `GET /api/products` now also accepts `category=club` or `category=national`, combined with `quality`.
 
@@ -62,7 +62,7 @@ Existing database documents with the old `variants` structure must be updated wi
 
 The storefront deliberately has no fabricated reviews, sales counters, shipping promises or generic size measurements presented as verified product measurements. Featured products and hero prices come from the current catalogue. Footer information dialogs explain which business details are pending.
 
-Before real orders can be enabled, supply the payment provider/account configuration, business contact details, delivery areas and shipping/returns terms, verified product photography/measurements and real inventory. Checkout still requires a server-side order workflow, atomic inventory reservation/decrement, payment confirmation/webhook handling and protected administration. No real payments or orders are accepted by this project yet.
+Before real orders can be enabled, supply the production payment credentials, Razorpay webhook secret, verified SMTP sender, business contact details, delivery areas and shipping/returns terms, verified product photography/measurements and real inventory. Configure MongoDB replica-set hosting and protected administrator accounts before accepting live orders.
 
 The repository currently has no initial commit. Source changes are local; no files have been staged, committed or published automatically.
 
@@ -70,4 +70,4 @@ The repository currently has no initial commit. Source changes are local; no fil
 ### Notification delivery and integration checks
 Production requires `SMTP_HOST` and a verified `SMTP_FROM` sender address. Configure `SMTP_PORT` (587 by default), `SMTP_USER`, and `SMTP_PASS` for your provider. Port 465 enables implicit TLS. Missing production configuration fails startup; there is no silent stream-delivery fallback.
 Notifications are inserted in the same transaction as order changes. The server checks the queue every 15 seconds, retries with a delay, and reclaims expired worker leases. SMTP delivery is at least once: a crash after provider acceptance but before saving delivery status can cause a repeated email. Stable Message-ID values help trace these cases; they do not guarantee provider deduplication.
-Run `node scripts/run-integration.mjs` for all tests against an isolated temporary replica set. The runner keeps its event loop active and executes files serially to avoid shared-fixture deletion races. Notification tests inject a test transport and do not send customer email.
+Set `MONGOD_BINARY` and run `npm run test:integration` for the order, route and worker suites against an isolated temporary replica set. Notification tests inject a test transport and do not send customer email.

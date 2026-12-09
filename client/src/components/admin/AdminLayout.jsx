@@ -1,5 +1,33 @@
 import React, { useState, useEffect } from 'react';
-import { Outlet, useNavigate, NavLink } from 'react-router-dom';
+import { Outlet, useNavigate, NavLink, Link } from 'react-router-dom';
+import './AdminLayout.css';
+
+const navItems = [
+  { to: '/admin', end: true, label: 'Overview', icon: 'grid' },
+  { to: '/admin/products', label: 'Products', icon: 'box' },
+  { to: '/admin/inventory', label: 'Inventory', icon: 'layers' },
+  { to: '/admin/orders', label: 'Orders', icon: 'receipt' },
+  { to: '/admin/customers', label: 'Customers', icon: 'users' },
+  { to: '/admin/content', label: 'Content', icon: 'file' },
+  { to: '/admin/discounts', label: 'Discounts', icon: 'tag' },
+  { to: '/admin/reviews', label: 'Reviews', icon: 'star' },
+  { to: '/admin/reports', label: 'Reports', icon: 'chart' },
+];
+
+function NavIcon({ name }) {
+  const paths = {
+    grid: <><rect x="3" y="3" width="7" height="7" /><rect x="14" y="3" width="7" height="7" /><rect x="3" y="14" width="7" height="7" /><rect x="14" y="14" width="7" height="7" /></>,
+    box: <><path d="M21 8l-9-5-9 5 9 5 9-5z" /><path d="M3 8v8l9 5 9-5V8" /><path d="M12 13v8" /></>,
+    layers: <><path d="M12 2l9 5-9 5-9-5 9-5z" /><path d="M3 12l9 5 9-5" /><path d="M3 17l9 5 9-5" /></>,
+    receipt: <><path d="M6 2v20l3-2 3 2 3-2 3 2V2l-3 2-3-2-3 2-3-2z" /><path d="M9 9h6M9 13h6" /></>,
+    users: <><path d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M22 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75" /></>,
+    file: <><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" /><path d="M14 2v6h6M8 13h8M8 17h8" /></>,
+    tag: <><path d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z" /><circle cx="7" cy="7" r="1" /></>,
+    star: <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />,
+    chart: <><path d="M3 3v18h18" /><path d="M7 16l4-5 4 3 5-7" /></>,
+  };
+  return <svg viewBox="0 0 24 24" aria-hidden="true">{paths[name]}</svg>;
+}
 
 export default function AdminLayout() {
   const [auth, setAuth] = useState('loading');
@@ -10,24 +38,28 @@ export default function AdminLayout() {
 
   useEffect(() => {
     fetch('/api/admin/me')
-      .then(r => r.json())
-      .then(data => setAuth(data.authenticated ? 'yes' : 'no'))
+      .then((r) => r.json())
+      .then((data) => setAuth(data.authenticated ? 'yes' : 'no'))
       .catch(() => setAuth('no'));
   }, []);
 
   async function login(e) {
     e.preventDefault();
     setError('');
-    const res = await fetch('/api/admin/login', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, password })
-    });
-    const data = await res.json();
-    if (res.ok && data.success) {
-      setAuth('yes');
-    } else {
-      setError(data.error || 'Login failed');
+    try {
+      const res = await fetch('/api/admin/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password }),
+      });
+      const data = await res.json();
+      if (res.ok && data.success) {
+        setAuth('yes');
+      } else {
+        setError(data.error || 'Invalid administrator credentials');
+      }
+    } catch (err) {
+      setError(err.message || 'Connection error');
     }
   }
 
@@ -37,57 +69,85 @@ export default function AdminLayout() {
     navigate('/admin');
   }
 
-  if (auth === 'loading') return <div className="p-8 text-gray-500">Loading...</div>;
-
-  if (auth === 'no') {
+  if (auth === 'loading') {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50 font-sans p-4">
-        <div className="w-full max-w-md bg-white p-8 rounded-xl shadow-lg border border-gray-100">
-          <h2 className="text-2xl font-bold mb-6 text-center flex items-center justify-center gap-2">
-            <div className="w-4 h-4 rounded-full" style={{ background: 'var(--lime)' }}></div>
-            Kitverse Admin
-          </h2>
-          {error && <div className="bg-red-50 text-red-600 p-3 rounded mb-4 text-sm font-medium">{error}</div>}
-          <form onSubmit={login} className="flex flex-col gap-4">
-            <input aria-label="Email Address" type="email" placeholder="Email" value={email} onChange={e => setEmail(e.target.value)} required className="p-3 border rounded focus:outline-none focus:ring-2 focus:ring-black transition-all" />
-            <input aria-label="Password" type="password" placeholder="Password" value={password} onChange={e => setPassword(e.target.value)} required className="p-3 border rounded focus:outline-none focus:ring-2 focus:ring-black transition-all" />
-            <button type="submit" className="p-3 font-bold rounded mt-2 transition-transform hover:scale-[1.02]" style={{ backgroundColor: 'var(--lime)', color: '#000' }}>Log In</button>
-          </form>
-        </div>
+        <div className="admin-app admin-loading">
+          <div className="admin-loading-mark">KV</div>
+          <span>Authenticating console access</span>
       </div>
     );
   }
 
-  const linkClass = ({isActive}) => 
-    `px-4 py-2 rounded font-medium transition-colors ${isActive ? 'bg-white shadow-sm border border-gray-200 text-black font-bold' : 'text-gray-700 hover:bg-gray-200 hover:text-black'}`;
+  if (auth === 'no') {
+    return (
+        <div className="admin-app admin-login">
+          <div className="admin-login-brand">
+            <Link to="/" className="admin-wordmark">KITVERSE</Link>
+            <span>Operations</span>
+          </div>
+          <main className="admin-login-panel">
+            <div className="admin-login-heading">
+              <span className="admin-eyebrow">Private console</span>
+              <h1>Sign in to manage the store</h1>
+              <p>Orders, stock, customers and fulfilment.</p>
+            </div>
+            {error && <div className="admin-alert" role="alert">{error}</div>}
+            <form onSubmit={login} className="admin-login-form">
+              <label htmlFor="adminEmail">
+                <span>Email</span>
+                <input id="adminEmail" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="username" />
+              </label>
+              <label htmlFor="adminPass">
+                <span>Password</span>
+                <input id="adminPass" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required autoComplete="current-password" />
+              </label>
+              <button type="submit" className="admin-primary">Open console</button>
+            </form>
+            <Link className="admin-back-link" to="/">← Back to storefront</Link>
+          </main>
+        </div>
+    );
+  }
 
   return (
-    <div className="flex flex-col md:flex-row min-h-screen font-sans bg-gray-50">
-      <aside className="w-full md:w-[260px] shrink-0 bg-gray-100 p-6 flex flex-col gap-2 border-r border-gray-200">
-        <h2 className="text-xl font-bold mb-6 flex items-center gap-2">
-          <div className="w-4 h-4 rounded-full shadow-sm" style={{ background: 'var(--lime)' }}></div>
-          Kitverse Admin
-        </h2>
-        <NavLink end className={linkClass} to="/admin">Dashboard</NavLink>
-        <NavLink end className={linkClass} to="/admin/products">Products</NavLink>
-        <NavLink end className={linkClass} to="/admin/inventory">Inventory</NavLink>
-        <NavLink end className={linkClass} to="/admin/orders">Orders</NavLink>
-        <NavLink end className={linkClass} to="/admin/customers">Customers</NavLink>
-        <NavLink end className={linkClass} to="/admin/content">Content</NavLink>
-        <NavLink end className={linkClass} to="/admin/discounts">Discounts</NavLink>
-        <NavLink end className={linkClass} to="/admin/reviews">Reviews</NavLink>
-        <NavLink end className={linkClass} to="/admin/reports">Reports</NavLink>
-        
-        <div style={{ flex: 1 }} />
-        
-        <div className="mt-8 pt-4 border-t border-gray-200 flex flex-col gap-2">
-          <a href="/" target="_blank" className="px-4 py-2 rounded font-medium text-gray-500 hover:text-black hover:bg-gray-200 transition-colors">View Storefront ↗</a>
-          <button onClick={logout} className="text-left px-4 py-2 rounded font-medium text-red-600 hover:bg-red-50 transition-colors">Logout</button>
+    <div className="admin-app admin-shell">
+      <aside className="admin-rail" aria-label="Admin navigation">
+        <Link to="/admin" className="admin-mark" aria-label="KITVERSE overview">KV</Link>
+        <nav className="admin-nav">
+          {navItems.map((item) => (
+            <NavLink
+              key={item.to}
+              end={item.end}
+              to={item.to}
+              className={({ isActive }) => `admin-nav-item${isActive ? ' is-active' : ''}`}
+              title={item.label}
+              aria-label={item.label}
+            >
+              <NavIcon name={item.icon} />
+            </NavLink>
+          ))}
+        </nav>
+        <div className="admin-rail-footer">
+          <a href="/" target="_blank" rel="noopener noreferrer" className="admin-nav-item" title="View storefront" aria-label="View storefront">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3h7v7M10 14L21 3M21 14v5a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h5" /></svg>
+          </a>
+          <button type="button" onClick={logout} className="admin-nav-item" title="Log out" aria-label="Log out">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3M21 3v18" /></svg>
+          </button>
         </div>
       </aside>
-      <main className="flex-1 min-w-0 p-4 md:p-8 overflow-y-auto">
-        <Outlet />
-      </main>
+      <section className="admin-workspace">
+        <header className="admin-topbar">
+          <div>
+            <strong>KITVERSE</strong>
+            <span>Operations console</span>
+          </div>
+          <div className="admin-status"><i /> All systems connected</div>
+        </header>
+        <main className="admin-main">
+          <Outlet />
+        </main>
+      </section>
     </div>
   );
 }

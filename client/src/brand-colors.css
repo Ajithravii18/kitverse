@@ -1,41 +1,36 @@
 :root {
-  /* FOLLOW.ART Strict Palette Map */
-  --color-1: #000000;
-  --color-2: #0000FF;
-  --color-3: #808080;
-  --color-4: #8E9487;
-  --color-5: #F4793A;
-  --color-6: #C5939D;
-  --color-7: #FFFFFF;
+  /* Analogue — Black Gallery Vitrine Tokens */
+  --color-carbon-canvas: #000000;
+  --color-bone-white: #ffffff;
+  --color-ash-veil: #e5e7eb;
+  --color-smoke: #bfbfbf;
+  --color-iron-gray: #999999;
 
-  /* Semantic Theme Variables used by legacy components */
-  --color-primary: var(--color-1);
-  --color-on-primary: var(--color-7);
-  --color-secondary: var(--color-3);
-  --color-accent: var(--color-5);
-  --color-on-accent: var(--color-1);
-  --color-background: var(--color-7);
-  --color-foreground: var(--color-1);
-  --color-card: var(--color-7);
-  --color-border: var(--color-3);
-  --color-text-light: var(--color-7);
-  --color-bg-dark-1: var(--color-4);
-  --color-bg-dark-2: var(--color-6);
-  --color-ring: var(--color-1);
+  --font-circularxx: var(--font-body, 'IBM Plex Sans', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif);
 
-  /* Legacy brand colors used in shop-page.css / style.css */
-  --brand-yellow: var(--color-5);
-  --brand-yellow-dim: var(--color-5);
-  --brand-yellow-ink: var(--color-1);
-  --brand-yellow-wash: var(--color-7);
-  --lime: var(--color-5);
-  --ink: var(--color-1);
-  --paper: var(--color-7);
-  --muted: var(--color-3);
+  /* Semantic Mappings */
+  --color-primary: #ffffff;
+  --color-on-primary: #000000;
+  --color-secondary: #bfbfbf;
+  --color-accent: #ffffff;
+  --color-on-accent: #000000;
+  --color-background: #000000;
+  --color-foreground: #ffffff;
+  --color-card: #000000;
+  --color-border: rgba(229, 231, 235, 0.14);
+  --color-text-light: #ffffff;
+  --color-ring: #ffffff;
+
+  --ink: #ffffff;
+  --paper: #000000;
+  --muted: #999999;
 }
 
 body {
-  background-color: var(--color-background);
-  color: var(--color-foreground);
-  font-family: 'Inter', sans-serif;
+  background-color: var(--kv-paper, #ffffff);
+  color: var(--kv-ink, #111111);
+  font-family: var(--font-body, 'IBM Plex Sans', sans-serif);
+  letter-spacing: -0.01em;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }

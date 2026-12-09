@@ -74,6 +74,7 @@ router.post('/customer/login', loginLimiter, checkDb, async (req, res, next) => 
     if (!user || !(await bcrypt.compare(password, user.passwordHash))) {
       return res.status(401).json({ error: 'Invalid credentials' });
     }
+    if (user.isSuspended) return res.status(403).json({error:'This account has been suspended.'});
     if (!user.isVerified) {
       return res.status(403).json({ error: 'Account not verified. Please request a new OTP.' });
     }

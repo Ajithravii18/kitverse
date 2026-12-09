@@ -21,6 +21,16 @@ test('Razorpay payment signatures must match the order and payment ids', () => {
 test('remembered customer sessions expire after seven days', () => {
  assert.equal(REMEMBERED_SESSION_TTL_MS, 7 * 24 * 60 * 60 * 1000);
 });
+test('production startup rejects missing operational configuration', () => {
+ const previous=process.env.NODE_ENV;
+ process.env.NODE_ENV='production';
+ try {
+  assert.throws(() => createApp({hasDatabase:false}),/Production configuration missing/);
+ } finally {
+  if(previous===undefined) delete process.env.NODE_ENV;
+  else process.env.NODE_ENV=previous;
+ }
+});
 test('catalogue lists actual qualities and national teams',async()=>{const {status,data}=await request({},'/api/products');assert.equal(status,200);assert.equal(data.demo,true);assert.ok(data.products.some(p=>p.category==='national'));assert.ok(data.products.every(p=>p.quality&&p.stock&&!p.variants));});
 test('database outage does not substitute demo inventory',async()=>{assert.equal((await request({hasDatabase:true},'/api/products')).status,503)});
 test('reject invalid quality and category',async()=>{assert.equal((await request({},'/api/products?quality=invalid')).status,400);assert.equal((await request({},'/api/products?category=invalid')).status,400)});

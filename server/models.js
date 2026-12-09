@@ -42,6 +42,7 @@ export const User = mongoose.model('User', new mongoose.Schema({
   role: { type: String, enum: ['admin', 'staff', 'customer'], default: 'customer' },
   permissions: [{ type: String, enum: ['inventory', 'finance', 'support', 'content'] }],
   isVerified: { type: Boolean, default: false },
+  isSuspended: { type: Boolean, default: false },
   supportNotes: { type: String, default: '' },
   otp: { type: String },
   otpExpires: { type: Date },
@@ -99,7 +100,9 @@ const orderSchema = new mongoose.Schema({
   subtotal: { type: Number, required: true },
   discountCode: String,
   discountAmount: { type: Number, default: 0 },
-    shippingFee: { type: Number, default: 0 },
+  shippingFee: { type: Number, default: 0 },
+  codFee: { type: Number, default: 0 },
+  paymentMethod: { type: String, enum: ['prepaid', 'cod'], default: 'prepaid' },
   total: { type: Number, required: true },
   customer: {
     firstName: { type: String, required: true },
@@ -116,7 +119,7 @@ const orderSchema = new mongoose.Schema({
     notes: String
   },
   userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
-  paymentStatus: { type: String, enum: ['pending', 'paid', 'review_required', 'partially_refunded', 'refunded', 'cancelled'], default: 'pending' },
+  paymentStatus: { type: String, enum: ['pending', 'cod_pending', 'paid', 'review_required', 'partially_refunded', 'refunded', 'cancelled'], default: 'pending' },
   fulfilmentStatus: { type: String, enum: ['unfulfilled', 'packed', 'shipped', 'delivered', 'failed', 'legacy_fulfilled'], default: 'unfulfilled' },
   checkoutKey: String,
   fingerprint: String,

@@ -1,10 +1,11 @@
 import express from 'express';
 import { createHmac, timingSafeEqual } from 'node:crypto';
-import { Order, User } from '../models.js';
+import { Order } from '../models.js';
 import { problem } from '../order-service.js';
 import { checkDb } from '../middleware/db.js';
 import { requireAdmin, requireFinance, requireCustomer } from '../middleware/auth.js';
 import { isValidRazorpaySignature } from '../utils/razorpay.js';
+import { syncShiprocketOrder } from '../utils/shipping.js';
 
 const router = express.Router();
 
@@ -22,13 +23,16 @@ router.get('/tracking/:orderRef', checkDb, async (req, res, next) => {
   try {
     const order = await Order.findOne({ orderRef: req.params.orderRef.toUpperCase() });
     if (!order) return res.status(404).json({ error: 'Order not found.' });
-    
+    const live = await syncShiprocketOrder(order, req.app.locals.orderService);
     res.json({
       orderRef: order.orderRef,
-      paymentStatus: order.paymentStatus, fulfilmentStatus: order.fulfilmentStatus,
+      paymentStatus: order.paymentStatus,
+      fulfilmentStatus: order.fulfilmentStatus,
+      shipping: order.shipping || null,
       trackingDetails: order.trackingDetails,
       createdAt: order.createdAt,
-      total: order.total
+      total: order.total,
+      ...live
     });
   } catch (err) { next(err); }
 });
@@ -52,6 +56,20 @@ router.post('/admin/orders/:id/deliver', requireAdmin, async (req, res, next) =>
     const order = await req.app.locals.orderService.deliver(req.params.id, { adminUser: req.session.userId });
     res.json({ success: true, order });
   } catch (error) { next(error); }
+});
+
+router.post('/admin/orders/:id/pack', requireAdmin, async (req, res, next) => {
+  try {
+    const order = await req.app.locals.orderService.adminUpdate(req.params.id, { fulfilmentStatus: 'packed', adminUser: req.session.userId });
+    res.json({ success: true, order });
+  } catch (error) { next(error); }
+});
+
+router.post('/admin/orders/:id/cancel', requireAdmin, async (req, res, next) => {
+  try {
+    const order = await req.app.locals.orderService.cancel({_id:req.params.id}, {adminUser:req.session.userId});
+    res.json({success:true,order});
+  } catch(error){next(error);}
 });
 
 router.post('/admin/orders/:id/refund', requireFinance, async (req, res, next) => {
@@ -91,10 +109,26 @@ router.put('/admin/orders/:id/status', requireAdmin, async (req, res, next) => {
 
 router.post('/orders', checkDb, requireCustomer, async (req, res, next) => {
   try {
-    if(!req.app.locals.paymentsReady) throw problem(503, 'Secure checkout is unavailable.');
-    const order = await req.app.locals.orderService.create({...req.body, userId: req.session.userId, checkoutKey: req.get('Idempotency-Key')});
-    res.json({success: true, orderRef: order.orderRef, paymentIntentId: order.paymentIntentId, razorpayKeyId: process.env.RAZORPAY_KEY_ID, total: order.total});
-  } catch(error) { next(error); }
+    const isCod = req.body?.paymentMethod === 'cod';
+    if (!isCod && !req.app.locals.paymentsReady) throw problem(503, 'Secure checkout is unavailable.');
+    const order = await req.app.locals.orderService.create({
+      ...req.body,
+      userId: req.session.userId,
+      checkoutKey: req.get('Idempotency-Key'),
+    });
+    res.json({
+      success: true,
+      orderRef: order.orderRef,
+      paymentMethod: order.paymentMethod || 'prepaid',
+      paymentStatus: order.paymentStatus,
+      codFee: order.codFee || 0,
+      paymentIntentId: order.paymentIntentId,
+      razorpayKeyId: process.env.RAZORPAY_KEY_ID,
+      total: order.total,
+    });
+  } catch (error) {
+    next(error);
+  }
 });
 
 router.get('/orders/:orderRef', checkDb, requireCustomer, async (req, res, next) => {

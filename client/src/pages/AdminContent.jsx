@@ -6,32 +6,21 @@ export default function AdminContent() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [searchTerm, setSearchTerm] = useState('');
-  
+
   const [selectedKey, setSelectedKey] = useState(null);
   const [draftValue, setDraftValue] = useState('');
   const [isSaving, setIsSaving] = useState(false);
-  
-  // Format based on JSON vs Text
-  const isJson = (str) => {
-    try {
-      if (typeof str === 'object') return true;
-      JSON.parse(str);
-      return true;
-    } catch (e) {
-      return false;
-    }
-  };
 
   const fetchContent = () => {
     setLoading(true);
     fetch('/api/admin/content')
-      .then(r => r.json())
-      .then(data => {
+      .then((r) => r.json())
+      .then((data) => {
         setContentList(data.content || []);
         setAllowlist(data.allowlist || []);
         setLoading(false);
       })
-      .catch(err => {
+      .catch((err) => {
         setError(err.message);
         setLoading(false);
       });
@@ -43,28 +32,41 @@ export default function AdminContent() {
 
   const handleSelect = (key) => {
     setSelectedKey(key);
-    const item = contentList.find(c => c.key === key);
+    const item = contentList.find((c) => c.key === key);
     if (item && item.draftValue) {
       setDraftValue(typeof item.draftValue === 'object' ? JSON.stringify(item.draftValue, null, 2) : item.draftValue);
     } else if (item && item.publishedValue) {
-      setDraftValue(typeof item.publishedValue === 'object' ? JSON.stringify(item.publishedValue, null, 2) : item.publishedValue);
+      setDraftValue(
+        typeof item.publishedValue === 'object' ? JSON.stringify(item.publishedValue, null, 2) : item.publishedValue
+      );
     } else {
-      // Auto-initialize empty sections with default schemas so the Easy Editor appears
       let defaultTemplate = {};
       if (key === 'shipping-info') {
-        defaultTemplate = { title: "Shipping Policy", content: "We ship all orders within 2-3 business days. Tracking details will be provided via email.", isActive: true };
+        defaultTemplate = {
+          title: 'Shipping Policy',
+          content: 'We ship all orders within 2-3 business days. Tracking details will be provided via email.',
+          isActive: true,
+        };
       } else if (key === 'returns-info') {
-        defaultTemplate = { title: "Returns & Exchanges", content: "Returns are accepted within 14 days of delivery for unwashed and unworn items with tags attached.", isActive: true };
+        defaultTemplate = {
+          title: 'Returns & Exchanges',
+          content: 'Returns are accepted within 14 days of delivery for unwashed and unworn items with tags attached.',
+          isActive: true,
+        };
       } else if (key === 'size-guide') {
-        defaultTemplate = { title: "Size Guide", description: "All our jerseys follow a standard athletic fit. We recommend sizing up for a looser streetwear fit.", isActive: true };
+        defaultTemplate = {
+          title: 'Size Guide',
+          description: 'All our jerseys follow a standard athletic fit. We recommend sizing up for a looser streetwear fit.',
+          isActive: true,
+        };
       } else if (key === 'featured-products') {
-        defaultTemplate = { heading: "Featured Archive", category: "club", limit: "4", isActive: true };
-      } else if (key === 'homepage-hero') {
-        defaultTemplate = { aboutLabel: "ABOUT US:", aboutText: "Enter text...", title: "MATCHDAY ARCHIVE", subtitle: "2024 / 2025 REVEAL SPECIFICATION", registry: "REGISTRY // FROM 2024", headline: "ENGINEERED FOR THE MODERN ICON", cta: "EXPLORE THE ARCHIVE", isActive: true };
-      } else if (key === 'announcement-bar') {
-        defaultTemplate = { text: "Enter announcement here...", isActive: true };
+        defaultTemplate = {
+          heading: 'Trending Now',
+          productSlugs: ['real-madrid-24-25-home', 'arsenal-24-25-away'],
+          isActive: true,
+        };
       } else {
-        defaultTemplate = { text: "Default content", isActive: true };
+        defaultTemplate = { title: key, description: 'Content section description', isActive: true };
       }
       setDraftValue(JSON.stringify(defaultTemplate, null, 2));
     }
@@ -72,179 +74,220 @@ export default function AdminContent() {
 
   const handleSaveDraft = async () => {
     setIsSaving(true);
+    setError(null);
     try {
-      let parsedValue = draftValue;
-      try { 
-        parsedValue = JSON.parse(draftValue); 
-      } catch(e) {
-        if (draftValue.trim().startsWith('{') || draftValue.trim().startsWith('[')) {
-          throw new Error('Invalid JSON format. Please check your syntax.');
-        }
-      }
-      
-      const res = await fetch(`/api/admin/content/${selectedKey}/draft`, {
+      let valToSend = draftValue;
+      try {
+        valToSend = JSON.parse(draftValue);
+      } catch (e) {}
+
+      const res = await fetch(`/api/admin/content/${encodeURIComponent(selectedKey)}/draft`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ value: parsedValue })
+        body: JSON.stringify({ value: valToSend }),
       });
-      if (!res.ok) throw new Error(await res.text());
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error);
       fetchContent();
-      alert('Draft saved!');
     } catch (err) {
-      alert(err.message);
+      setError(err.message);
     } finally {
       setIsSaving(false);
     }
   };
 
   const handlePublish = async () => {
+    if (!confirm(`Publish draft for '${selectedKey}' directly to the live storefront?`)) return;
     setIsSaving(true);
+    setError(null);
     try {
-      let parsedValue = draftValue;
-      try { 
-        parsedValue = JSON.parse(draftValue); 
-      } catch(e) {
-        if (draftValue.trim().startsWith('{') || draftValue.trim().startsWith('[')) {
-          throw new Error('Invalid JSON format. Please check your syntax.');
-        }
-      }
-      
-      // Save draft first just in case they didn't
-      const draftRes = await fetch(`/api/admin/content/${selectedKey}/draft`, {
-        method: 'PUT',
+      const res = await fetch(`/api/admin/content/${encodeURIComponent(selectedKey)}/publish`, {
+        method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ value: parsedValue })
       });
-      if (!draftRes.ok) throw new Error(await draftRes.text());
-
-      // Then publish
-      const res = await fetch(`/api/admin/content/${selectedKey}/publish`, {
-        method: 'POST'
-      });
-      if (!res.ok) throw new Error(await res.text());
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error);
       fetchContent();
-      alert('Published to Storefront!');
     } catch (err) {
-      alert(err.message);
+      setError(err.message);
     } finally {
       setIsSaving(false);
     }
   };
 
-  const handleToggleVisibility = async (currentIsActive) => {
-    setIsSaving(true);
+  const handleToggleVisibility = async (currentStatus) => {
     try {
-      let parsedValue = JSON.parse(draftValue);
-      parsedValue.isActive = !currentIsActive;
-      const newDraftValue = JSON.stringify(parsedValue, null, 2);
-      setDraftValue(newDraftValue);
+      const parsed = JSON.parse(draftValue);
+      parsed.isActive = !currentStatus;
+      setDraftValue(JSON.stringify(parsed, null, 2));
 
-      const draftRes = await fetch(`/api/admin/content/${selectedKey}/draft`, {
+      setIsSaving(true);
+      const res = await fetch(`/api/admin/content/${encodeURIComponent(selectedKey)}/draft`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ value: parsedValue })
+        body: JSON.stringify({ value: parsed }),
       });
-      if (!draftRes.ok) throw new Error(await draftRes.text());
-
-      const res = await fetch(`/api/admin/content/${selectedKey}/publish`, {
-        method: 'POST'
-      });
-      if (!res.ok) throw new Error(await res.text());
-      
-      fetchContent();
-      // Optional: don't even alert, just let it be snappy. Or a small toast. We'll use alert for now.
-    } catch (err) {
-      alert(err.message);
+      if (res.ok) fetchContent();
+    } catch (e) {
+      alert('Could not toggle visibility: ' + e.message);
     } finally {
       setIsSaving(false);
     }
   };
 
-  if (loading && !contentList.length) return <div className="p-6">Loading content editor...</div>;
-
-  const currentItem = contentList.find(c => c.key === selectedKey);
+  const currentItem = contentList.find((c) => c.key === selectedKey);
 
   return (
-    <div className="p-6 flex flex-col md:flex-row gap-6">
-      <div className="w-full md:w-1/3 border-r pr-6 h-[calc(100vh-100px)] overflow-y-auto">
-        <h1 className="text-2xl font-bold mb-4">Content Editor</h1>
-        {error && <div className="bg-red-100 text-red-700 p-2 mb-4 rounded">{error}</div>}
-        
-        
-        <div className="mb-4">
-          <input 
-            type="text" 
-            placeholder="Search content keys..." 
-            className="border p-2 w-full rounded"
-            value={searchTerm}
-            onChange={e => setSearchTerm(e.target.value)}
-          />
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b border-[#000000]/10">
+        <div>
+          <span className="text-[11px] uppercase tracking-[0.14em] text-[#737373] font-semibold">
+            Storefront Copy &amp; Notices
+          </span>
+          <h1 className="text-[32px] sm:text-[38px] font-semibold tracking-[-0.04em] text-[#000000] leading-none mt-1">
+            Content Management
+          </h1>
         </div>
-{allowlist.filter(key => key.toLowerCase().includes(searchTerm.toLowerCase())).map(key => {
-          const item = contentList.find(c => c.key === key);
-          const hasDraft = item && item.draftValue && JSON.stringify(item.draftValue) !== JSON.stringify(item.publishedValue);
-          
-          return (
-            <div 
-              key={key} 
-              onClick={() => handleSelect(key)}
-              className={`p-4 border-b cursor-pointer hover:bg-gray-50 ${selectedKey === key ? 'bg-gray-100 border-l-4 border-black' : ''}`}
-            >
-              <div className="font-bold">{key}</div>
-              <div className="text-sm mt-1 flex gap-2">
-                {item?.publishedValue ? <span className="text-green-600">Published</span> : <span className="text-gray-400">Empty</span>}
-                {hasDraft && <span className="text-yellow-600 font-bold">*Draft</span>}
-              </div>
-            </div>
-          );
-        })}
+        <span className="text-[13px] text-[#525252] tabular-nums">
+          Active Sections: <strong className="text-[#000000]">{allowlist.length}</strong>
+        </span>
       </div>
 
-      <div className="w-full md:w-2/3 h-[calc(100vh-100px)] overflow-y-auto pr-4">
-        {selectedKey ? (
-          <div>
-            
-            <div className="flex justify-between items-center mb-6">
-              <h2 className="text-3xl font-bold">{selectedKey}</h2>
-            </div>
-            
-            <div className="mb-4">
-              <label className="block font-bold mb-2">Edit Draft Content (JSON or Text)</label>
-              
-              
-              {/* Quick Actions for non-programmers */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        {/* Left Keys */}
+        <div className="lg:col-span-5 rounded-2xl bg-[#ffffff] border border-[#000000]/10 overflow-hidden flex flex-col">
+          <div className="p-4 border-b border-[#000000]/10 bg-[#f4f4f2]">
+            <input
+              type="text"
+              placeholder="Filter content keys..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="w-full h-10 px-4 rounded-full bg-[#ffffff] border border-[#000000]/15 text-[13px] focus:border-[#000000] focus:outline-none"
+            />
+          </div>
+
+          <div className="divide-y divide-[#000000]/[0.08] max-h-[calc(100vh-280px)] overflow-y-auto">
+            {loading ? (
+              <div className="p-8 text-center text-[13px] text-[#525252]">Loading content keys…</div>
+            ) : (
+              allowlist
+                .filter((k) => k.toLowerCase().includes(searchTerm.toLowerCase()))
+                .map((k) => {
+                  const item = contentList.find((c) => c.key === k);
+                  const hasDraft =
+                    item && item.draftValue && JSON.stringify(item.draftValue) !== JSON.stringify(item.publishedValue);
+                  const isSelected = selectedKey === k;
+                  return (
+                    <div
+                      key={k}
+                      onClick={() => handleSelect(k)}
+                      className={`p-4 cursor-pointer transition-colors flex justify-between items-center ${
+                        isSelected ? 'bg-[#000000] text-[#ffffff]' : 'bg-[#ffffff] hover:bg-[#f4f4f2] text-[#000000]'
+                      }`}
+                    >
+                      <div>
+                        <strong className="text-[13px] font-semibold block">{k}</strong>
+                        <span className={`text-[11px] ${isSelected ? 'text-[#a3a3a3]' : 'text-[#737373]'}`}>
+                          {item?.publishedValue ? 'Published on live site' : 'Unpublished template'}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        {hasDraft && (
+                          <span className="px-2 py-0.5 rounded-full bg-[#fffbeb] text-[#92400e] text-[10px] font-semibold uppercase">
+                            Draft
+                          </span>
+                        )}
+                        <span className="text-xs">→</span>
+                      </div>
+                    </div>
+                  );
+                })
+            )}
+          </div>
+        </div>
+
+        {/* Right Editor */}
+        <div className="lg:col-span-7">
+          {selectedKey ? (
+            <div className="rounded-2xl bg-[#ffffff] border border-[#000000]/10 p-6 sm:p-8 flex flex-col gap-6">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#000000]/10">
+                <div>
+                  <span className="text-[11px] uppercase tracking-[0.14em] text-[#737373] font-semibold">
+                    Content Editing
+                  </span>
+                  <h2 className="text-[24px] font-semibold tracking-[-0.03em] text-[#000000] mt-0.5">
+                    {selectedKey}
+                  </h2>
+                </div>
+
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    disabled={isSaving}
+                    onClick={handleSaveDraft}
+                    className="h-10 px-4 rounded-[54px] border border-[#000000]/20 bg-[#ffffff] text-[11px] font-semibold uppercase tracking-[0.08em] text-[#000000] hover:bg-[#f4f4f2] transition-colors cursor-pointer"
+                  >
+                    {isSaving ? 'Saving…' : 'Save Draft'}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={isSaving || !draftValue}
+                    onClick={handlePublish}
+                    className="h-10 px-5 rounded-[54px] bg-[#000000] hover:bg-[#222222] text-[#ffffff] text-[11px] font-semibold uppercase tracking-[0.08em] transition-colors disabled:opacity-40 cursor-pointer"
+                  >
+                    Publish Live →
+                  </button>
+                </div>
+              </div>
+
+              {error && (
+                <div className="p-3 rounded-xl bg-[#fef2f2] text-[#991b1b] text-[13px] border border-[#fecaca]">
+                  {error}
+                </div>
+              )}
+
               {(() => {
                 try {
                   const parsed = JSON.parse(draftValue);
                   if (typeof parsed === 'object' && parsed !== null) {
                     const isActive = parsed.isActive !== false;
                     return (
-                      <div className="mb-6">
-                        <div className="p-4 bg-gray-50 rounded-t border-t border-x flex items-center justify-between">
+                      <div className="rounded-2xl border border-[#000000]/10 overflow-hidden">
+                        <div className="p-4 bg-[#f4f4f2] border-b border-[#000000]/10 flex items-center justify-between gap-4">
                           <div>
-                            <h4 className="font-bold text-sm">Storefront Visibility</h4>
-                            <p className="text-xs text-gray-500">Toggle whether this section is visible on the live storefront.</p>
+                            <strong className="text-[13px] font-semibold text-[#000000] block">
+                              Storefront Visibility
+                            </strong>
+                            <span className="text-[12px] text-[#525252]">
+                              Control whether this section renders on the public storefront.
+                            </span>
                           </div>
-                          <button 
+                          <button
+                            type="button"
                             disabled={isSaving}
                             onClick={() => handleToggleVisibility(isActive)}
-                            className={`px-4 py-2 rounded font-bold text-sm transition-colors ${isActive ? 'bg-red-100 text-red-700 border border-red-200 hover:bg-red-200' : 'bg-green-100 text-green-700 border border-green-200 hover:bg-green-200'} ${isSaving ? 'opacity-50 cursor-not-allowed' : ''}`}
+                            className={`h-8 px-3.5 rounded-full text-[11px] font-semibold uppercase tracking-[0.06em] transition-colors cursor-pointer ${
+                              isActive
+                                ? 'bg-[#000000] text-[#ffffff]'
+                                : 'bg-[#ffffff] text-[#737373] border border-[#000000]/15'
+                            }`}
                           >
-                            {isActive ? 'Hide Section' : 'Reveal Section'}
+                            {isActive ? '✓ Live' : 'Hidden'}
                           </button>
                         </div>
-                        
-                        <div className="p-4 bg-white border rounded-b flex flex-col gap-4 shadow-sm">
-                          <h4 className="font-bold text-sm mb-2 border-b pb-2">Easy Content Editor</h4>
+
+                        <div className="p-5 bg-[#ffffff] flex flex-col gap-4">
                           {Object.entries(parsed).map(([key, val]) => {
-                            if (key === 'isActive') return null; // handled by button
+                            if (key === 'isActive') return null;
                             if (typeof val === 'string') {
                               return (
-                                <div key={key} className="flex flex-col gap-1">
-                                  <label className="text-xs font-bold uppercase tracking-wider text-gray-600">{key}</label>
-                                  {val.length > 50 ? (
-                                    <textarea 
-                                      className="border p-2 rounded text-sm w-full focus:border-black focus:ring-1 focus:ring-black outline-none"
+                                <label key={key} className="flex flex-col gap-1.5">
+                                  <span className="text-[11px] uppercase tracking-[0.12em] font-semibold text-[#525252]">
+                                    {key}
+                                  </span>
+                                  {val.length > 60 ? (
+                                    <textarea
+                                      className="p-3.5 rounded-xl bg-[#ffffff] border border-[#000000]/15 text-[13px] focus:border-[#000000] focus:outline-none leading-relaxed"
                                       rows={3}
                                       value={val}
                                       onChange={(e) => {
@@ -253,9 +296,9 @@ export default function AdminContent() {
                                       }}
                                     />
                                   ) : (
-                                    <input 
-                                      type="text" 
-                                      className="border p-2 rounded text-sm w-full focus:border-black focus:ring-1 focus:ring-black outline-none"
+                                    <input
+                                      type="text"
+                                      className="h-10 px-3.5 rounded-xl bg-[#ffffff] border border-[#000000]/15 text-[13px] focus:border-[#000000] focus:outline-none"
                                       value={val}
                                       onChange={(e) => {
                                         const newParsed = { ...parsed, [key]: e.target.value };
@@ -263,7 +306,7 @@ export default function AdminContent() {
                                       }}
                                     />
                                   )}
-                                </div>
+                                </label>
                               );
                             }
                             return null;
@@ -272,52 +315,47 @@ export default function AdminContent() {
                       </div>
                     );
                   }
-                } catch(e) {
-                  // Not valid JSON yet, don't show dynamic form
-                }
+                } catch (e) {}
                 return null;
               })()}
 
-              <details className="mb-4">
-                <summary className="cursor-pointer font-bold text-sm text-gray-500 hover:text-black mb-2">Advanced: Edit Raw JSON</summary>
-                <textarea 
- 
-                className="w-full h-96 p-4 border rounded font-mono text-sm bg-gray-50"
-                value={draftValue}
-                onChange={e => setDraftValue(e.target.value)}
-              />
-            </details>
-            </div>
-            
-            <div className="flex gap-4 mb-8">
-              <button disabled={isSaving} onClick={handleSaveDraft} className="bg-gray-800 text-white px-6 py-2 rounded">
-                Save Draft
-              </button>
-              <button disabled={isSaving || !draftValue} onClick={handlePublish} className="bg-blue-600 text-white px-6 py-2 rounded disabled:opacity-50">
-                Publish to Live Storefront
-              </button>
-            </div>
-            
-            {currentItem && (
-              <div className="border rounded p-4">
-                <h3 className="font-bold mb-2">Activity History</h3>
-                <div className="text-sm font-mono text-gray-600 max-h-40 overflow-y-auto">
-                  {currentItem.history?.slice().reverse().map((h, i) => (
-                    <div key={i} className="mb-1">
-                      [{new Date(h.timestamp).toLocaleString()}] {h.action.toUpperCase()}
-                    </div>
-                  ))}
-                  {!currentItem.history?.length && 'No activity yet.'}
+              <details className="rounded-2xl border border-[#000000]/10 p-4 bg-[#f4f4f2]">
+                <summary className="text-[12px] uppercase tracking-[0.1em] font-semibold text-[#000000] cursor-pointer">
+                  Advanced: Raw JSON Configuration
+                </summary>
+                <textarea
+                  className="w-full h-72 mt-3 p-3.5 rounded-xl font-mono text-[12px] bg-[#ffffff] border border-[#000000]/15 focus:border-[#000000] focus:outline-none"
+                  value={draftValue}
+                  onChange={(e) => setDraftValue(e.target.value)}
+                />
+              </details>
+
+              {currentItem?.history?.length > 0 && (
+                <div className="rounded-2xl border border-[#000000]/10 p-4 flex flex-col gap-2 bg-[#ffffff]">
+                  <span className="text-[11px] uppercase tracking-[0.12em] text-[#737373] font-semibold">
+                    Revision History
+                  </span>
+                  <div className="text-[12px] text-[#525252] divide-y divide-[#000000]/[0.08]">
+                    {currentItem.history
+                      .slice()
+                      .reverse()
+                      .slice(0, 5)
+                      .map((h, i) => (
+                        <div key={i} className="py-2 flex justify-between">
+                          <span className="tabular-nums">{new Date(h.timestamp).toLocaleString('en-IN')}</span>
+                          <strong className="text-[#000000] uppercase">{h.action}</strong>
+                        </div>
+                      ))}
+                  </div>
                 </div>
-              </div>
-            )}
-            
-          </div>
-        ) : (
-          <div className="flex h-full items-center justify-center text-gray-400">
-            Select a content key to edit
-          </div>
-        )}
+              )}
+            </div>
+          ) : (
+            <div className="rounded-2xl bg-[#ffffff] border border-[#000000]/10 p-16 text-center text-[13px] text-[#525252]">
+              ← Select a section key from the left panel to edit storefront copy.
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );

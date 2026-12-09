@@ -1,10 +1,19 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { Suspense, useState, useEffect, useLayoutEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { motion, useScroll, useTransform } from 'framer-motion';
+import { motion, useScroll, useTransform, useMotionValueEvent, AnimatePresence, useReducedMotion, inView, animate } from 'framer-motion';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+gsap.registerPlugin(ScrollTrigger);
 import useBag from '../useBag.js';
 import { addItem } from '../../../shared/inventory.js';
 import CartDrawer from '../components/CartDrawer.jsx';
 import ProductDetailModal from '../components/ProductDetailModal.jsx';
+import DepthFlipText from '@/components/ui/depth-flip-text';
+import { CinematicFooter } from '@/components/ui/motion-footer';
+import TestimonialsSection from '@/components/ui/community-testimonial';
+import HomeHeroLandingScrollAnimation from '@/components/ui/home-hero-landing-scroll-animation';
+import SmoothScrollStack from '@/components/ui/smooth-scroll';
 import '../analogue-theme.css';
 
 // 1. Featured Kits ('Featured Kits' // 'Most Demanded')
@@ -207,7 +216,7 @@ const SHORTS = [
     originalPrice: '₹1,899',
     monogram: 'LFC',
     tagline: 'ANFIELD CRIMSON',
-    image: '/images/categories/4k/match-shorts.jpg',
+    image: '/images/gear/liverpool-shorts.jpg',
     quality: 'First copy + shorts',
     productType: 'shorts',
     team: 'Liverpool',
@@ -228,7 +237,7 @@ const TRACK_PANTS = [
     originalPrice: '₹3,499',
     monogram: 'RM',
     tagline: 'EMERALD ARCHIVE',
-    image: '/images/categories/4k/track-pants.jpg',
+    image: '/images/gear/real-madrid-originals-pants.jpg',
     quality: 'Player version',
     productType: 'track-pants',
     team: 'Real Madrid',
@@ -422,13 +431,60 @@ const PRODUCT_CATEGORIES = [
   }
 ];
 
+function RevealHeading() {
+  return null;
+}
+
+function SectionHeader({ kicker, title, description, action = null, compact = false }) {
+  return (
+    <div className={`kv-section-header ${compact ? 'mb-4 sm:mb-5' : 'mb-6 sm:mb-8'} flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 sm:gap-6`}>
+      <div className="min-w-0">
+        {kicker && (
+          <div className="kv-kicker text-[#000000] mb-1.5">
+            <span>{kicker}</span>
+          </div>
+        )}
+        <h2 className="kv-heading text-[#000000]">
+          {title}
+        </h2>
+        {description && (
+          <p className="kv-body text-[#000000] mt-1.5 max-w-[54ch]">
+            {description}
+          </p>
+        )}
+      </div>
+      {action && (
+        <div className="shrink-0">
+          {action}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function SectionAction({ to, label, className = '' }) {
+  if (!to || !label) return null;
+  return (
+    <div className={className}>
+      <Link
+        to={to}
+        className="kv-btn-label inline-flex items-center gap-2 rounded-full bg-[#1d1d1f] px-5 sm:px-6 min-h-[44px] text-[13px] sm:text-[14px] text-[#ffffff] shadow-[0_2px_10px_rgba(0,0,0,0.08)] hover:bg-[#000000] transition-all whitespace-nowrap shrink-0 group"
+      >
+        <span>{label}</span>
+        <span aria-hidden="true" className="transition-transform duration-300 group-hover:translate-x-0.5">→</span>
+      </Link>
+    </div>
+  );
+}
+
 export default function Storefront() {
   const { cart, setCart } = useBag();
+  const shouldReduceMotion = useReducedMotion();
   const [selectedProduct, setSelectedProduct] = useState(null);
   const [isCartOpen, setIsCartOpen] = useState(false);
-  // Teams for Choose by Team (Rows displayed progressively: 2 -> 4 -> 6)
-  const [visibleTeamRows, setVisibleTeamRows] = useState(2);
-  const totalTeamRows = 6;
+  const [visibleTeamCount, setVisibleTeamCount] = useState(
+    () => window.matchMedia('(max-width: 760px)').matches ? 6 : 12
+  );
   const [toastMessage, setToastMessage] = useState('');
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
@@ -454,73 +510,378 @@ export default function Storefront() {
 
   // Shop By Category: Expanding Blades Vitrine State
   const [activeBlade, setActiveBlade] = useState(0);
-
-  // Scroll-Zoom Hero Animation Hooks (inspired by examples.motion.dev/react/scroll-zoom-hero)
-  const heroContainerRef = useRef(null);
-  const { scrollYProgress } = useScroll({
-    target: heroContainerRef,
-    offset: ['start start', 'end end']
-  });
-
-  // Digital Scramble Reveal Landing Animation (inspired by movin.design coming-soon-photo-deck)
-  const TARGET_HERO_TITLE = 'KITVERSE.IN';
-  const [heroTitleText, setHeroTitleText] = useState(TARGET_HERO_TITLE);
+  const [isMobileViewport, setIsMobileViewport] = useState(
+    () => window.matchMedia('(max-width: 760px)').matches
+  );
 
   useEffect(() => {
-    const isReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (isReduced) {
-      setHeroTitleText(TARGET_HERO_TITLE);
-      return;
-    }
-    const chars = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ#$*';
-    let frame = 0;
-    const totalFrames = 26;
-    const interval = setInterval(() => {
-      frame++;
-      const progress = frame / totalFrames;
-      const resolvedCount = Math.floor(progress * TARGET_HERO_TITLE.length);
-      let scrambled = TARGET_HERO_TITLE.slice(0, resolvedCount);
-      for (let i = resolvedCount; i < TARGET_HERO_TITLE.length; i++) {
-        if (TARGET_HERO_TITLE[i] === '.') {
-          scrambled += '.';
-        } else {
-          scrambled += chars[Math.floor(Math.random() * chars.length)];
-        }
-      }
-      setHeroTitleText(scrambled);
-      if (frame >= totalFrames) {
-        clearInterval(interval);
-        setHeroTitleText(TARGET_HERO_TITLE);
-      }
-    }, 36);
-    return () => clearInterval(interval);
+    const mobileQuery = window.matchMedia('(max-width: 760px)');
+    const updateViewport = (event) => setIsMobileViewport(event.matches);
+    mobileQuery.addEventListener('change', updateViewport);
+    return () => mobileQuery.removeEventListener('change', updateViewport);
   }, []);
 
-  const heroScale = useTransform(scrollYProgress, [0, 1], [1, 1.38]);
-  const heroOpacity = useTransform(scrollYProgress, [0, 0.85, 1], [1, 1, 0.3]);
-  const heroBlur = useTransform(scrollYProgress, [0, 0.85], [0, 8]);
-  const heroBlurFilter = useTransform(heroBlur, (v) => `blur(${v}px)`);
+  useEffect(() => {
+    setVisibleTeamCount(isMobileViewport ? 6 : 12);
+  }, [isMobileViewport]);
 
-  const textY = useTransform(scrollYProgress, [0, 0.55], ['0%', '-32%']);
-  const textOpacity = useTransform(scrollYProgress, [0, 0.45], [1, 0]);
-  const textScale = useTransform(scrollYProgress, [0, 0.55], [1, 1.08]);
+  useEffect(() => {
+    if (!isSearchOpen && !isMobileMenuOpen) return;
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setIsSearchOpen(false);
+        setIsMobileMenuOpen(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isSearchOpen, isMobileMenuOpen]);
 
-  const metaOpacity = useTransform(scrollYProgress, [0, 0.25], [1, 0]);
-  const metaYTop = useTransform(scrollYProgress, [0, 0.25], ['0px', '-20px']);
-  const metaYBottom = useTransform(scrollYProgress, [0, 0.25], ['0px', '20px']);
+  // Scroll-Zoom Hero & About Animation Hooks
+  const pageRootRef = useRef(null);
+  const heroContainerRef = useRef(null);
+  const aboutSectionRef = useRef(null);
+  const featuredSectionRef = useRef(null);
+  const newSeasonSectionRef = useRef(null);
+  const chooseTeamRef = useRef(null);
+  const chooseTeamRandomOrderRef = useRef([]);
+  const { scrollYProgress } = useScroll({
+    target: heroContainerRef,
+    offset: ['start 116px', 'end start']
+  });
+  const { scrollYProgress: aboutProgress } = useScroll({
+    target: aboutSectionRef,
+    offset: ['start end', 'start 64px']
+  });
+  const { scrollYProgress: aboutExitProgress } = useScroll({
+    target: featuredSectionRef,
+    offset: ['start end', 'start 64px']
+  });
+  const { scrollYProgress: categoryExitProgress } = useScroll({
+    target: newSeasonSectionRef,
+    offset: ['start end', 'start 64px']
+  });
+  const { scrollYProgress: chooseTeamScroll } = useScroll({
+    target: chooseTeamRef,
+    offset: ['start 92%', 'start 38%']
+  });
 
-  const visibleTeams = TEAMS.slice(0, visibleTeamRows * 6);
+  // Choreographed GSAP Hero Landing + Post-Hero Navbar Entrance
+  const HERO_TITLE_CHARS = 'kitverse.in'.split('');
+
+  useLayoutEffect(() => {
+    const root = pageRootRef.current;
+    if (!root) return;
+
+    const isMobile = window.matchMedia('(max-width: 760px)').matches;
+    const isReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const ctx = gsap.context(() => {
+      if (isReduced) {
+        gsap.set(
+          '.hero-top-line, .hero-bottom-line',
+          { scaleX: 1, opacity: 1 }
+        );
+        gsap.set(
+          '.hero-top-item, .hero-bottom-item, .giant-hero-title, .hero-model-stage, .hero-cta-pill, .hero-mobile-support p',
+          { yPercent: 0, y: 0, scale: 1, rotateX: 0, opacity: 1, clearProps: 'transform' }
+        );
+        return;
+      }
+
+      gsap.set('.hero-top-line, .hero-bottom-line', {
+        scaleX: 0.82,
+        transformOrigin: 'left center',
+        opacity: 0.7,
+      });
+      gsap.set('.hero-top-item, .hero-bottom-item', {
+        y: 7,
+        opacity: 0.82,
+      });
+      gsap.set('.giant-hero-title', {
+        y: 10,
+        opacity: 0.88,
+      });
+      gsap.set('.hero-title-char-back', {
+        yPercent: 110,
+        rotateX: -45,
+        transformOrigin: '50% 100%',
+      });
+      gsap.set('.hero-model-stage', {
+        y: 16,
+        scale: 0.985,
+        opacity: 0.92,
+      });
+      gsap.set('.hero-mobile-support p', {
+        y: 14,
+        opacity: 0,
+      });
+      gsap.set('.hero-cta-pill', {
+        y: 8,
+        opacity: 0.9,
+      });
+
+      const tl = gsap.timeline({
+        defaults: { ease: 'power3.out' },
+      });
+      const duration = isMobile ? 0.58 : 0.78;
+
+      tl.to('.hero-top-line', {
+        scaleX: 1,
+        opacity: 1,
+        duration: duration * 0.8,
+        clearProps: 'transform',
+      }, 0)
+        .to('.hero-top-item, .hero-bottom-item', {
+          y: 0,
+          opacity: 1,
+          duration,
+          stagger: isMobile ? 0.025 : 0.045,
+          clearProps: 'transform',
+        }, 0)
+        .to('.giant-hero-title', {
+          y: 0,
+          opacity: 1,
+          duration,
+          stagger: 0.035,
+          clearProps: 'transform',
+        }, 0)
+        .to('.hero-title-char-back', {
+          yPercent: 0,
+          rotateX: 0,
+          duration: duration + 0.12,
+          stagger: isMobile ? 0.035 : 0.045,
+          clearProps: 'transform',
+        }, 0.04)
+        .to('.hero-model-stage', {
+          y: 0,
+          scale: 1,
+          opacity: 1,
+          duration: duration + 0.08,
+          clearProps: 'transform',
+        }, 0)
+        .to('.hero-bottom-line', {
+          scaleX: 1,
+          opacity: 1,
+          duration: duration * 0.8,
+          clearProps: 'transform',
+        }, 0.08)
+        .to('.hero-mobile-support p', {
+          y: 0,
+          opacity: 1,
+          duration,
+          clearProps: 'transform',
+        }, 0.16)
+        .to('.hero-cta-pill', {
+          y: 0,
+          opacity: 1,
+          duration,
+          clearProps: 'transform',
+        }, 0.08);
+
+      // Scroll-scrubbed sequential stagger on desktop; crisp play-on-enter on mobile
+      const productSections = [
+        '#featured-kits',
+        '#new-season-prototypes',
+        '#match-shorts',
+        '#track-pants',
+      ];
+
+      productSections.forEach((sectionId) => {
+        gsap.fromTo(
+          `${sectionId} .kv-section-header`,
+          { y: isMobile ? 12 : 18, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.4,
+            ease: 'power3.out',
+            scrollTrigger: isMobile
+              ? {
+                  trigger: sectionId,
+                  start: 'top 92%',
+                  toggleActions: 'play none none none',
+                }
+              : {
+                  trigger: sectionId,
+                  start: 'top 92%',
+                  end: 'top 68%',
+                  scrub: 0.2,
+                },
+          }
+        );
+
+        gsap.fromTo(
+          `${sectionId} .kv-product-card`,
+          { y: isMobile ? 20 : 46, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: isMobile ? 0.45 : 0.65,
+            stagger: isMobile ? 0.06 : 0.14,
+            ease: 'power3.out',
+            scrollTrigger: isMobile
+              ? {
+                  trigger: sectionId,
+                  start: 'top 90%',
+                  toggleActions: 'play none none none',
+                }
+              : {
+                  trigger: sectionId,
+                  start: 'top 92%',
+                  end: 'top 46%',
+                  scrub: 0.2,
+                },
+          }
+        );
+      });
+
+      // Quality Grades: scroll-triggered architectural reveal
+      gsap.fromTo(
+        '#quality-grades .kv-section-header',
+        { y: isMobile ? 12 : 18, opacity: 0 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.4,
+          ease: 'power3.out',
+          scrollTrigger: isMobile
+            ? {
+                trigger: '#quality-grades',
+                start: 'top 92%',
+                toggleActions: 'play none none none',
+              }
+            : {
+                trigger: '#quality-grades',
+                start: 'top 92%',
+                end: 'top 70%',
+                scrub: 0.2,
+              },
+        }
+      );
+
+      gsap.fromTo(
+        '#quality-grades .kv-grade-card',
+        { y: isMobile ? 20 : 36, scale: isMobile ? 0.98 : 0.96, opacity: 0 },
+        {
+          y: 0,
+          scale: 1,
+          opacity: 1,
+          duration: isMobile ? 0.45 : 0.6,
+          stagger: isMobile ? 0.08 : { each: 0.1, from: 'center' },
+          ease: 'power3.out',
+          scrollTrigger: isMobile
+            ? {
+                trigger: '#quality-grades',
+                start: 'top 90%',
+                toggleActions: 'play none none none',
+              }
+            : {
+                trigger: '#quality-grades',
+                start: 'top 90%',
+                end: 'top 56%',
+                scrub: 0.2,
+              },
+        }
+      );
+
+      // Reviews: sequential dispatch reveal
+      gsap.fromTo(
+        '#reviews .kv-section-header',
+        { y: isMobile ? 12 : 18, opacity: 0 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.4,
+          ease: 'power3.out',
+          scrollTrigger: isMobile
+            ? {
+                trigger: '#reviews',
+                start: 'top 92%',
+                toggleActions: 'play none none none',
+              }
+            : {
+                trigger: '#reviews',
+                start: 'top 94%',
+                end: 'top 76%',
+                scrub: 0.2,
+              },
+        }
+      );
+
+      gsap.fromTo(
+        '#reviews .kv-review-track',
+        { y: isMobile ? 18 : 32, opacity: 0 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: isMobile ? 0.45 : 0.55,
+          ease: 'power3.out',
+          scrollTrigger: isMobile
+            ? {
+                trigger: '#reviews',
+                start: 'top 90%',
+                toggleActions: 'play none none none',
+              }
+            : {
+                trigger: '#reviews',
+                start: 'top 92%',
+                end: 'top 64%',
+                scrub: 0.2,
+              },
+        }
+      );
+
+      // Refresh ScrollTrigger after fonts/layout settle so mobile triggers align accurately
+      document.fonts?.ready?.then(() => {
+        ScrollTrigger.refresh();
+      });
+      ScrollTrigger.refresh();
+    }, pageRootRef);
+
+    return () => ctx.revert();
+  }, []);
+
+  const heroScale = useTransform(scrollYProgress, [0, 1], [1, isMobileViewport ? 1.06 : 1.1]);
+  const heroParallaxY = useTransform(scrollYProgress, [0, 1], ['0px', isMobileViewport ? '40px' : '96px']);
+  const heroOpacity = useTransform(scrollYProgress, [0, 0.72, 1], [1, isMobileViewport ? 0.96 : 0.94, isMobileViewport ? 0.8 : 0.6]);
+
+  const textY = useTransform(scrollYProgress, [0, 0.85], ['0%', '-16%']);
+  const textOpacity = useTransform(scrollYProgress, [0, 0.7], [1, 0]);
+  const textScale = useTransform(scrollYProgress, [0, 0.7], [1, 1.05]);
+
+  const metaOpacity = useTransform(scrollYProgress, [0, 0.45], [1, 0]);
+  const metaYTop = useTransform(scrollYProgress, [0, 0.45], ['0px', '-16px']);
+  const metaYBottom = useTransform(scrollYProgress, [0, 0.45], ['0px', '16px']);
+
+  // About Section Scroll-Zoom Transform (matches Hero -> Video parallax, zoom, opacity & text drift)
+  const aboutImageScale = useTransform(aboutProgress, [0, 0.88, 1], [1, isMobileViewport ? 1.04 : 1.08, isMobileViewport ? 1.05 : 1.1]);
+  const aboutImageY = useTransform(aboutProgress, [0, 1], ['0px', isMobileViewport ? '10px' : '24px']);
+  const aboutContentY = useTransform(aboutProgress, [0, 1], ['0px', isMobileViewport ? '-6px' : '-12px']);
+
+  const videoExitParallaxY = useTransform(aboutExitProgress, [0, 1], ['0px', isMobileViewport ? '40px' : '96px']);
+  const videoExitScale = useTransform(aboutExitProgress, [0, 1], [1, isMobileViewport ? 1.06 : 1.1]);
+  const videoExitOpacity = useTransform(aboutExitProgress, [0, 0.72, 1], [1, isMobileViewport ? 0.96 : 0.94, isMobileViewport ? 0.8 : 0.55]);
+  const videoTextY = useTransform(aboutExitProgress, [0, 0.85], ['0%', '-16%']);
+  const videoTextOpacity = useTransform(aboutExitProgress, [0, 0.7], [1, 0]);
+  const videoTextScale = useTransform(aboutExitProgress, [0, 0.7], [1, 1.05]);
+
+  // Shop by Category -> 26/27 New Season Kits (matches Hero exit parallax, scale & fade)
+  const categoryExitParallaxY = useTransform(categoryExitProgress, [0, 1], ['0px', isMobileViewport ? '24px' : '72px']);
+  const categoryExitScale = useTransform(categoryExitProgress, [0, 1], [1, isMobileViewport ? 1.02 : 1.05]);
+  const categoryExitOpacity = useTransform(categoryExitProgress, [0, 0.72, 1], [1, isMobileViewport ? 0.96 : 0.94, isMobileViewport ? 0.8 : 0.55]);
+  const categoryMetaOpacity = useTransform(categoryExitProgress, [0, 0.45], [1, 0]);
+  const categoryMetaY = useTransform(categoryExitProgress, [0, 0.45], ['0px', '16px']);
+
+  const hasMoreTeams = visibleTeamCount < TEAMS.length;
+  const visibleTeams = TEAMS.slice(0, visibleTeamCount);
 
   const handleToggleTeams = (e) => {
     e.preventDefault();
-    if (visibleTeamRows >= totalTeamRows) {
-      setVisibleTeamRows(2);
-      const el = document.getElementById('choose-by-team');
-      if (el) el.scrollIntoView({ behavior: 'smooth' });
-    } else {
-      // Step forward by 2 rows (+12 clubs)
-      setVisibleTeamRows((prev) => Math.min(totalTeamRows, prev + 2));
-    }
+    setVisibleTeamCount((prev) => (
+      prev < TEAMS.length
+        ? Math.min(TEAMS.length, prev + (isMobileViewport ? 6 : 12))
+        : (isMobileViewport ? 6 : 12)
+    ));
   };
 
   const showToast = (msg) => {
@@ -528,11 +889,11 @@ export default function Storefront() {
     setTimeout(() => setToastMessage(''), 2800);
   };
 
-  const handleQuickAdd = (product, size = 'M', e) => {
+  const handleQuickAdd = (product, size = 'M', e, quantity = 1) => {
     if (e) e.stopPropagation();
     try {
-      setCart(addItem(cart, product, size));
-      showToast(`Added ${product.name} (${size}) to Cart`);
+      setCart(addItem(cart, product, size, quantity));
+      showToast(`Added ${quantity > 1 ? `${quantity} × ` : ''}${product.name} (${size}) to Cart`);
       setIsCartOpen(true);
     } catch (err) {
       showToast(err.message || 'Item unavailable in selected size');
@@ -553,108 +914,254 @@ export default function Storefront() {
     return (
       <article
         key={item.slug}
-        onClick={() => setSelectedProduct(item)}
-        style={{ '--stagger-idx': idx }}
-        className={`stagger-item group border ${
+        className={`kv-product-card group ${
           isDarkSection
-            ? 'border-[#444444] bg-[#1d1d1d] text-white hover:border-white'
-            : 'border-[#1d1d1d] bg-white text-[#1d1d1d] hover:border-black'
-        } rounded-none p-4 flex flex-col justify-between cursor-pointer shadow-none transition-all duration-200 relative select-none`}
+            ? 'bg-[#1d1d1f] text-[#ffffff] shadow-[0_6px_24px_rgba(0,0,0,0.2)]'
+            : 'bg-[#ffffff] text-[#000000] shadow-[0_2px_14px_rgba(0,0,0,0.04)] hover:shadow-[0_14px_34px_rgba(0,0,0,0.08)]'
+        } rounded-[18px] p-3.5 sm:p-4 h-full flex flex-col justify-between relative select-none transition-all duration-300 hover:-translate-y-0.5`}
       >
-        {/* 1:1 Aspect Ratio Image Vitrine (Pure, High Quality Product Photography) */}
-        <div className={`aspect-square w-full ${
-          isDarkSection ? 'bg-[#252525]' : 'bg-[#f0f0f0]'
-        } rounded-none flex items-center justify-center p-3 overflow-hidden mb-3 relative`}>
-          
-              {/* Subtle Wishlist Heart */}
+          {/* Studio Vitrine Media Frame */}
+          <div className="aspect-square w-full shrink-0 bg-[#f5f5f7] flex items-center justify-center overflow-hidden mb-3.5 relative rounded-[14px]">
+            <button
+              type="button"
+              onClick={() => setSelectedProduct(item)}
+              aria-label={`Inspect ${item.name} ${item.subtitle || ''}`}
+              className="w-full h-full pt-11 pb-5 px-5 flex items-center justify-center cursor-pointer rounded-[14px]"
+            >
+              {/* Product Image */}
+              <img
+                src={item.image}
+                alt={item.name}
+                loading="lazy"
+                decoding="async"
+                className="w-full h-full object-contain mix-blend-multiply rounded-none group-hover:scale-[1.03] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                onError={(e) => {
+                  e.currentTarget.style.display = 'none';
+                  e.currentTarget.nextSibling.style.display = 'flex';
+                }}
+              />
+
+              {/* Fallback Monogram */}
+              <div className="hidden text-center p-4 w-full h-full items-center justify-center flex-col">
+                <div className="w-14 h-14 mx-auto mb-2 rounded-full flex items-center justify-center bg-[#ffffff] border border-[#e2e8f0] font-medium text-lg text-[#000000]">
+                  {item.monogram}
+                </div>
+                <span className="text-[12px] tracking-[-0.01em] text-[#475569]">{item.tagline}</span>
+              </div>
+            </button>
+
+            {/* Top-Left Editorial Tag + Top-Right Code Reveal & Wishlist Heart */}
+            {item.badge && (
+              <span className="pointer-events-none absolute top-3 left-3 z-10 px-2.5 py-1 rounded-full bg-[#ffffff]/90 backdrop-blur-sm text-[#000000] text-[10px] font-medium tracking-[0.05em] uppercase shadow-[0_1px_4px_rgba(0,0,0,0.06)]">
+                {item.badge}
+              </span>
+            )}
+            <div className="absolute top-3 right-3 z-10 flex items-center gap-1.5">
+              {item.code && (
+                <span className="pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-200 px-2.5 py-1 rounded-full bg-[#1d1d1f] text-[#ffffff] text-[10px] font-medium tracking-[0.05em] uppercase tabular-nums">
+                  {item.code}
+                </span>
+              )}
               <button
                 type="button"
                 onClick={(e) => handleToggleWishlist(item, e)}
-                aria-label="Wishlist"
-                className={`absolute top-2.5 right-2.5 w-7 h-7 rounded-none flex items-center justify-center z-10 cursor-pointer transition-colors ${
+                aria-label={isWishlisted ? `Remove ${item.name} from wishlist` : `Save ${item.name} to wishlist`}
+                aria-pressed={isWishlisted}
+                className={`w-8 h-8 rounded-full flex items-center justify-center cursor-pointer transition-all ${
                   isWishlisted
-                    ? 'text-[#ff3314]'
-                    : isDarkSection
-                    ? 'text-[#949494] hover:text-[#0099ff]'
-                    : 'text-[#5f5f5f] hover:text-[#0099ff]'
+                    ? 'text-[#ffffff] bg-[#1d1d1f]'
+                    : 'bg-[#ffffff]/90 text-[#000000] hover:text-[#000000] shadow-[0_1px_4px_rgba(0,0,0,0.06)]'
                 }`}
               >
-            <svg
-              className="w-4 h-4"
-              fill={isWishlisted ? 'currentColor' : 'none'}
-              stroke="currentColor"
-              strokeWidth={isWishlisted ? '0' : '2'}
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"
-              />
-            </svg>
-          </button>
-
-          {/* Product Image */}
-          <img
-            src={item.image}
-            alt={item.name}
-            className="w-full h-full object-contain filter drop-shadow-sm group-hover:scale-105 transition-transform duration-300"
-            onError={(e) => {
-              e.currentTarget.style.display = 'none';
-              e.currentTarget.nextSibling.style.display = 'flex';
-            }}
-          />
-
-          {/* Fallback Monogram */}
-          <div className="hidden text-center p-4 w-full h-full items-center justify-center flex-col">
-            <div className="w-14 h-14 mx-auto mb-2 border border-[#d0d0d0] rounded-none flex items-center justify-center bg-white shadow-none font-bold text-lg font-mono text-[#1d1d1d]">
-              {item.monogram}
+                <svg
+                  className="w-4 h-4"
+                  aria-hidden="true"
+                  fill={isWishlisted ? 'currentColor' : 'none'}
+                  stroke="currentColor"
+                  strokeWidth={isWishlisted ? '0' : '1.9'}
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"
+                  />
+                </svg>
+              </button>
             </div>
-            <span className="text-[11px] font-mono tracking-widest text-[#5f5f5f] uppercase">{item.tagline}</span>
           </div>
-        </div>
 
-        {/* Product Info: Name & Subtitle/Meta */}
-        <div className="flex flex-col gap-1 mb-3">
-          <h3 className={`text-[15px] sm:text-[16px] font-semibold tracking-tight uppercase truncate ${
-            isDarkSection ? 'text-white' : 'text-[#1d1d1d]'
-          }`}>
-            {item.name}
-          </h3>
-          <p className={`text-[12px] truncate ${
-            isDarkSection ? 'text-[#949494]' : 'text-[#5f5f5f]'
-          }`}>
-            {item.subtitle ? item.subtitle.split('//')[0].trim() : ''} · {item.quality || 'Authentic'}
-          </p>
-        </div>
+          {/* Product Info: Name & Price on same baseline, Subtitle below */}
+          <div className="flex flex-col gap-1 mb-3.5 px-0.5">
+            <div className="flex items-baseline justify-between gap-2 min-w-0">
+              <button
+                type="button"
+                onClick={() => setSelectedProduct(item)}
+                className={`text-left text-[15px] sm:text-[16px] font-medium tracking-[-0.01em] leading-snug truncate cursor-pointer hover:underline underline-offset-2 ${
+                  isDarkSection ? 'text-[#ffffff]' : 'text-[#000000]'
+                }`}
+              >
+                {item.name}
+              </button>
+              <span className={`text-[15px] font-medium tracking-[-0.01em] tabular-nums shrink-0 ${
+                isDarkSection ? 'text-[#ffffff]' : 'text-[#000000]'
+              }`}>
+                {item.priceDisplay}
+              </span>
+            </div>
+            <p className={`text-[13px] leading-snug line-clamp-2 min-h-[34px] ${
+              isDarkSection ? 'text-[#cecece]' : 'text-[#000000]'
+            }`}>
+              {item.subtitle ? item.subtitle.split('//')[0].trim() : ''} · {item.quality || 'Authentic'}
+            </p>
+          </div>
 
-        {/* Bottom Row: Price & Add to bag */}
-        <div className={`flex items-center justify-between mt-auto pt-3 border-t ${
-          isDarkSection ? 'border-[#333333]' : 'border-[#f0f0f0]'
-        }`}>
-          <span className={`text-[15px] sm:text-[16px] font-semibold ${
-            isDarkSection ? 'text-white' : 'text-[#1d1d1d]'
-          }`}>
-            {item.priceDisplay}
-          </span>
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              handleQuickAdd(item, 'M', e);
-            }}
-            className={`text-[13px] sm:text-[14px] font-semibold underline underline-offset-4 cursor-pointer hover:text-[#0099ff] transition-colors ${
-              isDarkSection ? 'text-white' : 'text-[#111111]'
-            }`}
-          >
-            Add to bag
-          </button>
-        </div>
+          {/* Bottom Row: Micro-meta & Add to bag */}
+          <div className="flex items-center justify-between gap-2 mt-auto pt-3">
+            <button
+              type="button"
+              onClick={() => setSelectedProduct(item)}
+              className={`hidden sm:inline-flex text-[12.5px] font-medium transition-colors cursor-pointer py-1 whitespace-nowrap ${
+                isDarkSection ? 'text-[#cecece] hover:text-[#ffffff]' : 'text-[#000000] hover:text-[#000000]'
+              }`}
+            >
+              Quick view
+            </button>
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                handleQuickAdd(item, 'M', e);
+              }}
+              className={`font-medium text-[12.5px] px-5 min-h-[36px] w-full sm:w-auto rounded-full cursor-pointer transition-colors inline-flex items-center justify-center whitespace-nowrap ${
+                isDarkSection
+                  ? 'bg-[#ffffff] text-[#000000] hover:bg-[#f5f5f7]'
+                  : 'bg-[#1d1d1f] text-[#ffffff] hover:bg-[#000000]'
+              }`}
+            >
+              Add to bag
+            </button>
+          </div>
       </article>
     );
   };
 
-  // Dedicated Section Reveal Scroll Animation Observer
+  // Choose by Team: scroll-connected random-order spring pop-in (immune to upstream GSAP pin spacers)
+  const applyChooseTeamStagger = (progress) => {
+    const cards = chooseTeamRef.current?.querySelectorAll('.kv-team-card');
+    if (!cards || !cards.length) return;
+
+    if (shouldReduceMotion) {
+      cards.forEach((card) => {
+        card.style.opacity = '1';
+        card.style.transform = 'scale(1)';
+      });
+      return;
+    }
+
+    if (chooseTeamRandomOrderRef.current.length !== cards.length) {
+      const order = Array.from({ length: cards.length }, (_, i) => i);
+      for (let i = order.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [order[i], order[j]] = [order[j], order[i]];
+      }
+      chooseTeamRandomOrderRef.current = order;
+    }
+
+    const total = cards.length;
+    const windowSpan = 0.42;
+    const maxStart = 1 - windowSpan;
+
+    chooseTeamRandomOrderRef.current.forEach((cardIdx, orderIdx) => {
+      const card = cards[cardIdx];
+      if (!card) return;
+      const start = (orderIdx / Math.max(1, total - 1)) * maxStart;
+      const raw = Math.max(0, Math.min(1, (progress - start) / windowSpan));
+      // Back-out spring overshoot curve (1.7 overshoot)
+      const c1 = 1.7;
+      const c3 = c1 + 1;
+      const t = raw - 1;
+      const easedScale = raw === 0 ? 0 : raw === 1 ? 1 : 1 + c3 * Math.pow(t, 3) + c1 * Math.pow(t, 2);
+      const opacity = Math.max(0, Math.min(1, raw * 1.8));
+      card.style.opacity = String(opacity);
+      card.style.transform = `scale(${easedScale})`;
+    });
+  };
+
+  useEffect(() => {
+    const syncFromViewport = () => {
+      const el = chooseTeamRef.current;
+      if (!el) return;
+      const vh = window.innerHeight || 900;
+      const startPx = vh * 0.92;
+      const endPx = vh * 0.42;
+      const top = el.getBoundingClientRect().top;
+      const progress = Math.max(0, Math.min(1, (startPx - top) / Math.max(1, startPx - endPx)));
+      applyChooseTeamStagger(progress);
+    };
+
+    const rafId = requestAnimationFrame(syncFromViewport);
+    window.addEventListener('scroll', syncFromViewport, { passive: true });
+    window.addEventListener('resize', syncFromViewport);
+    return () => {
+      cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', syncFromViewport);
+      window.removeEventListener('resize', syncFromViewport);
+    };
+  }, [shouldReduceMotion, visibleTeamCount]);
+
+  useMotionValueEvent(chooseTeamScroll, 'change', () => {
+    const el = chooseTeamRef.current;
+    if (!el) return;
+    const vh = window.innerHeight || 900;
+    const startPx = vh * 0.92;
+    const endPx = vh * (isMobileViewport ? 0.65 : 0.42);
+    const top = el.getBoundingClientRect().top;
+    const progress = Math.max(0, Math.min(1, (startPx - top) / Math.max(1, startPx - endPx)));
+    applyChooseTeamStagger(progress);
+  });
+
+  // Horizontal inView enter/exit transition on Shop by Category header (desktop only)
+  useEffect(() => {
+    const isReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const isMobile = window.matchMedia('(max-width: 767px)').matches;
+    const targets = document.querySelectorAll('#shop-by-category .kv-section-header');
+    if (isReduced || isMobile) {
+      targets.forEach((el) => {
+        el.style.opacity = '1';
+        el.style.transform = 'none';
+      });
+      return;
+    }
+
+    targets.forEach((el) => {
+      el.style.opacity = '0';
+      el.style.transform = 'translateX(-100px)';
+    });
+
+    const stop = inView('#shop-by-category .kv-section-header', (element) => {
+      animate(
+        element,
+        { opacity: 1, x: [-100, 0] },
+        {
+          duration: 0.9,
+          ease: [0.17, 0.55, 0.55, 1],
+        }
+      );
+
+      return () =>
+        animate(
+          element,
+          { opacity: 0, x: -100 },
+          {
+            duration: 0.45,
+            ease: [0.17, 0.55, 0.55, 1],
+          }
+        );
+    });
+
+    return () => stop();
+  }, []);
   useEffect(() => {
     const isReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (isReduced) {
@@ -679,966 +1186,908 @@ export default function Storefront() {
   }, []);
 
   return (
-    <div className="w-full max-w-full overflow-x-clip bg-white text-black selection:bg-black selection:text-white min-h-screen relative font-sans">
-      
+    <div ref={pageRootRef} className="w-full max-w-full overflow-x-clip bg-[#ffffff] text-[#000000] selection:bg-[#111111] selection:text-[#ffffff] min-h-screen relative">
+      <a href="#main-content" className="kv-skip-link">
+        Skip to main content
+      </a>
+
       {/* TOAST NOTIFICATION */}
-      {toastMessage && (
-        <div className="fixed bottom-6 right-6 z-50 bg-black text-white px-5 py-3.5 rounded-full shadow-2xl flex items-center gap-2.5 border border-black text-[13px] font-medium tracking-tight animate-bounce">
-          <svg className="w-4 h-4 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M5 13l4 4L19 7" />
-          </svg>
-          <span className="uppercase tracking-wider font-mono font-semibold">{toastMessage}</span>
-        </div>
-      )}
+      <AnimatePresence>
+        {toastMessage && (
+          <motion.div
+            role="status"
+            aria-live="polite"
+            initial={{ opacity: 0, y: 16, scale: 0.96 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 12, scale: 0.96 }}
+            transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+            className="fixed bottom-6 right-6 z-50 bg-[#111111] text-[#ffffff] shadow-[0_12px_32px_rgba(0,0,0,0.22)] border border-[#ffffff]/15 px-5 py-3 rounded-full flex items-center gap-2.5 text-[14px] font-medium tracking-[-0.01em]"
+          >
+            <svg className="w-4 h-4 text-[#ffffff] shrink-0" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.2" d="M5 13l4 4L19 7" />
+            </svg>
+            <span>{toastMessage}</span>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* QUICK SEARCH MODAL */}
-      {isSearchOpen && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-start justify-center pt-28 px-4" onClick={() => setIsSearchOpen(false)}>
-          <div className="bg-white text-black p-6 sm:p-7 rounded-2xl w-full max-w-lg border border-neutral-300 shadow-2xl" onClick={e => e.stopPropagation()}>
-            <div className="flex items-center justify-between mb-5">
-              <span className="text-[12px] font-mono tracking-widest uppercase text-neutral-500 font-semibold">ARCHIVE SEARCH // KITVERSE</span>
-              <button onClick={() => setIsSearchOpen(false)} className="text-neutral-500 hover:text-black transition-colors cursor-pointer p-1" aria-label="Close search">
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
+      <AnimatePresence>
+        {isSearchOpen && (
+          <motion.div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Archive Search"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            className="fixed inset-0 z-50 bg-black/85 overscroll-contain flex items-start justify-center pt-28 px-4"
+            onClick={() => setIsSearchOpen(false)}
+          >
+            <motion.div
+              initial={{ opacity: 0, y: -16, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -12, scale: 0.98 }}
+              transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+              className="bg-[#0d0d0d] text-[#f8f8f6] p-6 sm:p-7 rounded-[17.6px] w-full max-w-lg border border-[#e5e7eb]/15"
+              onClick={e => e.stopPropagation()}
+            >
+              <div className="flex items-center justify-between mb-5">
+                <span className="text-[13px] tracking-[-0.01em] text-[#b3b3ae] font-medium">Archive Search</span>
+                <button type="button" onClick={() => setIsSearchOpen(false)} className="text-[#b3b3ae] hover:text-[#ffffff] transition-colors cursor-pointer p-1.5 rounded-full" aria-label="Close search">
+                  <svg className="w-5 h-5" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.75" d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </button>
+              </div>
+              <form onSubmit={handleSearchSubmit} className="flex items-center gap-3 border-b border-[#e5e7eb]/20 pb-3 focus-within:border-[#ffffff]">
+                <svg className="w-5 h-5 text-[#b3b3ae] shrink-0" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.75" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                 </svg>
-              </button>
-            </div>
-            <form onSubmit={handleSearchSubmit} className="flex items-center gap-3 border-b-2 border-black pb-3">
-              <svg className="w-5 h-5 text-neutral-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-              </svg>
-              <input
-                autoFocus
-                type="text"
-                value={searchQuery}
-                onChange={e => setSearchQuery(e.target.value)}
-                placeholder="Search jerseys, clubs, shorts, retro..."
-                className="w-full bg-transparent text-[14px] sm:text-[15px] text-black placeholder-neutral-400 border-none outline-none font-medium tracking-tight"
-              />
-              <button type="submit" className="px-4 py-2 bg-black text-white text-[12px] font-mono font-bold uppercase tracking-wider rounded-lg hover:bg-neutral-800 transition-colors">
-                FIND
-              </button>
-            </form>
-          </div>
-        </div>
-      )}
+                <input
+                  type="search"
+                  name="search"
+                  aria-label="Search jerseys, clubs, shorts, or retro kits"
+                  spellCheck={false}
+                  autoComplete="off"
+                  value={searchQuery}
+                  onChange={e => setSearchQuery(e.target.value)}
+                  placeholder="Search jerseys, clubs, shorts, retro…"
+                  className="w-full bg-transparent text-[15px] text-[#ffffff] placeholder-[#8c8c8c] border-none outline-none font-normal tracking-[-0.01em]"
+                />
+                <button type="submit" className="px-5 min-h-[38px] bg-[#ffffff] text-[#000000] text-[13px] font-semibold tracking-[-0.01em] rounded-full hover:bg-[#e5e7eb] transition-colors cursor-pointer">
+                  Find
+                </button>
+              </form>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
-      {/* TOP ANNOUNCEMENT TICKER (Under Armour Promo Ribbon) */}
-      <div className="bg-[#1d1d1d] text-white py-2 overflow-hidden border-b border-black text-[11px] font-mono tracking-widest uppercase select-none relative z-50">
+      {/* TOP ANNOUNCEMENT TICKER */}
+      <div className="hero-ticker-bar bg-[#000000] text-[#ababab] h-8 flex items-center overflow-hidden text-[12px] tracking-[0.01em] font-light select-none relative z-50 will-change-transform">
         <div className="flex w-max animate-marquee whitespace-nowrap">
-          <div className="flex items-center gap-8 px-4 font-semibold">
-            <span>✦ LIMITED FEATURES AVAILABLE</span>
-            <span>✦ GLOBAL EXPRESS SHIPPING</span>
-            <span>✦ 01 COLLECTION NOW LIVE</span>
-            <span>✦ CURATED ARCHIVAL FOOTBALL SUBCULTURE</span>
-            <span>✦ LIMITED FEATURES AVAILABLE</span>
-            <span>✦ GLOBAL EXPRESS SHIPPING</span>
-            <span>✦ 01 COLLECTION NOW LIVE</span>
-            <span>✦ CURATED ARCHIVAL FOOTBALL SUBCULTURE</span>
+          <div className="flex items-center gap-8 px-4 font-normal">
+            <span>Limited Features Available</span>
+            <span>Global Express Shipping</span>
+            <span>01 Collection Now Live</span>
+            <span>Curated Archival Football Subculture</span>
+            <span>Limited Features Available</span>
+            <span>Global Express Shipping</span>
+            <span>01 Collection Now Live</span>
+            <span>Curated Archival Football Subculture</span>
           </div>
-          <div className="flex items-center gap-8 px-4 font-semibold" aria-hidden="true">
-            <span>✦ LIMITED FEATURES AVAILABLE</span>
-            <span>✦ GLOBAL EXPRESS SHIPPING</span>
-            <span>✦ 01 COLLECTION NOW LIVE</span>
-            <span>✦ CURATED ARCHIVAL FOOTBALL SUBCULTURE</span>
-            <span>✦ LIMITED FEATURES AVAILABLE</span>
-            <span>✦ GLOBAL EXPRESS SHIPPING</span>
-            <span>✦ 01 COLLECTION NOW LIVE</span>
-            <span>✦ CURATED ARCHIVAL FOOTBALL SUBCULTURE</span>
+          <div className="flex items-center gap-8 px-4 font-normal" aria-hidden="true">
+            <span>Limited Features Available</span>
+            <span>Global Express Shipping</span>
+            <span>01 Collection Now Live</span>
+            <span>Curated Archival Football Subculture</span>
+            <span>Limited Features Available</span>
+            <span>Global Express Shipping</span>
+            <span>01 Collection Now Live</span>
+            <span>Curated Archival Football Subculture</span>
           </div>
         </div>
       </div>
 
-      {/* BEGIN: MainHeader */}
-      <header className="sticky top-0 z-40 bg-white border-b border-[#d0d0d0] transition-all !p-0 !m-0 h-20 flex items-center">
-        <div className="max-w-[1720px] w-full mx-auto px-6 md:px-12 flex items-center justify-between">
+      {/* BEGIN: MainHeader (Minimal Top Nav — Refero Monochrome Dossier) */}
+      <header className="hero-nav-bar sticky top-0 z-40 bg-[#ffffff]/95 backdrop-blur-md border-b border-[#cecece]/70 h-16 flex items-center will-change-transform">
+        <div className="w-full px-6 md:px-10 flex items-center justify-between">
           
-          {/* Logo & Edition Pill */}
-          <div className="flex items-center gap-4">
-            <Link className="flex items-center gap-2.5 group" to="/">
-              <div className="w-7 h-7 bg-[#1d1d1d] text-white flex items-center justify-center font-mono font-bold text-sm rounded-none">
-                K
-              </div>
-              <span className="font-['Barlow_Condensed',sans-serif] font-bold tracking-tight text-2xl uppercase text-[#1d1d1d]">
-                KITVERSE
-              </span>
+          {/* Left Cluster: Site Title + Text Links */}
+          <div className="flex items-center gap-[28px]">
+            <Link className="hero-nav-item shrink-0 font-condensed text-[18px] font-medium uppercase tracking-[0.02em] text-[#000000]" to="/">
+              KITVERSE
             </Link>
-            <span className="hidden sm:inline-block font-mono text-[10px] tracking-widest text-[#5f5f5f] uppercase px-2 py-0.5 border border-[#d0d0d0] rounded-none">
-              EDITION // 26
-            </span>
+            <nav aria-label="Primary" className="hidden lg:flex items-center gap-[24px] font-condensed text-[13px] font-normal uppercase tracking-[0.02em] text-[#000000]">
+              <Link className="hero-nav-item hover:text-[#000000] transition-colors py-1 whitespace-nowrap" to="/shop">Shop All</Link>
+              <a className="hero-nav-item hover:text-[#000000] transition-colors py-1 whitespace-nowrap" href="#about-kitverse">About</a>
+              <a className="hero-nav-item hover:text-[#000000] transition-colors py-1 whitespace-nowrap" href="#featured-kits">Featured</a>
+              <a className="hero-nav-item hover:text-[#000000] transition-colors py-1 whitespace-nowrap" href="#shop-by-category">Categories</a>
+              <a className="hero-nav-item hover:text-[#000000] transition-colors py-1 whitespace-nowrap" href="#choose-by-team">Clubs</a>
+              <a className="hero-nav-item hover:text-[#000000] transition-colors py-1 whitespace-nowrap" href="#quality-grades">Quality</a>
+              <a className="hero-nav-item hover:text-[#000000] transition-colors py-1 whitespace-nowrap" href="#reviews">Reviews</a>
+            </nav>
           </div>
 
-          {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center gap-6 lg:gap-8 text-[13px] font-semibold tracking-wider uppercase text-[#1d1d1d] font-sans">
-            <Link className="hover:text-[#5f5f5f] transition-colors py-1" to="/shop">SHOP ALL</Link>
-            <a className="hover:text-[#5f5f5f] transition-colors py-1" href="#featured-kits">FEATURED</a>
-            <a className="hover:text-[#5f5f5f] transition-colors py-1" href="#shop-by-category">CATEGORIES</a>
-            <a className="hover:text-[#5f5f5f] transition-colors py-1" href="#choose-by-team">CLUBS</a>
-            <a className="hover:text-[#5f5f5f] transition-colors py-1" href="#quality-grades">QUALITY</a>
-            <a className="hover:text-[#5f5f5f] transition-colors py-1" href="#reviews">REVIEWS</a>
-          </nav>
-
-          {/* Action Utilities */}
-          <div className="flex items-center gap-3 sm:gap-4 font-sans text-xs">
+          {/* Right Cluster: Utility Links + Primary Pill Bag */}
+          <div className="hero-nav-item flex items-center gap-4 sm:gap-5 shrink-0">
             <button
+              type="button"
               onClick={() => setIsSearchOpen(true)}
               aria-label="Search"
-              className="p-2 text-[#1d1d1d] hover:text-[#5f5f5f] transition-colors cursor-pointer"
+              className="font-condensed text-[13px] font-normal uppercase tracking-[0.02em] text-[#000000] hover:text-[#000000] transition-colors cursor-pointer py-1"
             >
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-              </svg>
+              Search
             </button>
 
             <Link
               to="/profile"
               aria-label="User Profile"
-              className="p-2 text-[#1d1d1d] hover:text-[#5f5f5f] transition-colors"
+              className="hidden sm:inline-block font-condensed text-[13px] font-normal uppercase tracking-[0.02em] text-[#000000] hover:text-[#000000] transition-colors py-1"
             >
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-              </svg>
+              Account
             </Link>
 
             <button
+              type="button"
               onClick={() => setIsCartOpen(true)}
-              className="h-[44px] px-4 sm:px-5 rounded-none bg-[#111111] hover:bg-[#ff3314] text-white font-semibold text-xs tracking-wider uppercase transition-all shadow-none flex items-center gap-2 cursor-pointer active:scale-95"
+              aria-label={`Bag with ${cartCount} items`}
+              className="px-6 min-h-[38px] rounded-[24px] bg-[#0c0c0c] border border-[#0c0c0c] hover:bg-[#262626] text-[#ffffff] font-medium text-[13px] transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
             >
-              <span>CART</span>
-              <span className="w-5 h-5 rounded-none bg-[#0099ff] text-white font-bold text-[11px] flex items-center justify-center">
-                {cartCount}
-              </span>
+              <span>Bag</span>
+              <span className="tabular-nums">({cartCount})</span>
             </button>
 
-            {/* Mobile Hamburger Toggle */}
+            {/* Mobile/Tablet Hamburger Toggle */}
             <button
+              type="button"
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              className="md:hidden p-2 text-[#1d1d1d] cursor-pointer"
+              className="lg:hidden p-2 text-[#000000] cursor-pointer"
               aria-label="Toggle menu"
+              aria-expanded={isMobileMenuOpen}
+              aria-controls="mobile-navigation"
             >
               <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 {isMobileMenuOpen ? (
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.75" d="M6 18L18 6M6 6l12 12" />
                 ) : (
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 6h16M4 12h16M4 18h16" />
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.75" d="M4 6h16M4 12h16M4 18h16" />
                 )}
               </svg>
             </button>
           </div>
         </div>
 
-        {/* Mobile Navigation Dropdown */}
+        {/* Mobile / Tablet Navigation Dropdown */}
         {isMobileMenuOpen && (
-          <div className="md:hidden border-t border-[#d0d0d0] bg-white px-6 py-4 flex flex-col gap-3 font-sans shadow-none">
-            <Link onClick={() => setIsMobileMenuOpen(false)} className="py-2 text-sm font-semibold uppercase tracking-wider text-[#1d1d1d] border-b border-[#f0f0f0]" to="/shop">SHOP ALL</Link>
-            <a onClick={() => setIsMobileMenuOpen(false)} className="py-2 text-sm font-semibold uppercase tracking-wider text-[#1d1d1d] border-b border-[#f0f0f0]" href="#featured-kits">FEATURED</a>
-            <a onClick={() => setIsMobileMenuOpen(false)} className="py-2 text-sm font-semibold uppercase tracking-wider text-[#1d1d1d] border-b border-[#f0f0f0]" href="#shop-by-category">CATEGORIES</a>
-            <a onClick={() => setIsMobileMenuOpen(false)} className="py-2 text-sm font-semibold uppercase tracking-wider text-[#1d1d1d] border-b border-[#f0f0f0]" href="#choose-by-team">CLUBS</a>
-            <a onClick={() => setIsMobileMenuOpen(false)} className="py-2 text-sm font-semibold uppercase tracking-wider text-[#1d1d1d] border-b border-[#f0f0f0]" href="#quality-grades">QUALITY</a>
-            <a onClick={() => setIsMobileMenuOpen(false)} className="py-2 text-sm font-semibold uppercase tracking-wider text-[#1d1d1d] border-b border-[#f0f0f0]" href="#reviews">REVIEWS</a>
-            <Link onClick={() => setIsMobileMenuOpen(false)} className="py-2 text-sm font-semibold uppercase tracking-wider text-[#1d1d1d] flex items-center justify-between" to="/profile">
-              <span>MY ACCOUNT / PROFILE</span>
-              <span className="text-xs text-[#5f5f5f]">→</span>
+          <nav id="mobile-navigation" aria-label="Mobile navigation" className="hero-nav-mobile-panel lg:hidden bg-[#f8fafc] px-6 py-4 flex flex-col gap-1">
+            <Link onClick={() => setIsMobileMenuOpen(false)} className="min-h-11 py-2 text-sm font-medium text-[#000000] flex items-center" to="/shop">Shop All</Link>
+            <button
+              type="button"
+              onClick={() => {
+                setIsMobileMenuOpen(false);
+                setIsSearchOpen(true);
+              }}
+              className="min-h-11 py-2 text-sm text-[#000000] text-left"
+            >
+              Search
+            </button>
+            <a onClick={() => setIsMobileMenuOpen(false)} className="min-h-11 py-2 text-sm text-[#000000] flex items-center" href="#about-kitverse">About</a>
+            <a onClick={() => setIsMobileMenuOpen(false)} className="min-h-11 py-2 text-sm text-[#000000] flex items-center" href="#featured-kits">Featured</a>
+            <a onClick={() => setIsMobileMenuOpen(false)} className="min-h-11 py-2 text-sm text-[#000000] flex items-center" href="#shop-by-category">Categories</a>
+            <a onClick={() => setIsMobileMenuOpen(false)} className="min-h-11 py-2 text-sm text-[#000000] flex items-center" href="#choose-by-team">Clubs</a>
+            <a onClick={() => setIsMobileMenuOpen(false)} className="min-h-11 py-2 text-sm text-[#000000] flex items-center" href="#quality-grades">Quality</a>
+            <a onClick={() => setIsMobileMenuOpen(false)} className="min-h-11 py-2 text-sm text-[#000000] flex items-center" href="#reviews">Reviews</a>
+            <Link onClick={() => setIsMobileMenuOpen(false)} className="min-h-11 py-2 text-sm font-medium text-[#000000] flex items-center justify-between" to="/profile">
+              <span>My Account</span>
+              <span className="text-xs text-[#6b7280]">→</span>
             </Link>
-          </div>
+          </nav>
         )}
       </header>
 
-      {/* BEGIN: ScrollZoomHero Section (Sky Blue #0099FF, Cloudy White #FDFDFE Text, Amber Red #FF3314 Accents) */}
-      <section ref={heroContainerRef} className="relative w-full h-[125vh] sm:h-[150vh] lg:h-[175vh] bg-[#0099ff] border-b border-[#0080d6]" data-purpose="hero-editorial">
-        <div className="sticky top-[80px] h-[calc(100vh-114px)] w-full overflow-hidden relative bg-[#0099ff] select-none">
-          
-          {/* Editorial Top Subhead Row */}
+      <main id="main-content" className="relative z-10 bg-[#ffffff] overflow-x-clip">
+      {/* BEGIN: ScrollZoomHero Section (Base Design Monochrome Paper) */}
+      <section ref={heroContainerRef} className="relative z-0 w-full h-[calc(100dvh-96px)] min-h-[540px] bg-[#ffffff] overflow-hidden" data-purpose="hero-editorial">
+        <motion.div
+          style={shouldReduceMotion ? undefined : { y: heroParallaxY }}
+          className="relative h-full w-full overflow-hidden select-none bg-[#ffffff] will-change-transform"
+        >
+          {/* Editorial Top Marginalia Row */}
           <motion.div
-            style={{ opacity: metaOpacity, y: metaYTop }}
-            className="absolute top-0 inset-x-0 z-30 pt-2 sm:pt-3.5 pb-2 bg-gradient-to-b from-[#0099ff] via-[#0099ff]/90 to-transparent pointer-events-auto"
+            style={shouldReduceMotion ? undefined : { opacity: metaOpacity, y: metaYTop }}
+            className="hero-editorial-meta absolute top-0 inset-x-0 z-30 pt-3 sm:pt-4 pb-2 pointer-events-auto"
           >
-            <motion.div
-              initial={{ opacity: 0, y: -20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1], delay: 0.08 }}
-              className="max-w-[1720px] w-full mx-auto px-6 md:px-12 flex items-center justify-between border-b border-white/20 pb-2 mb-1 font-mono text-xs uppercase tracking-wider text-white"
-            >
-              <div className="flex items-center gap-3">
-                <span className="w-2 h-2 rounded-full bg-[#ff3314] shadow-[0_0_8px_#ff3314] animate-pulse"></span>
-                <span>Tokyo — Milan — Amsterdam</span>
+            <div className="w-full px-6 md:px-10 relative">
+              <div className="flex items-center justify-between pb-2.5 text-[11px] uppercase font-medium tracking-[0.14em] text-[#000000]">
+                <div className="overflow-hidden">
+                  <div className="hero-top-item">
+                    <span>Tokyo — Milan — Amsterdam</span>
+                  </div>
+                </div>
+                <div className="hidden md:block overflow-hidden">
+                  <div className="hero-top-item font-semibold tracking-[0.16em]">
+                    <span>Curated Heritage Football Athleisure</span>
+                  </div>
+                </div>
+                <div className="overflow-hidden">
+                  <div className="hero-top-item text-[#000000] tabular-nums">
+                    <span>Edition 2026</span>
+                  </div>
+                </div>
               </div>
-              <div className="hidden md:block font-medium">
-                <span>Curated Heritage Football Athleisure</span>
-              </div>
-              <div>
-                <span>Vol. 01 / Ed. 2026</span>
-              </div>
-            </motion.div>
+              <div className="hero-top-line h-px w-full bg-black/10" />
+            </div>
           </motion.div>
 
-          {/* Center Stage: Background Model Subject Zoom + KITVERSE.IN Text (Cloudy White #FDFDFE) */}
-          <div className="relative w-full h-full flex items-end justify-center overflow-hidden">
+          {/* Center Stage: Background Model Subject Zoom + KITVERSE.IN Text */}
+          <div className="relative w-full h-full flex items-end justify-center overflow-hidden bg-[#ffffff]">
             
-            {/* Zooming & Blurring Background / Model Layer */}
+            {/* Zooming Background / Model Layer */}
             <motion.div
               className="absolute inset-0 w-full h-full flex items-end justify-center pointer-events-none will-change-transform z-10"
-              style={{
+              style={shouldReduceMotion ? undefined : {
                 scale: heroScale,
                 opacity: heroOpacity,
-                filter: heroBlurFilter
               }}
             >
-              <motion.div
-                initial={{ opacity: 0, scale: 0.92, y: 40, filter: 'blur(10px)' }}
-                animate={{ opacity: 1, scale: 1, y: 0, filter: 'blur(0px)' }}
-                transition={{ duration: 1.1, ease: [0.16, 1, 0.3, 1], delay: 0.12 }}
-                className="h-full flex items-end justify-center"
-              >
-                <img
-                  alt="Kitverse Editorial Drop Models"
-                  className="h-full max-h-[67vh] sm:max-h-[70vh] lg:max-h-[73vh] w-auto max-w-full object-contain mx-auto filter drop-shadow-[0_28px_50px_rgba(0,0,0,0.35)] transition-all block align-bottom"
-                  style={{ imageRendering: '-webkit-optimize-contrast' }}
-                  src="/images/stitch/hero_model_cutout_hd.png"
-                  onError={(e) => {
-                    e.currentTarget.src = 'https://lh3.googleusercontent.com/aida-public/AB6AXuD0_DB9IGxjYjJiixaWleJWp66Jr2dUd6l2Ge-_UtRWBnV7ayITG6NTV3rSbczv2dlUce5DImsOO-DV12Dj0Ynj7q-Ven1nO6MFc416LCppOeg0yTsHZ6uM39ItZibD7aVvmgnAWC9oA_T6Ino0LoQNrzpqn9XVe7jd44ktYMLJ_721mhFGTTBYsFyy_07D2pn4esyKQT_WWLM3anVPTjs2_YT1CHN-ZIZL52vWr2mci7FoQ7tnpW5PCA=s2560';
+              <div className="hero-model-stage relative h-full flex items-end justify-center will-change-transform">
+                {/* Studio Seamless Floor Contact Shadow */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-[12%] -bottom-1 h-8 sm:h-11 -z-10 blur-md"
+                  style={{
+                    background:
+                      'radial-gradient(ellipse 68% 48% at 50% 50%, rgba(0, 0, 0, 0.24) 0%, rgba(0, 0, 0, 0.08) 55%, transparent 80%)',
                   }}
                 />
-              </motion.div>
+                <picture className="relative z-0 h-full flex items-end justify-center">
+                  <source media="(max-width: 640px)" srcSet="/images/stitch/hero_model_cutout_mobile.webp" type="image/webp" />
+                  <img
+                    alt="Kitverse Editorial Drop Models"
+                    className="hero-studio-light-img h-full max-h-[67vh] sm:max-h-[70vh] lg:max-h-[73vh] w-auto max-w-full object-contain mx-auto block align-bottom"
+                    src="/images/stitch/hero_model_cutout_hd.png"
+                    loading="eager"
+                    fetchPriority="high"
+                    decoding="async"
+                    onError={(e) => {
+                      e.currentTarget.src = '/images/jersey-placeholder.svg';
+                    }}
+                  />
+                </picture>
+              </div>
             </motion.div>
 
-            {/* Layer 1 (Back Display Text): KITVERSE.IN in Cloudy White #FDFDFE elevating smoothly */}
-            <motion.div
-              className="absolute inset-x-0 top-[47%] -translate-y-1/2 flex items-center justify-center pointer-events-none select-none z-0 w-full px-1 will-change-transform"
-              style={{
-                y: textY,
-                opacity: textOpacity,
-                scale: textScale
-              }}
-            >
+            {/* Layer 1 (Back Display Text): KITVERSE.IN in Carbon Black #111111 */}
+            <div className="hero-title-back-layer absolute inset-x-0 top-[57%] sm:top-[62%] -translate-y-1/2 flex items-center justify-center pointer-events-none select-none z-0 w-full px-1">
               <motion.div
-                initial={{ opacity: 0, y: 32, scale: 0.95 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1], delay: 0.2 }}
-                className="w-full flex items-center justify-center"
+                className="w-full flex items-center justify-center will-change-transform"
+                style={shouldReduceMotion ? undefined : {
+                  y: textY,
+                  opacity: textOpacity,
+                  scale: textScale
+                }}
               >
-                <h1 className="giant-hero-title text-[#fdfdfe] text-center font-black leading-none select-none uppercase w-full whitespace-nowrap" style={{ textShadow: '0 16px 40px rgba(0, 0, 0, 0.25)' }}>
-                  {heroTitleText}
-                </h1>
+                <div className="w-full flex items-center justify-center" style={{ perspective: '1000px' }}>
+                  <h1
+                    aria-label="kitverse.in"
+                    className="giant-hero-title text-[#000000] text-center font-black select-none lowercase w-full whitespace-nowrap"
+                  >
+                    {HERO_TITLE_CHARS.map((char, i) => (
+                      <span key={`back-${i}`} className="inline-block overflow-y-clip px-[0.04em] -mx-[0.04em] align-bottom">
+                        <span className="hero-char hero-title-char-back inline-block text-[#000000]">
+                          {char}
+                        </span>
+                      </span>
+                    ))}
+                  </h1>
+                </div>
               </motion.div>
-            </motion.div>
+            </div>
 
-            {/* Layer 3 (Front Stroked Outline Text): Registered over models in Cloudy White */}
-            <motion.div
-              className="absolute inset-x-0 top-[47%] -translate-y-1/2 flex items-center justify-center pointer-events-none select-none z-20 w-full px-1 will-change-transform"
-              style={{
-                y: textY,
-                opacity: textOpacity,
-                scale: textScale
-              }}
-            >
-              <motion.div
-                initial={{ opacity: 0, y: 32, scale: 0.95 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1], delay: 0.2 }}
-                className="w-full flex items-center justify-center"
+            <div className="hero-mobile-support hidden absolute inset-x-0 top-[86px] z-30 flex-col items-center gap-3 px-5 text-center">
+              <p className="max-w-[320px] text-[14px] leading-5 text-[#000000]">
+                Curated football kits for your next matchday.
+              </p>
+              <a
+                className="hero-cta-pill inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#000000] px-5 text-[12px] font-semibold uppercase tracking-[0.08em] text-[#ffffff]"
+                href="#featured-kits"
               >
-                <h1 aria-hidden="true" className="giant-hero-title stroked-hero-title text-center font-black leading-none select-none uppercase w-full whitespace-nowrap">
-                  {heroTitleText}
-                </h1>
+                Shop collection
+                <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M14 5l7 7m0 0l-7 7m7-7H3" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"></path>
+                </svg>
+              </a>
+            </div>
+
+            {/* Layer 3 (Front Stroked Outline Text): Registered over models */}
+            <div className="hero-title-outline-layer absolute inset-x-0 top-[57%] sm:top-[62%] -translate-y-1/2 flex items-center justify-center pointer-events-none select-none z-20 w-full px-1">
+              <motion.div
+                className="w-full flex items-center justify-center will-change-transform"
+                style={shouldReduceMotion ? undefined : {
+                  y: textY,
+                  opacity: textOpacity,
+                  scale: textScale
+                }}
+              >
+                <div className="w-full flex items-center justify-center" style={{ perspective: '1000px' }}>
+                  <span
+                    aria-hidden="true"
+                    className="giant-hero-title stroked-hero-title block text-center font-extrabold select-none lowercase w-full whitespace-nowrap"
+                  >
+                    {HERO_TITLE_CHARS.map((char, i) => (
+                      <span key={`front-${i}`} className="inline-block overflow-y-clip px-[0.04em] -mx-[0.04em] align-bottom">
+                        <span className="hero-char hero-title-char-front inline-block">
+                          {char}
+                        </span>
+                      </span>
+                    ))}
+                  </span>
+                </div>
               </motion.div>
-            </motion.div>
+            </div>
           </div>
 
           {/* Bottom Editorial Controls & Metas Strip */}
           <motion.div
-            style={{ opacity: metaOpacity, y: metaYBottom }}
-            className="absolute bottom-2 sm:bottom-3 inset-x-0 z-30 px-6 md:px-12 pointer-events-auto"
+            style={shouldReduceMotion ? undefined : { opacity: metaOpacity, y: metaYBottom }}
+            className="hero-bottom-controls absolute bottom-5 sm:bottom-7 inset-x-0 z-30 px-6 md:px-10 pointer-events-auto"
           >
-            <div className="max-w-[1720px] mx-auto flex items-end justify-between border-t border-white/20 pt-2 sm:pt-2.5">
-              {/* Bottom-left: a bold "NEW DROP" label with Amber Red badge above large date in Cloudy White */}
-              <div className="flex flex-col">
-                <span className="text-[11px] font-mono uppercase tracking-widest text-[#fdfdfe] font-bold flex items-center gap-1.5">
-                  <span className="w-2 h-2 rounded-none bg-[#ff3314]"></span>
-                  <span className="bg-[#ff3314] text-white px-2 py-0.5 text-[10px] tracking-wider font-bold">NEW DROP</span>
-                </span>
-                <div className="font-['Barlow_Condensed',sans-serif] text-2xl sm:text-4xl lg:text-5xl font-extrabold uppercase tracking-tight text-[#fdfdfe] leading-none mt-1">
-                  01/02.07 <span className="font-normal text-xl sm:text-3xl text-white/80">2026</span>
+            <div className="w-full">
+              <div className="hero-bottom-line h-px w-full bg-[#cecece] mb-3" />
+              <div className="flex items-end justify-between gap-4">
+                {/* Bottom-left: Drop date */}
+                <div className="overflow-hidden">
+                  <div className="hero-bottom-item text-[#000000] leading-none whitespace-nowrap">
+                    <span className="block kv-kicker text-[#000000] mb-1">
+                      Archive Release
+                    </span>
+                    <span className="font-condensed block text-[16px] sm:text-[22px] font-normal tracking-[-0.01em] tabular-nums">
+                      Drop 01/02.07 <span className="text-[#000000]">2026</span>
+                    </span>
+                  </div>
                 </div>
-              </div>
 
-              {/* Bottom-right: Amber Red action button with Cloudy White text */}
-              <a
-                className="h-[44px] px-7 rounded-none bg-[#ff3314] text-white border border-[#ff3314] hover:bg-[#111111] hover:border-[#111111] transition-all inline-flex items-center gap-2.5 text-xs sm:text-[14px] font-semibold uppercase tracking-wider shadow-[0_4px_16px_rgba(255,51,20,0.4)] cursor-pointer active:scale-95"
-                href="#featured-kits"
-              >
-                <span>Shop Collection</span>
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path d="M14 5l7 7m0 0l-7 7m7-7H3" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5"></path>
-                </svg>
-              </a>
+                {/* Bottom-right: Obsidian Primary Pill Button */}
+                <motion.a
+                  whileHover={shouldReduceMotion ? undefined : { scale: 1.02 }}
+                  whileTap={shouldReduceMotion ? undefined : { scale: 0.98 }}
+                  className="hero-cta-pill rounded-[24px] bg-[#090d16] hover:bg-[#007acc] text-[#ffffff] px-6 sm:px-8 min-h-[42px] transition-colors inline-flex items-center gap-2.5 text-[13px] font-semibold cursor-pointer whitespace-nowrap shrink-0"
+                  href="#featured-kits"
+                >
+                  <span>Shop Collection</span>
+                  <svg className="w-4 h-4" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path d="M14 5l7 7m0 0l-7 7m7-7H3" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.75"></path>
+                  </svg>
+                </motion.a>
+              </div>
             </div>
           </motion.div>
 
-        </div>
+        </motion.div>
       </section>
       {/* END: ScrollZoomHero Section */}
 
-      {/* BEGIN: CuratedCollectionSection (FEATURED KITS) */}
-      <section className="relative z-20 py-10 sm:py-16 lg:py-20 bg-[#f7f7f7] text-[#1d1d1d] shadow-none section-reveal" id="featured-kits">
-        <div className="max-w-[1720px] mx-auto px-6 md:px-12">
-          <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
-            <div>
-              <h2 className="text-3xl md:text-4xl font-['Barlow_Condensed',sans-serif] font-bold tracking-tight uppercase text-[#1d1d1d] leading-none">
-                Featured kits
-              </h2>
-              <p className="text-[#5f5f5f] text-sm sm:text-base mt-2 max-w-lg font-sans">
-                Our most-wanted shirts, chosen for construction, fit and finish.
-              </p>
-            </div>
-            <Link to="/shop" className="text-[#1d1d1d] font-semibold text-sm underline underline-offset-4 tracking-wide hover:text-[#5f5f5f] transition-colors whitespace-nowrap">
-              Shop all kits
-            </Link>
-          </div>
+      {/* BEGIN: Video Curtain -> Featured Kits */}
+      <div className="relative bg-[#000000]">
+        {/* BEGIN: AboutKitverseSection (Sticky Curtain: Full-Bleed Heat-Press Video) */}
+        <section
+          ref={aboutSectionRef}
+          id="about-kitverse"
+          data-purpose="about-editorial-zoom"
+          className="sticky top-[64px] h-[calc(100dvh-64px)] bg-[#000000] text-[#ffffff] z-20 shadow-[0_14px_36px_rgba(0,0,0,0.28)] overflow-hidden kv-matchday"
+        >
+          <motion.div
+            style={shouldReduceMotion ? undefined : { y: videoExitParallaxY }}
+            className="relative w-full h-full rounded-none overflow-hidden will-change-transform"
+          >
+            <motion.div
+              style={shouldReduceMotion ? undefined : { scale: videoExitScale, opacity: videoExitOpacity }}
+              className="w-full h-full will-change-transform"
+            >
+              <motion.video
+                style={shouldReduceMotion ? undefined : { scale: aboutImageScale, y: aboutImageY }}
+                src="/videos/jersey-heatpress.mp4"
+                poster="/images/hero/kitverse-stitch-lookbook.jpg"
+                autoPlay
+                loop
+                muted
+                playsInline
+                preload="auto"
+                aria-label="Heat-press printing of Barcelona, Manchester United, and national team jerseys"
+                className="w-full h-full object-cover object-center will-change-transform"
+              />
+            </motion.div>
+            <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/50 via-black/45 to-black/60" />
+            <motion.div
+              style={shouldReduceMotion ? undefined : { y: aboutContentY }}
+              className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center px-6 md:px-10"
+            >
+              <motion.div
+                style={shouldReduceMotion ? undefined : { y: videoTextY, opacity: videoTextOpacity, scale: videoTextScale }}
+                className="w-full max-w-[1400px] will-change-transform"
+              >
+                <DepthFlipText
+                  phrases={['Imported-fabric match kits', 'Authentic custom printing']}
+                  textColor="#ffffff"
+                  backgroundColor="transparent"
+                  className="!min-h-0 !h-auto py-0 sm:py-2 [&>div]:!min-h-0"
+                  triggerOnScroll
+                  scrollTriggerRef={aboutSectionRef}
+                  scrollStart="top 25%"
+                  transitionDuration={0.75}
+                  charStagger={0.006}
+                  useOpacityTransition
+                />
+                <p className="font-['Space_Grotesk'] text-[15px] sm:text-[17px] font-normal leading-[1.55] tracking-[-0.01em] text-[#ffffff]/90 drop-shadow-[0_2px_12px_rgba(0,0,0,0.75)] mt-2 sm:mt-3 max-w-xl mx-auto">
+                  Imported-fabric matchday shirts, customisable with authentic-quality name &amp; number printing.
+                </p>
+              </motion.div>
+            </motion.div>
+          </motion.div>
+        </section>
+        {/* END: AboutKitverseSection */}
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6">
-            {FEATURED_KITS.map(renderProductCard)}
+        {/* BEGIN: CuratedCollectionSection (FEATURED KITS — Glides over sticky Video) */}
+        <section
+          ref={featuredSectionRef}
+          className="relative z-30 py-8 sm:py-12 lg:py-14 bg-[#ffffff] text-[#000000] rounded-none overflow-hidden scroll-mt-24 shadow-[0_-12px_32px_rgba(0,0,0,0.12)] kv-section"
+          id="featured-kits"
+        >
+          <div className="w-full max-w-[1200px] mx-auto px-4 sm:px-6">
+            <SectionHeader
+              kicker="01 — Most Demanded"
+              title="Featured kits"
+              description="Matchday shirts selected for their weave, crest detail, and terrace fit."
+              action={<SectionAction to="/shop" label="Shop all kits" />}
+            />
+
+            <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-5">
+              {FEATURED_KITS.map((item, idx) => renderProductCard(item, idx, false))}
+            </div>
+          </div>
+        </section>
+      </div>
+      {/* END: Video Curtain -> Featured Kits */}
+
+      {/* BEGIN: ShopByCategory -> 26/27 New Season Curtain */}
+      <div className="relative bg-[#ffffff]">
+      {/* BEGIN: ShopByCategorySection */}
+      <HomeHeroLandingScrollAnimation
+        id="shop-by-category"
+        categories={PRODUCT_CATEGORIES}
+        activeBlade={activeBlade}
+        onSelectBlade={setActiveBlade}
+        onNavigate={navigate}
+        shouldReduceMotion={Boolean(shouldReduceMotion)}
+        header={
+          <SectionHeader
+            compact
+            kicker="02 — Silhouettes"
+            title="Shop by category"
+            description="Archival vitrine of 8 distinct match-grade silhouettes and tournament garments."
+            action={<SectionAction to="/shop" label="View all (85+)" />}
+          />
+        }
+        footer={
+          <motion.div
+            style={shouldReduceMotion ? undefined : { opacity: categoryMetaOpacity, y: categoryMetaY }}
+            className="mt-4 flex flex-wrap items-center justify-between gap-3 text-[#000000] text-[13px] tracking-[-0.01em] will-change-transform"
+          >
+            <span>Hover or tap to focus a category · 8 match-grade silhouettes</span>
+          </motion.div>
+        }
+      />
+
+      {/* Editorial Interstitial Manifesto Strip */}
+      <div ref={newSeasonSectionRef} className="relative z-30 bg-[#ffffff] text-[#000000] py-3.5 overflow-hidden select-none">
+        <div className="flex w-max animate-marquee whitespace-nowrap font-condensed text-[11px] uppercase tracking-[0.14em] font-normal text-[#000000]">
+          <div className="flex items-center gap-10 px-5">
+            <span>Match-Issue Weave</span>
+            <span className="text-[#d2d2d7]" aria-hidden="true">·</span>
+            <span>Heat-Pressed to Order</span>
+            <span className="text-[#d2d2d7]" aria-hidden="true">·</span>
+            <span>Bonded Club Crests</span>
+            <span className="text-[#d2d2d7]" aria-hidden="true">·</span>
+            <span>Limited Archive Drops</span>
+            <span className="text-[#d2d2d7]" aria-hidden="true">·</span>
+            <span>Tokyo — Milan — Amsterdam</span>
+            <span className="text-[#d2d2d7]" aria-hidden="true">·</span>
+          </div>
+          <div className="flex items-center gap-10 px-5" aria-hidden="true">
+            <span>Match-Issue Weave</span>
+            <span className="text-[#d2d2d7]">·</span>
+            <span>Heat-Pressed to Order</span>
+            <span className="text-[#d2d2d7]">·</span>
+            <span>Bonded Club Crests</span>
+            <span className="text-[#d2d2d7]">·</span>
+            <span>Limited Archive Drops</span>
+            <span className="text-[#d2d2d7]">·</span>
+            <span>Tokyo — Milan — Amsterdam</span>
+            <span className="text-[#d2d2d7]">·</span>
           </div>
         </div>
-      </section>
+      </div>
 
-      {/* BEGIN: ShopByCategorySection (UNDER ARMOUR EXPANDING BLADES) */}
-      <section className="py-10 sm:py-16 lg:py-20 bg-white text-[#1d1d1d] section-reveal relative z-20" id="shop-by-category" data-purpose="shop-by-category">
-        <div className="max-w-[1720px] mx-auto px-6 md:px-12">
-          {/* Header Row */}
-          <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
-            <div>
-              <div className="flex items-center gap-2 mb-2">
-                <span className="w-1.5 h-1.5 bg-[#0099ff]"></span>
-                <span className="text-xs font-mono uppercase tracking-widest text-[#0099ff] font-semibold">
-                  ARCHIVE VITRINE // 08 CATEGORIES
-                </span>
+      {/* BEGIN: 3-Section SmoothScrollStack (26/27 New Season Kits -> Choose Your Team -> Match Shorts) */}
+      <SmoothScrollStack
+        shouldReduceMotion={Boolean(shouldReduceMotion)}
+        sections={[
+          /* Section 1: 26/27 NEW SEASON KITS */
+          <section key="new-season" className="py-8 sm:py-12 lg:py-14 bg-[#ffffff] text-[#000000] rounded-none scroll-mt-24 kv-section" id="new-season-prototypes">
+            <div className="max-w-[1200px] mx-auto px-4 sm:px-6">
+              <SectionHeader
+                kicker="03 — 26/27 Archive"
+                title="26/27 new season kits"
+                description="Released in limited quantities. Once a size sells out, it’s gone."
+                action={<SectionAction to="/shop" label="View all new kits" />}
+              />
+
+              <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-5">
+                {PROTOTYPE_KITS.slice(0, 4).map((item, idx) => renderProductCard(item, idx, false))}
               </div>
-              <h2 className="text-3xl md:text-5xl font-['Barlow_Condensed',sans-serif] font-bold tracking-tight uppercase text-[#111111] leading-none">
-                Shop by category
-              </h2>
-              <p className="text-[#5f5f5f] text-sm sm:text-base mt-2 max-w-lg font-sans">
-                Archival vitrine of 8 distinct match-grade silhouettes and tournament garments.
-              </p>
             </div>
-            
-            <div className="flex items-center gap-4">
-              {/* Active Blade Counter Pill */}
-              <div className="inline-flex items-center gap-2 px-3 py-1.5 border border-[#111111] bg-[#fdfdfe] text-xs font-mono tracking-wider text-[#111111] uppercase rounded-none">
-                <span className="w-1.5 h-1.5 bg-[#ff3314]"></span>
-                <span className="text-[#5f5f5f]">ACTIVE:</span>
-                <span className="font-bold text-[#111111]">0{activeBlade + 1} / 08</span>
-              </div>
+          </section>,
 
-              <Link
-                to="/shop"
-                className="text-[#0099ff] hover:text-[#0080d6] font-semibold text-sm underline underline-offset-4 tracking-wide transition-colors whitespace-nowrap"
-              >
-                View all (85+) &rarr;
-              </Link>
-            </div>
-          </div>
+          /* Section 2: CHOOSE YOUR TEAM */
+          <section ref={chooseTeamRef} key="choose-team" className="py-8 sm:py-12 lg:py-14 bg-[#ffffff] text-[#000000] kv-section" id="choose-by-team">
+            <div className="max-w-[1200px] mx-auto px-4 sm:px-6">
+              <SectionHeader
+                kicker="04 — Clubs & Nations"
+                title="Choose your team"
+                description="Domestic and European clubs, with new kits added each season."
+                action={(
+                  <button
+                    type="button"
+                    onClick={handleToggleTeams}
+                    className="kv-btn-label inline-flex items-center gap-2 px-6 min-h-[42px] rounded-full bg-[#1d1d1f] text-[#ffffff] shadow-[0_2px_10px_rgba(0,0,0,0.08)] hover:bg-[#000000] transition-colors whitespace-nowrap shrink-0 cursor-pointer group"
+                    aria-label={hasMoreTeams ? 'Show more teams' : 'Show fewer teams'}
+                  >
+                    <span>{hasMoreTeams ? 'Show more teams' : 'Show fewer teams'}</span>
+                    <svg
+                      className={`w-4 h-4 transition-transform duration-300 ${hasMoreTeams ? 'group-hover:translate-y-0.5' : 'rotate-180 group-hover:-translate-y-0.5'}`}
+                      aria-hidden="true"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      viewBox="0 0 24 24"
+                    >
+                      <path d="M6 9l6 6 6-6" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                  </button>
+                )}
+              />
 
-          {/* Desktop Expanding Blades Vitrine Layout */}
-          <div className="hidden lg:flex w-full h-[540px] gap-2 items-stretch select-none">
-            {PRODUCT_CATEGORIES.map((cat, idx) => {
-              const isActive = activeBlade === idx;
-              return (
-                <div
-                  key={cat.id}
-                  onMouseEnter={() => setActiveBlade(idx)}
-                  onClick={() => navigate(cat.link)}
-                  className={`relative overflow-hidden cursor-pointer transition-[flex] duration-500 ease-[cubic-bezier(0.25,1,0.5,1)] border rounded-none ${
-                    isActive
-                      ? 'flex-[6] border-black bg-[#1d1d1d] shadow-none'
-                      : 'flex-[1] border-[#1d1d1d] bg-[#f7f7f7] hover:border-black'
-                  }`}
-                >
-                  <img
-                    src={cat.image}
-                    alt={cat.name}
-                    className={`absolute inset-0 w-full h-full object-cover transition-all duration-700 ${
-                      isActive ? 'scale-105 filter grayscale-0 brightness-100' : 'scale-100 filter grayscale brightness-[0.45] hover:brightness-[0.6]'
-                    }`}
-                  />
-                  <div
-                    className={`absolute inset-0 transition-opacity duration-500 ${
-                      isActive
-                        ? 'bg-gradient-to-t from-black via-black/50 to-transparent opacity-95'
-                        : 'bg-black/50 hover:bg-black/35'
-                    }`}
-                  />
-
-                  {/* Collapsed Blade Strip */}
-                  {!isActive && (
-                    <div className="relative z-10 w-full h-full flex flex-col justify-between items-center py-6 px-1">
-                      <span className="text-[11px] font-mono text-white/90 font-bold bg-[#1d1d1d]/80 px-1.5 py-0.5 border border-white/20">
-                        0{idx + 1}
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3 sm:gap-4">
+                {visibleTeams.map((team) => (
+                  <div key={team.name} className="kv-team-card card-105-wrap">
+                    <button
+                      type="button"
+                      onClick={() => navigate(`/shop?q=${encodeURIComponent(team.name)}`)}
+                      className="card-105 group relative w-full h-full p-4 rounded-[16px] bg-[#ffffff] hover:bg-[#fbfbfd] shadow-[0_2px_12px_rgba(0,0,0,0.04)] hover:shadow-[0_10px_24px_rgba(0,0,0,0.08)] flex flex-col items-center justify-between text-left cursor-pointer transition-all duration-300"
+                    >
+                      <span className="card-105-reveal absolute top-2.5 right-2.5 w-6 h-6 rounded-full bg-[#1d1d1f] text-[#ffffff] flex items-center justify-center text-[11px] font-medium" aria-hidden="true">
+                        →
                       </span>
-                      <div className="rotate-180 [writing-mode:vertical-rl] font-['Barlow_Condensed',sans-serif] text-sm uppercase font-bold tracking-widest text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.8)] whitespace-nowrap">
-                        {cat.name}
-                      </div>
-                      <span className="w-6 h-6 border border-white/40 flex items-center justify-center text-white text-xs">
-                        &rarr;
-                      </span>
-                    </div>
-                  )}
-
-                  {/* Expanded Blade Content */}
-                  {isActive && (
-                    <div className="relative z-10 w-full h-full p-8 md:p-10 flex flex-col justify-between animate-fadeIn">
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs font-mono tracking-widest uppercase text-white/80">
-                          0{idx + 1} // ARCHIVE VITRINE
-                        </span>
-                        <span className="text-[10px] font-mono tracking-wider uppercase text-[#1d1d1d] bg-white px-2.5 py-1 rounded-none font-bold">
-                          ● {cat.tag}
-                        </span>
-                      </div>
-
-                      <div className="max-w-xl">
-                        <span className="text-xs font-mono font-bold tracking-widest uppercase text-[#d0d0d0] block mb-2">
-                          {cat.stat} // {cat.subtitle}
-                        </span>
-                        <h3 className="text-4xl md:text-5xl font-['Barlow_Condensed',sans-serif] font-bold uppercase tracking-tight text-white leading-none mb-3">
-                          {cat.name}
-                        </h3>
-                        <p className="text-sm text-[#d0d0d0] font-sans font-normal leading-relaxed mb-6 max-w-md">
-                          {cat.desc}
-                        </p>
-                        <Link
-                          to={cat.link}
-                          onClick={(e) => e.stopPropagation()}
-                          className="inline-flex items-center gap-2.5 h-[44px] px-6 bg-white text-[#1d1d1d] hover:bg-[#1d1d1d] hover:text-white border border-white font-sans text-xs font-bold tracking-wider uppercase rounded-none transition-all duration-200"
-                        >
-                          <span>EXPLORE {cat.name}</span>
-                          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
-                          </svg>
-                        </Link>
-                      </div>
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-
-          {/* Mobile Accordion / Vertical Blades Layout */}
-          <div className="flex lg:hidden flex-col gap-2.5">
-            {PRODUCT_CATEGORIES.map((cat, idx) => {
-              const isActive = activeBlade === idx;
-              return (
-                <div
-                  key={cat.id}
-                  onClick={() => setActiveBlade(idx)}
-                  className={`relative rounded-none overflow-hidden cursor-pointer transition-all duration-500 border border-[#1d1d1d] ${
-                    isActive ? 'h-[360px] bg-[#1d1d1d]' : 'h-[64px] bg-white'
-                  }`}
-                >
-                  <img
-                    src={cat.image}
-                    alt={cat.name}
-                    className={`absolute inset-0 w-full h-full object-cover transition-all duration-500 ${
-                      isActive ? 'filter grayscale-0 brightness-100' : 'filter grayscale brightness-[0.4]'
-                    }`}
-                  />
-                  <div
-                    className={`absolute inset-0 ${
-                      isActive
-                        ? 'bg-gradient-to-t from-black via-black/50 to-transparent'
-                        : 'bg-black/60'
-                    }`}
-                  />
-
-                  {isActive ? (
-                    <div className="relative z-10 h-full p-5 flex flex-col justify-between">
-                      <div className="flex items-center justify-between">
-                        <span className="text-[11px] font-mono tracking-widest uppercase text-white/70">
-                          0{idx + 1} // ARCHIVE
-                        </span>
-                        <span className="text-[10px] font-mono tracking-wider uppercase text-[#1d1d1d] bg-white px-2.5 py-0.5 rounded-none font-bold">
-                          ● {cat.tag}
-                        </span>
-                      </div>
-
-                      <div className="flex flex-col gap-2">
-                        <span className="text-[11px] font-mono font-bold tracking-widest uppercase text-[#d0d0d0]">
-                          {cat.stat}
-                        </span>
-                        <h3 className="text-2xl font-['Barlow_Condensed',sans-serif] font-bold uppercase tracking-tight text-white leading-none">
-                          {cat.name}
-                        </h3>
-                        <p className="text-xs text-[#d0d0d0] font-sans font-normal line-clamp-2">
-                          {cat.desc}
-                        </p>
-                        <div className="pt-2">
-                          <Link
-                            to={cat.link}
-                            onClick={(e) => e.stopPropagation()}
-                            className="inline-flex items-center justify-center gap-2 w-full h-[44px] bg-white text-[#1d1d1d] hover:bg-[#1d1d1d] hover:text-white border border-white font-sans text-xs font-bold tracking-wider uppercase rounded-none active:scale-95 transition-all"
-                          >
-                            <span>EXPLORE {cat.name}</span>
-                            <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
-                              <path strokeLinecap="round" strokeLinejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
-                            </svg>
-                          </Link>
+                      <div className={`w-12 h-12 sm:w-14 sm:h-14 rounded-full flex items-center justify-center mb-2 sm:mb-3 group-hover:scale-110 transition-transform duration-300 ${
+                        team.code === 'JUV' ? 'bg-[#1d1d1f]' : 'bg-[#f5f5f7]'
+                      }`}>
+                        <img
+                          src={team.image || team.crest}
+                          alt={team.name}
+                          className="w-7 h-7 sm:w-9 sm:h-9 object-contain"
+                          onError={(e) => {
+                            e.currentTarget.style.display = 'none';
+                            if (e.currentTarget.nextSibling) {
+                              e.currentTarget.nextSibling.style.display = 'flex';
+                            }
+                          }}
+                        />
+                        <div className="hidden w-7 h-7 sm:w-9 sm:h-9 rounded-full bg-[#ffffff] text-[#000000] font-medium text-[13px] items-center justify-center">
+                          {team.code}
                         </div>
                       </div>
-                    </div>
-                  ) : (
-                    <div className="relative z-10 h-full px-5 flex items-center justify-between text-white">
-                      <div className="flex items-center gap-3">
-                        <span className="text-xs font-mono font-bold text-white/70">
-                          0{idx + 1}
-                        </span>
-                        <span className="font-['Barlow_Condensed',sans-serif] text-base font-bold uppercase tracking-wide">
-                          {cat.name}
-                        </span>
-                      </div>
-                      <div className="flex items-center gap-2.5">
-                        <span className="text-[10px] font-mono uppercase tracking-wider text-white/80 hidden sm:inline-block">
-                          {cat.tag}
-                        </span>
-                        <span className="w-7 h-7 border border-white/40 flex items-center justify-center text-xs">
-                          +
-                        </span>
-                      </div>
-                    </div>
-                  )}
+                      <span className="text-[13px] sm:text-[14px] font-medium tracking-[-0.02em] text-[#000000] text-center leading-tight truncate w-full">{team.name}</span>
+                      <span className="text-[12.5px] text-[#000000] text-center mt-0.5 truncate w-full">{team.league}</span>
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>,
+
+          /* Section 3: MATCH SHORTS */
+          <section key="match-shorts" className="py-8 sm:py-12 lg:py-14 bg-[#ffffff] text-[#000000] rounded-none scroll-mt-24 kv-section" id="match-shorts">
+            <div className="max-w-[1200px] mx-auto px-4 sm:px-6">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-start">
+                <div className="lg:col-span-4 lg:sticky lg:top-24 kv-section-header">
+                  <div className="kv-kicker text-[#000000] mb-1.5">
+                    <span>05 — Match Shorts</span>
+                  </div>
+                  <h2 className="kv-heading text-[#000000]">
+                    Match shorts
+                  </h2>
+                  <p className="kv-body text-[#000000] mt-2 max-w-[38ch]">
+                    Complete the kit with shorts from the same club and season. Built to match-day specification.
+                  </p>
+                  <SectionAction to="/shop?q=shorts" label="Shop all shorts" className="mt-4 sm:mt-5" />
                 </div>
-              );
-            })}
-          </div>
 
-          {/* Vitrine Footer Hint */}
-          <div className="mt-6 flex items-center justify-between text-[#5f5f5f] font-mono text-[11px] uppercase tracking-wider">
-            <div className="flex items-center gap-2">
-              <span>✦ HOVER OR TAP TO EXPAND SILHOUETTES</span>
-            </div>
-            <div className="hidden sm:block">
-              <span>8 MATCH-GRADE TECHNICAL CUTS // PRESS CATEGORY TO VIEW</span>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* BEGIN: PrototypeSection (26/27 NEW SEASON KITS) */}
-      <section className="py-10 sm:py-16 lg:py-20 bg-[#f7f7f7] text-[#1d1d1d] section-reveal" id="new-season-prototypes">
-        <div className="max-w-[1720px] mx-auto px-6 md:px-12">
-          <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
-            <div>
-              <h2 className="text-3xl md:text-4xl font-['Barlow_Condensed',sans-serif] font-bold tracking-tight uppercase text-[#1d1d1d] leading-none">
-                26/27 new season kits
-              </h2>
-              <p className="text-[#5f5f5f] text-sm sm:text-base mt-2 max-w-lg font-sans">
-                Released in limited quantities. Once a size sells out, it's gone.
-              </p>
-            </div>
-            <Link to="/shop" className="text-[#1d1d1d] font-semibold text-sm underline underline-offset-4 tracking-wide hover:text-[#5f5f5f] transition-colors whitespace-nowrap">
-              View all new kits
-            </Link>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6">
-            {PROTOTYPE_KITS.map(renderProductCard)}
-          </div>
-        </div>
-      </section>
-
-      {/* BEGIN: ChooseByTeamSection (CHOOSE BY TEAM) */}
-      <section className="py-10 sm:py-16 lg:py-20 bg-white text-[#1d1d1d] section-reveal" id="choose-by-team">
-        <div className="max-w-[1720px] mx-auto px-6 md:px-12">
-          <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4 text-left">
-            <div>
-              <h2 className="text-3xl md:text-4xl font-['Barlow_Condensed',sans-serif] font-bold tracking-tight uppercase text-[#1d1d1d] leading-none">
-                Choose your team
-              </h2>
-              <p className="text-[#5f5f5f] text-sm sm:text-base mt-2 max-w-lg font-sans">
-                Domestic and European clubs, with new kits added each season.
-              </p>
-            </div>
-            <Link to="/shop" className="text-[#1d1d1d] font-semibold text-sm underline underline-offset-4 tracking-wide hover:text-[#5f5f5f] transition-colors whitespace-nowrap">
-              View all teams
-            </Link>
-          </div>
-          
-          <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-4 lg:grid-cols-6 gap-2 sm:gap-3.5 md:gap-4">
-            {visibleTeams.map((team) => (
-              <button
-                key={team.name}
-                type="button"
-                onClick={() => navigate(`/shop?q=${encodeURIComponent(team.name)}`)}
-                className="group p-2.5 sm:p-4 rounded-none bg-white border border-[#1d1d1d] hover:bg-[#f7f7f7] transition-all flex flex-col items-center justify-between text-left cursor-pointer shadow-none active:scale-95"
-              >
-                <div className="w-11 h-11 sm:w-14 sm:h-14 rounded-full bg-[#f7f7f7] border border-[#d0d0d0] flex items-center justify-center mb-1.5 sm:mb-2.5 group-hover:scale-105 transition-transform">
-                  <img
-                    src={team.image || team.crest}
-                    alt={team.name}
-                    className="w-7 h-7 sm:w-9 sm:h-9 object-contain"
-                    onError={(e) => {
-                      e.currentTarget.style.display = 'none';
-                      if (e.currentTarget.nextSibling) {
-                        e.currentTarget.nextSibling.style.display = 'flex';
-                      }
-                    }}
-                  />
-                  <div className="hidden w-7 h-7 sm:w-9 sm:h-9 rounded-full bg-white text-black font-black font-mono text-[10px] sm:text-xs items-center justify-center shadow-sm">
-                    {team.code}
+                <div className="lg:col-span-8">
+                  <div className="grid grid-cols-2 gap-3 sm:gap-5">
+                    {SHORTS.map((item, idx) => renderProductCard(item, idx, false))}
                   </div>
                 </div>
-                <span className="text-xs sm:text-sm font-['Barlow_Condensed',sans-serif] font-bold uppercase tracking-tight sm:tracking-wider text-[#1d1d1d] text-center leading-tight truncate w-full">{team.name}</span>
-                <span className="text-[9px] sm:text-[11px] font-mono text-[#5f5f5f] uppercase text-center mt-0.5 truncate w-full">{team.league}</span>
-              </button>
-            ))}
-          </div>
+              </div>
+            </div>
+          </section>,
+        ]}
+      />
+      </div>
+      {/* END: 3-Section SmoothScrollStack */}
 
-          {/* Progressive Expansion: Next 2 rows at a time */}
-          <div className="mt-8 sm:mt-12 flex justify-center">
-            <button
-              type="button"
-              onClick={handleToggleTeams}
-              className="inline-flex items-center gap-2.5 px-6 sm:px-8 h-[44px] rounded-none bg-[#1d1d1d] text-white hover:bg-black text-xs sm:text-[13px] font-semibold uppercase tracking-wider transition-colors shadow-none cursor-pointer group active:scale-95"
-              aria-label={visibleTeamRows >= totalTeamRows ? 'Show fewer teams' : 'View more teams'}
-            >
-              <span>{visibleTeamRows >= totalTeamRows ? 'SHOW LESS' : 'VIEW MORE'}</span>
-              <svg
-                className={`w-3.5 h-3.5 transition-transform duration-300 ${visibleTeamRows >= totalTeamRows ? 'rotate-180' : 'group-hover:translate-y-0.5'}`}
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.5"
-                viewBox="0 0 24 24"
-              >
-                <path d="M19 9l-7 7-7-7" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-            </button>
+      {/* BEGIN: TrackPantsSection (TRACK PANTS — Rises over Match Shorts Stack) */}
+      <section className="relative z-40 bg-[#ffffff] text-[#000000] rounded-t-[20px] shadow-[0_-10px_32px_rgba(0,0,0,0.05)] overflow-hidden kv-section" id="track-pants">
+        {/* Minimal Seam Marquee Ribbon */}
+        <div className="bg-[#fbfbfd] text-[#000000] py-2.5 overflow-hidden select-none">
+          <div className="flex w-max animate-marquee whitespace-nowrap font-condensed text-[11px] uppercase tracking-[0.14em] font-normal">
+            <div className="flex items-center gap-8 px-4">
+              <span className="text-[#000000] font-medium">Track Archive // 06</span>
+              <span className="text-[#d2d2d7]" aria-hidden="true">·</span>
+              <span>Tapered Ankle Zips</span>
+              <span className="text-[#d2d2d7]" aria-hidden="true">·</span>
+              <span>Water-Repellent Woven Shell</span>
+              <span className="text-[#d2d2d7]" aria-hidden="true">·</span>
+              <span>Travel &amp; Training Runners</span>
+              <span className="text-[#d2d2d7]" aria-hidden="true">·</span>
+              <span>Matchday Specification</span>
+              <span className="text-[#d2d2d7]" aria-hidden="true">·</span>
+            </div>
+            <div className="flex items-center gap-8 px-4" aria-hidden="true">
+              <span className="text-[#000000] font-medium">Track Archive // 06</span>
+              <span className="text-[#d2d2d7]">·</span>
+              <span>Tapered Ankle Zips</span>
+              <span className="text-[#d2d2d7]">·</span>
+              <span>Water-Repellent Woven Shell</span>
+              <span className="text-[#d2d2d7]">·</span>
+              <span>Travel &amp; Training Runners</span>
+              <span className="text-[#d2d2d7]">·</span>
+              <span>Matchday Specification</span>
+              <span className="text-[#d2d2d7]">·</span>
+            </div>
+          </div>
+        </div>
+
+        <div className="py-8 sm:py-12 lg:py-14">
+          <div className="max-w-[1200px] mx-auto px-4 sm:px-6">
+          <SectionHeader
+            kicker="06 — Track Archive"
+            title="Track pants"
+            description="Travel and training runners from the matchday archive."
+            action={<SectionAction to="/shop?type=track-pants" label="Shop track pants" />}
+          />
+
+          <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-5">
+            {TRACK_PANTS.map((item, idx) => renderProductCard(item, idx, false))}
+          </div>
           </div>
         </div>
       </section>
 
-      {/* BEGIN: MatchShortsSection (MATCH SHORTS) */}
-      <section className="py-10 sm:py-16 lg:py-20 bg-[#1d1d1d] text-white section-reveal" id="match-shorts">
-        <div className="max-w-[1720px] mx-auto px-6 md:px-12">
-          <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
-            <div>
-              <h2 className="text-3xl md:text-4xl font-['Barlow_Condensed',sans-serif] font-bold tracking-tight uppercase text-white leading-none">
-                Match shorts
-              </h2>
-              <p className="text-[#949494] text-sm sm:text-base mt-2 max-w-lg font-sans">
-                Complete the kit with shorts from the same club and season. Built to match-day specification.
-              </p>
-            </div>
-            <Link to="/shop?q=shorts" className="text-white font-semibold text-sm underline underline-offset-4 tracking-wide hover:text-[#949494] transition-colors whitespace-nowrap">
-              Shop all shorts
-            </Link>
-          </div>
+      {/* BEGIN: QualityGradesSection (ENGINEERING SPECS — Clean Architectural White) */}
+      <section className="py-8 sm:py-12 lg:py-14 bg-[#ffffff] text-[#000000] rounded-none scroll-mt-24 kv-section" id="quality-grades">
+        <div className="max-w-[1200px] mx-auto px-4 sm:px-6">
+          <SectionHeader
+            kicker="07 — Engineering Specs"
+            title="Choose your quality grade"
+            description="Every grade is checked before it ships. Pick the one that fits how you wear it."
+          />
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6">
-            {SHORTS.map((item, idx) => renderProductCard(item, idx, true))}
-          </div>
-        </div>
-      </section>
-
-      {/* BEGIN: TrackPantsSection (TRACK PANTS) */}
-      <section className="py-10 sm:py-16 lg:py-20 bg-[#f7f7f7] text-[#1d1d1d] section-reveal" id="track-pants">
-        <div className="max-w-[1720px] mx-auto px-6 md:px-12">
-          <div className="flex flex-col md:flex-row md:items-end justify-between mb-8">
-            <div>
-              <span className="text-xs font-mono uppercase tracking-widest text-[#5f5f5f]">05 // TRAVEL &amp; RUNNERS</span>
-              <h2 className="text-3xl md:text-5xl font-['Barlow_Condensed',sans-serif] font-bold tracking-tight uppercase text-[#1d1d1d] mt-1 font-sans">TRACK PANTS</h2>
-            </div>
-            <div>
-              <span className="inline-block text-[11px] font-mono font-semibold uppercase tracking-widest px-4 py-2 border border-[#1d1d1d] bg-white text-[#1d1d1d] rounded-none shadow-none mt-3 md:mt-0">WOVEN ARCHIVE APPAREL</span>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6">
-            {TRACK_PANTS.map(renderProductCard)}
-          </div>
-        </div>
-      </section>
-
-      {/* BEGIN: QualityGradesSection (ENGINEERING SPECS) */}
-      <section className="py-10 sm:py-16 lg:py-20 bg-white text-[#1d1d1d] section-reveal" id="quality-grades">
-        <div className="max-w-[1720px] mx-auto px-6 md:px-12">
-          <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
-            <div>
-              <div className="flex items-center gap-2 mb-2">
-                <span className="w-1.5 h-1.5 bg-[#1d1d1d]"></span>
-                <span className="text-xs font-mono uppercase tracking-widest text-[#5f5f5f]">
-                  MANUFACTURING SPEC // 03 TIERS
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
+            {/* Grade 01 - Fan Version */}
+            <div className="kv-grade-card card-105-wrap">
+              <details className="kv-grade-accordion" open={!isMobileViewport}>
+                <summary className="kv-grade-summary">
+                  <span><strong>Original</strong><small>For fans</small></span>
+                  <span className="kv-grade-accordion-indicator" aria-hidden="true">+</span>
+                </summary>
+              <div className="card-105 group relative h-full p-5 sm:p-8 rounded-[20px] bg-[#ffffff] shadow-[0_4px_20px_rgba(0,0,0,0.04)] hover:shadow-[0_14px_34px_rgba(0,0,0,0.08)] text-[#000000] flex flex-col justify-between transition-all duration-300">
+                <span className="card-105-reveal absolute top-7 right-7 text-[11px] font-medium tracking-[0.06em] uppercase text-[#000000]">
+                  GRADE 01
                 </span>
-              </div>
-              <h2 className="text-3xl md:text-4xl font-['Barlow_Condensed',sans-serif] font-bold tracking-tight uppercase text-[#1d1d1d] leading-none">
-                Choose your quality grade
-              </h2>
-              <p className="text-[#5f5f5f] text-sm sm:text-base mt-2 max-w-lg font-sans">
-                Every grade is checked before it ships. Pick the one that fits how you wear it.
-              </p>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {/* Grade 01 - Fan Version (White Card) */}
-            <div style={{ '--stagger-idx': 0 }} className="stagger-item p-7 rounded-none bg-white text-[#1d1d1d] border border-[#1d1d1d] shadow-none flex flex-col justify-between hover:border-black transition-colors">
-              <div>
-                <span className="text-xs font-mono font-semibold uppercase tracking-wider text-[#5f5f5f] block mb-1">
-                  For fans
-                </span>
-                <h3 className="text-3xl font-['Barlow_Condensed',sans-serif] font-bold tracking-tight uppercase text-[#1d1d1d] leading-none mb-4">
-                  Original
-                </h3>
-                <ul className="space-y-3 text-sm text-[#5f5f5f] font-sans my-4 leading-relaxed">
-                  <li className="flex items-start gap-2.5">
-                    <span className="text-[#5f5f5f] font-mono">—</span>
-                    <span>Embroidered club crest &amp; manufacturer badge</span>
-                  </li>
-                  <li className="flex items-start gap-2.5">
-                    <span className="text-[#5f5f5f] font-mono">—</span>
-                    <span>Club-standard breathable polyester fabric</span>
-                  </li>
-                  <li className="flex items-start gap-2.5">
-                    <span className="text-[#5f5f5f] font-mono">—</span>
-                    <span>Standard relaxed regular fit for everyday &amp; terrace wear</span>
-                  </li>
-                  <li className="flex items-start gap-2.5">
-                    <span className="text-[#5f5f5f] font-mono">—</span>
-                    <span>Durable construction optimized for frequent machine wash</span>
-                  </li>
-                </ul>
-              </div>
-              <div className="pt-4 mt-auto">
-                <button
-                  onClick={() => navigate('/shop?quality=fan')}
-                  className="h-[44px] w-full rounded-none bg-white text-[#1d1d1d] hover:bg-[#1d1d1d] hover:text-white border border-[#1d1d1d] font-semibold text-xs uppercase tracking-wider transition-colors font-sans cursor-pointer"
-                >
-                  Choose original
-                </button>
-              </div>
-            </div>
-
-            {/* Grade 02 - Athletic / Player Version (NEAR-BLACK WITH AMBER RED BADGE & SKY BLUE CTA) */}
-            <div style={{ '--stagger-idx': 1 }} className="stagger-item p-7 rounded-none bg-[#111111] text-white border border-[#111111] shadow-none flex flex-col justify-between relative">
-              <div className="absolute -top-3 left-6 bg-[#ff3314] text-white font-mono text-[10px] font-bold uppercase tracking-widest px-3 py-0.5 rounded-none border border-[#ff3314] shadow-sm">
-                Most chosen
-              </div>
-              <div>
-                <span className="text-xs font-mono font-semibold uppercase tracking-wider text-[#0099ff] block mb-1">
-                  Pro Match Issue
-                </span>
-                <h3 className="text-3xl font-['Barlow_Condensed',sans-serif] font-bold tracking-tight uppercase text-white leading-none mb-4">
-                  Athletic
-                </h3>
-                <ul className="space-y-3 text-sm text-[#d0d0d0] font-sans my-4 leading-relaxed">
-                  <li className="flex items-start gap-2.5">
-                    <span className="text-[#0099ff] font-mono">—</span>
-                    <span>Heat-applied bonded crest &amp; sponsor logos (exact match spec)</span>
-                  </li>
-                  <li className="flex items-start gap-2.5">
-                    <span className="text-[#0099ff] font-mono">—</span>
-                    <span>Laser-cut ventilation and ultra-lightweight matchday fabric</span>
-                  </li>
-                  <li className="flex items-start gap-2.5">
-                    <span className="text-[#0099ff] font-mono">—</span>
-                    <span>Athletic aerodynamic slim cut (same cut as worn by pro athletes)</span>
-                  </li>
-                  <li className="flex items-start gap-2.5">
-                    <span className="text-[#0099ff] font-mono">—</span>
-                    <span>Built for high-intensity match-day play &amp; tournament action</span>
-                  </li>
-                </ul>
-              </div>
-              <div className="pt-4 mt-auto">
-                <button
-                  onClick={() => navigate('/shop?quality=player')}
-                  className="h-[44px] w-full rounded-none bg-[#0099ff] text-white hover:bg-[#0080d6] border border-[#0099ff] font-semibold text-xs uppercase tracking-wider transition-colors font-sans cursor-pointer active:scale-95"
-                >
-                  Choose athletic
-                </button>
-              </div>
-            </div>
-
-            {/* Grade 03 - Master Version (White Card) */}
-            <div style={{ '--stagger-idx': 2 }} className="stagger-item p-7 rounded-none bg-white text-[#1d1d1d] border border-[#1d1d1d] shadow-none flex flex-col justify-between hover:border-black transition-colors">
-              <div>
-                <span className="text-xs font-mono font-semibold uppercase tracking-wider text-[#5f5f5f] block mb-1">
-                  For collectors
-                </span>
-                <h3 className="text-3xl font-['Barlow_Condensed',sans-serif] font-bold tracking-tight uppercase text-[#1d1d1d] leading-none mb-4">
-                  Showroom
-                </h3>
-                <ul className="space-y-3 text-sm text-[#5f5f5f] font-sans my-4 leading-relaxed">
-                  <li className="flex items-start gap-2.5">
-                    <span className="text-[#5f5f5f] font-mono">—</span>
-                    <span>1:1 Stadium showroom recreation with sharpest stitch density</span>
-                  </li>
-                  <li className="flex items-start gap-2.5">
-                    <span className="text-[#5f5f5f] font-mono">—</span>
-                    <span>Heavyweight premium textile with authentic woven club patches</span>
-                  </li>
-                  <li className="flex items-start gap-2.5">
-                    <span className="text-[#5f5f5f] font-mono">—</span>
-                    <span>Limited single production run with archival packaging</span>
-                  </li>
-                  <li className="flex items-start gap-2.5">
-                    <span className="text-[#5f5f5f] font-mono">—</span>
-                    <span>Flawless collector-grade finish, swing tags, and garment bag</span>
-                  </li>
-                </ul>
-              </div>
-              <div className="pt-4 mt-auto">
-                <button
-                  onClick={() => navigate('/shop?quality=master')}
-                  className="h-[44px] w-full rounded-none bg-white text-[#1d1d1d] hover:bg-[#1d1d1d] hover:text-white border border-[#1d1d1d] font-semibold text-xs uppercase tracking-wider transition-colors font-sans cursor-pointer"
-                >
-                  Choose showroom
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* BEGIN: CommunityReviewsSection (COMMUNITY DISPATCH & REVIEWS) */}
-      <section className="py-10 sm:py-16 lg:py-20 bg-[#f7f7f7] text-[#1d1d1d] section-reveal" id="reviews">
-        <div className="max-w-[1720px] mx-auto px-6 md:px-12">
-          <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
-            <div>
-              <div className="flex items-center gap-2 mb-2">
-                <span className="w-1.5 h-1.5 bg-[#1d1d1d]"></span>
-                <span className="text-xs font-mono uppercase tracking-widest text-[#5f5f5f]">
-                  VERIFIED DISPATCHES // 5.0 RATING
-                </span>
-              </div>
-              <h2 className="text-3xl md:text-4xl font-['Barlow_Condensed',sans-serif] font-bold tracking-tight uppercase text-[#1d1d1d] leading-none">
-                What fans say
-              </h2>
-              <p className="text-[#5f5f5f] text-sm sm:text-base mt-2 max-w-lg font-sans">
-                Verified collector dispatches across Europe and India.
-              </p>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {/* Review 1 */}
-            <article style={{ '--stagger-idx': 0 }} className="stagger-item p-7 rounded-none bg-white text-[#1d1d1d] border border-[#1d1d1d] shadow-none flex flex-col justify-between">
-              <span className="font-['Barlow_Condensed',sans-serif] font-bold text-4xl text-[#1d1d1d] leading-none mb-3">5.0</span>
-              <blockquote className="my-2 text-[15px] leading-relaxed text-[#1d1d1d] font-sans">
-                "The fit is exactly right and the crest is crisp. Worth every rupee."
-              </blockquote>
-              <p className="mt-auto pt-4 text-xs text-[#5f5f5f] font-sans">
-                Tomas R. · Madrid, ES · Verified buyer
-              </p>
-            </article>
-
-            {/* Review 2 */}
-            <article style={{ '--stagger-idx': 1 }} className="stagger-item p-7 rounded-none bg-white text-[#1d1d1d] border border-[#1d1d1d] shadow-none flex flex-col justify-between">
-              <span className="font-['Barlow_Condensed',sans-serif] font-bold text-4xl text-[#1d1d1d] leading-none mb-3">5.0</span>
-              <blockquote className="my-2 text-[15px] leading-relaxed text-[#1d1d1d] font-sans">
-                "Fabric feels light on match day. Delivery was fast and packaging was careful."
-              </blockquote>
-              <p className="mt-auto pt-4 text-xs text-[#5f5f5f] font-sans">
-                Amrit S. · Kochi, IN · Verified buyer
-              </p>
-            </article>
-
-            {/* Review 3 */}
-            <article style={{ '--stagger-idx': 2 }} className="stagger-item p-7 rounded-none bg-white text-[#1d1d1d] border border-[#1d1d1d] shadow-none flex flex-col justify-between">
-              <span className="font-['Barlow_Condensed',sans-serif] font-bold text-4xl text-[#1d1d1d] leading-none mb-3">5.0</span>
-              <blockquote className="my-2 text-[15px] leading-relaxed text-[#1d1d1d] font-sans">
-                "The showroom grade looks identical to the one on the pitch. Very impressed."
-              </blockquote>
-              <p className="mt-auto pt-4 text-xs text-[#5f5f5f] font-sans">
-                Marcus N. · London, UK · Verified buyer
-              </p>
-            </article>
-          </div>
-        </div>
-      </section>
-
-      {/* BEGIN: MinimalFooter */}
-      <footer className="bg-white text-[#5f5f5f] pt-16 pb-12 border-t border-[#d0d0d0] relative z-30" data-purpose="site-footer">
-        <div className="max-w-[1720px] mx-auto px-6 md:px-12">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-12 pb-16 border-b border-[#d0d0d0]">
-            <div className="lg:col-span-2 pr-6">
-              <Link className="text-2xl font-['Barlow_Condensed',sans-serif] font-bold tracking-tight uppercase text-[#1d1d1d] block mb-4" to="/">KITVERSE</Link>
-              <p className="text-xs sm:text-sm text-[#5f5f5f] font-sans font-normal leading-relaxed mb-6 max-w-sm">
-                Authentic and fan-grade football kits, released in limited drops from the clubs you follow.
-              </p>
-              <div className="flex items-center gap-4 text-xs font-mono text-[#5f5f5f]">
-                <span>EST. 2026</span>
-                <span>•</span>
-                <span>AUTHENTIC VINTAGE &amp; MODERN</span>
-              </div>
-            </div>
-
-            <div className="lg:col-span-2 pr-6">
-              <span className="font-sans text-xs uppercase tracking-wider text-[#1d1d1d] font-semibold block mb-2">
-                JOIN THE ARCHIVE
-              </span>
-              <p className="text-xs text-[#5f5f5f] font-sans leading-relaxed mb-4">
-                Get first-look alerts for limited drops, secret matchday codes, and prototype restocks.
-              </p>
-              <div className="flex gap-2">
-                <form onSubmit={(e) => { e.preventDefault(); showToast('Subscribed to drop dispatches'); }} className="flex items-center gap-2 w-full max-w-md">
-                  <input
-                    type="email"
-                    required
-                    placeholder="Enter email address..."
-                    className="w-full bg-[#f7f7f7] border border-[#1d1d1d] px-4 h-[44px] rounded-none text-xs text-[#1d1d1d] placeholder-[#5f5f5f] focus:outline-none focus:border-black transition-colors"
-                  />
-                  <button className="h-[44px] px-6 bg-[#1d1d1d] text-white text-xs font-semibold uppercase tracking-wider rounded-none hover:bg-black transition-colors whitespace-nowrap shadow-none cursor-pointer" type="submit">
-                    JOIN
+                <div>
+                  <h3 className="kv-grade-title font-condensed text-[26px] font-medium tracking-[-0.02em] text-[#000000] leading-none mb-1.5">
+                    Original
+                  </h3>
+                  <span className="kv-grade-subtitle kv-kicker text-[#000000] block mb-6">
+                    For fans
+                  </span>
+                  <ul className="space-y-3 text-[15px] text-[#000000] my-4 leading-relaxed">
+                    <li className="flex items-start gap-2.5">
+                      <span className="text-[#000000]">—</span>
+                      <span>Embroidered club crest &amp; manufacturer badge</span>
+                    </li>
+                    <li className="flex items-start gap-2.5">
+                      <span className="text-[#000000]">—</span>
+                      <span>Club-standard breathable polyester fabric</span>
+                    </li>
+                    <li className="flex items-start gap-2.5">
+                      <span className="text-[#000000]">—</span>
+                      <span>Standard relaxed regular fit for everyday wear</span>
+                    </li>
+                    <li className="flex items-start gap-2.5">
+                      <span className="text-[#000000]">—</span>
+                      <span>Durable construction optimized for frequent machine wash</span>
+                    </li>
+                  </ul>
+                </div>
+                <div className="pt-5 mt-auto">
+                  <button
+                    type="button"
+                    onClick={() => navigate('/shop?quality=fan')}
+                    className="kv-btn-label h-[44px] w-full rounded-full bg-[#f5f5f7] text-[#000000] hover:bg-[#1d1d1f] hover:text-[#ffffff] transition-colors cursor-pointer"
+                  >
+                    Choose original
                   </button>
-                </form>
+                </div>
               </div>
+              </details>
             </div>
 
-            <div className="flex flex-col gap-2.5 font-sans text-xs">
-              <span className="font-semibold uppercase tracking-wider text-[#1d1d1d] text-[12px] mb-1">SHOP</span>
-              <a className="text-[#5f5f5f] hover:text-[#1d1d1d] hover:underline transition-colors py-0.5" href="#featured-kits">New Season</a>
-              <a className="text-[#5f5f5f] hover:text-[#1d1d1d] hover:underline transition-colors py-0.5" href="#shop-by-category">First Copy</a>
-              <a className="text-[#5f5f5f] hover:text-[#1d1d1d] hover:underline transition-colors py-0.5" href="#match-shorts">Match Shorts</a>
-              <a className="text-[#5f5f5f] hover:text-[#1d1d1d] hover:underline transition-colors py-0.5" href="#track-pants">Track Pants</a>
-              <a className="text-[#5f5f5f] hover:text-[#1d1d1d] hover:underline transition-colors py-0.5" href="#quality-grades">Player Version</a>
+            {/* Grade 02 - Athletic / Player Version */}
+            <div className="kv-grade-card card-105-wrap">
+              <details className="kv-grade-accordion kv-grade-accordion--athletic" open={!isMobileViewport}>
+                <summary className="kv-grade-summary">
+                  <span><strong>Athletic</strong><small>Pro match issue</small></span>
+                  <span className="kv-grade-accordion-indicator" aria-hidden="true">+</span>
+                </summary>
+              <div className="card-105 group h-full p-5 sm:p-8 rounded-[20px] bg-[#1d1d1f] text-[#ffffff] shadow-[0_18px_40px_rgba(0,0,0,0.16)] flex flex-col justify-between relative">
+                <div>
+                  <div className="flex items-center justify-between gap-2 mb-1.5">
+                    <h3 className="kv-grade-title font-condensed text-[26px] font-medium tracking-[-0.02em] text-[#ffffff] leading-none">
+                      Athletic
+                    </h3>
+                    <span className="kv-grade-highlight inline-flex items-center gap-1.5 bg-[#ffffff]/12 text-[#ffffff] text-[11px] font-medium tracking-[0.04em] px-3 py-1 rounded-full">
+                      Most chosen
+                    </span>
+                  </div>
+                  <span className="kv-grade-subtitle kv-kicker text-[#a1a1a6] block mb-6">
+                    Pro Match Issue
+                  </span>
+                  <ul className="space-y-3 text-[15px] text-[#e5e5ea] my-4 leading-relaxed">
+                    <li className="flex items-start gap-2.5">
+                      <span className="text-[#a1a1a6]">—</span>
+                      <span>Heat-applied bonded crest &amp; sponsor logos (exact match spec)</span>
+                    </li>
+                    <li className="flex items-start gap-2.5">
+                      <span className="text-[#a1a1a6]">—</span>
+                      <span>Laser-cut ventilation and ultra-lightweight matchday fabric</span>
+                    </li>
+                    <li className="flex items-start gap-2.5">
+                      <span className="text-[#a1a1a6]">—</span>
+                      <span>Athletic aerodynamic slim cut (same cut as worn by pro athletes)</span>
+                    </li>
+                    <li className="flex items-start gap-2.5">
+                      <span className="text-[#a1a1a6]">—</span>
+                      <span>Built for high-intensity match-day play &amp; tournament action</span>
+                    </li>
+                  </ul>
+                </div>
+                <div className="pt-5 mt-auto">
+                  <button
+                    type="button"
+                    onClick={() => navigate('/shop?quality=player')}
+                    className="kv-btn-label h-[44px] w-full rounded-full bg-[#ffffff] text-[#000000] hover:bg-[#f5f5f7] transition-colors cursor-pointer"
+                  >
+                    Choose athletic
+                  </button>
+                </div>
+              </div>
+              </details>
             </div>
 
-            <div className="flex flex-col gap-2.5 font-sans text-xs">
-              <span className="font-semibold uppercase tracking-wider text-[#1d1d1d] text-[12px] mb-1">CLUBS</span>
-              <Link className="text-[#5f5f5f] hover:text-[#1d1d1d] hover:underline transition-colors py-0.5" to="/shop?q=Premier+League">Premier League</Link>
-              <Link className="text-[#5f5f5f] hover:text-[#1d1d1d] hover:underline transition-colors py-0.5" to="/shop?q=La+Liga">La Liga</Link>
-              <Link className="text-[#5f5f5f] hover:text-[#1d1d1d] hover:underline transition-colors py-0.5" to="/shop?q=Serie+A">Serie A</Link>
-              <Link className="text-[#5f5f5f] hover:text-[#1d1d1d] hover:underline transition-colors py-0.5" to="/shop?q=Bundesliga">Bundesliga</Link>
-              <Link className="text-[#5f5f5f] hover:text-[#1d1d1d] hover:underline transition-colors py-0.5" to="/shop?q=National">National Teams</Link>
-            </div>
-
-            <div className="flex flex-col gap-2.5 font-sans text-xs">
-              <span className="font-semibold uppercase tracking-wider text-[#1d1d1d] text-[12px] mb-1">QUALITY</span>
-              <a className="text-[#5f5f5f] hover:text-[#1d1d1d] hover:underline transition-colors py-0.5" href="#quality-grades">Grade Guide</a>
-              <a className="text-[#5f5f5f] hover:text-[#1d1d1d] hover:underline transition-colors py-0.5" href="#quality-grades">Fabric Care</a>
-              <a className="text-[#5f5f5f] hover:text-[#1d1d1d] hover:underline transition-colors py-0.5" href="#quality-grades">Sizing Guide</a>
-              <a className="text-[#5f5f5f] hover:text-[#1d1d1d] hover:underline transition-colors py-0.5" href="#quality-grades">Thermo Badging</a>
-            </div>
-
-            <div className="flex flex-col gap-2.5 font-sans text-xs">
-              <span className="font-semibold uppercase tracking-wider text-[#1d1d1d] text-[12px] mb-1">HELP</span>
-              <Link className="text-[#5f5f5f] hover:text-[#1d1d1d] hover:underline transition-colors py-0.5" to="/profile">Delivery Info</Link>
-              <Link className="text-[#5f5f5f] hover:text-[#1d1d1d] hover:underline transition-colors py-0.5" to="/profile">Returns &amp; Swaps</Link>
-              <Link className="text-[#5f5f5f] hover:text-[#1d1d1d] hover:underline transition-colors py-0.5" to="/profile">Contact Team</Link>
-              <Link className="text-[#5f5f5f] hover:text-[#1d1d1d] hover:underline transition-colors py-0.5" to="/shop">Authenticity</Link>
-            </div>
-          </div>
-
-          <div className="pt-8 flex flex-col sm:flex-row items-center justify-between text-xs font-mono text-[#5f5f5f]">
-            <p>© 2026 KITVERSE. ALL RIGHTS RESERVED.</p>
-            <div className="flex gap-8 mt-4 sm:mt-0 uppercase tracking-wider text-xs">
-              <a className="hover:text-[#1d1d1d] hover:underline transition-colors" href="#">PRIVACY</a>
-              <a className="hover:text-[#1d1d1d] hover:underline transition-colors" href="#">TERMS</a>
-              <a className="hover:text-[#1d1d1d] hover:underline transition-colors" href="#">SHIPPING</a>
+            {/* Grade 03 - Master Version */}
+            <div className="kv-grade-card card-105-wrap">
+              <details className="kv-grade-accordion" open={!isMobileViewport}>
+                <summary className="kv-grade-summary">
+                  <span><strong>Showroom</strong><small>For collectors</small></span>
+                  <span className="kv-grade-accordion-indicator" aria-hidden="true">+</span>
+                </summary>
+              <div className="card-105 group relative h-full p-5 sm:p-8 rounded-[20px] bg-[#ffffff] shadow-[0_4px_20px_rgba(0,0,0,0.04)] hover:shadow-[0_14px_34px_rgba(0,0,0,0.08)] text-[#000000] flex flex-col justify-between transition-all duration-300">
+                <span className="card-105-reveal absolute top-7 right-7 text-[11px] font-medium tracking-[0.06em] uppercase text-[#000000]">
+                  GRADE 03
+                </span>
+                <div>
+                  <h3 className="kv-grade-title font-condensed text-[26px] font-medium tracking-[-0.02em] text-[#000000] leading-none mb-1.5">
+                    Showroom
+                  </h3>
+                  <span className="kv-grade-subtitle kv-kicker text-[#000000] block mb-6">
+                    For collectors
+                  </span>
+                  <ul className="space-y-3 text-[15px] text-[#000000] my-4 leading-relaxed">
+                    <li className="flex items-start gap-2.5">
+                      <span className="text-[#000000]">—</span>
+                      <span>1:1 Stadium showroom recreation with sharpest stitch density</span>
+                    </li>
+                    <li className="flex items-start gap-2.5">
+                      <span className="text-[#000000]">—</span>
+                      <span>Heavyweight premium textile with authentic woven club patches</span>
+                    </li>
+                    <li className="flex items-start gap-2.5">
+                      <span className="text-[#000000]">—</span>
+                      <span>Limited single production run with archival packaging</span>
+                    </li>
+                    <li className="flex items-start gap-2.5">
+                      <span className="text-[#000000]">—</span>
+                      <span>Flawless collector-grade finish, swing tags, and garment bag</span>
+                    </li>
+                  </ul>
+                </div>
+                <div className="pt-5 mt-auto">
+                  <button
+                    type="button"
+                    onClick={() => navigate('/shop?quality=master')}
+                    className="kv-btn-label h-[44px] w-full rounded-full bg-[#f5f5f7] text-[#000000] hover:bg-[#1d1d1f] hover:text-[#ffffff] transition-colors cursor-pointer"
+                  >
+                    Choose showroom
+                  </button>
+                </div>
+              </div>
+              </details>
             </div>
           </div>
         </div>
-      </footer>
+      </section>
+
+      {/* BEGIN: CommunityReviewsSection (COMMUNITY DISPATCH & REVIEWS — Horizontal Marquee) */}
+      <section className="py-10 sm:py-12 lg:py-16 bg-[#ffffff] text-[#000000] scroll-mt-24 kv-section" id="reviews">
+        <TestimonialsSection
+          data={{
+            kicker: '08 — Collector Dispatch',
+            title: 'What fans say',
+            subtitle: 'Verified collector dispatches across Europe and India.',
+            rows: [
+              {
+                id: 'kitverse-dispatches-1',
+                speed: '36s',
+                direction: 'left',
+                testimonials: [
+                  {
+                    id: 'rev-marcus',
+                    quote: 'The showroom grade looks identical to the one on the pitch. Very impressed.',
+                    authorName: 'Marcus N.',
+                    authorTitle: 'London, UK · Showroom Grade',
+                    rating: '5.0',
+                    initials: 'MN',
+                  },
+                  {
+                    id: 'rev-tomas',
+                    quote: 'The fit is exactly right and the crest is crisp. Worth every rupee.',
+                    authorName: 'Tomas R.',
+                    authorTitle: 'Madrid, ES · Athletic Grade',
+                    rating: '5.0',
+                    initials: 'TR',
+                  },
+                  {
+                    id: 'rev-amrit',
+                    quote: 'Fabric feels light on match day. Delivery was fast and packaging was careful.',
+                    authorName: 'Amrit S.',
+                    authorTitle: 'Kochi, IN · Original Grade',
+                    rating: '5.0',
+                    initials: 'AS',
+                  },
+                ],
+              },
+            ],
+          }}
+        />
+        </section>
+      </main>
+
+      {/* BEGIN: Cinematic Curtain-Reveal Footer */}
+      <CinematicFooter onSubscribe={() => showToast('Subscribed to drop dispatches')} />
 
       {/* QUICK PRODUCT DETAIL MODAL */}
       {selectedProduct && (
@@ -1646,7 +2095,7 @@ export default function Storefront() {
           product={selectedProduct}
           cart={cart}
           onClose={() => setSelectedProduct(null)}
-          onAdd={(prod, size) => handleQuickAdd(prod, size)}
+          onAdd={(prod, size, qty) => handleQuickAdd(prod, size, null, qty)}
         />
       )}
 
@@ -1655,4 +2104,5 @@ export default function Storefront() {
 
     </div>
   );
+
 }

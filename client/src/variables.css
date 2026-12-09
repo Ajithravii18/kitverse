@@ -1,24 +1,92 @@
 :root {
-  /* Under Armour DESIGN.md Palette with High-Performance Athletic Accents */
-  --ua-ink: #111111;
-  --ua-ink-muted: #5f5f5f;
-  --ua-ink-mid: #333333;
-  --ua-canvas: #fdfdfe; /* Cloudy White */
-  --ua-surface-1: #f7f8fa;
-  --ua-surface-2: #edf0f5;
-  --ua-hairline: #d8dce2;
-  --ua-hairline-mid: #949aa4;
-  --ua-canvas-dark: #0a0a0a;
+  /* FigureAI Monochrome Dossier Tokens */
+  --color-lab-white: #ffffff;
+  --color-figure-black: #0c0c0c;
+  --color-absolute-black: #000000;
+  --color-machine-gray: #6d6d6d;
+  --color-calibration-gray: #cecece;
 
-  /* Theme Accents (Option A) */
-  --color-sky-blue: #0099ff; /* Athletic Sky Blue */
-  --color-sky-blue-hover: #0080d6;
-  --color-sky-blue-tint: rgba(0, 153, 255, 0.08);
-  --color-amber-red: #ff3314; /* Amber Red */
-  --color-amber-red-hover: #e02609;
-  --color-amber-red-tint: rgba(255, 51, 20, 0.08);
+  /* Semantic Aliases */
+  --kv-paper: var(--color-lab-white);
+  --kv-stone: #f7f7f6;
+  --kv-surface: #f2f2f0;
+  --kv-ink: var(--color-absolute-black);
+  --kv-ink-muted: var(--color-absolute-black);
+  --kv-ink-subtle: var(--color-absolute-black);
+  --kv-obsidian: var(--color-absolute-black);
+  --kv-obsidian-card: var(--color-figure-black);
+  --kv-bone: var(--color-lab-white);
+  --kv-bone-muted: var(--color-calibration-gray);
+  --kv-accent: var(--color-figure-black);
+  --kv-accent-hover: var(--color-machine-gray);
+  --kv-border: var(--color-calibration-gray);
+  --kv-border-strong: rgba(12, 12, 12, 0.28);
+  --kv-border-dark: rgba(255, 255, 255, 0.16);
 
-  /* Typography */
-  --font-condensed: 'Barlow Condensed', 'NeuePlakUA', sans-serif;
-  --font-body: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  /* Legacy / Shared Aliases */
+  --ua-ink: var(--kv-ink);
+  --ua-ink-muted: var(--kv-ink-muted);
+  --ua-ink-mid: #3a3a3a;
+  --ua-canvas: var(--kv-paper);
+  --ua-surface-1: var(--kv-stone);
+  --ua-surface-2: var(--kv-surface);
+  --ua-hairline: var(--kv-border);
+  --ua-hairline-mid: var(--kv-ink-muted);
+  --ua-canvas-dark: var(--kv-obsidian);
+
+  /* Typography — IBM Plex Sans */
+  --font-pp-neue-machina-plain: 'IBM Plex Sans', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-neue-haas-grot-text: 'IBM Plex Sans', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-condensed: 'IBM Plex Sans', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-body: 'IBM Plex Sans', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+
+  /* Typography — Scale */
+  --text-nav: 14px;
+  --leading-nav: 1;
+  --tracking-nav: 0.28px;
+  --text-button-label: 14px;
+  --leading-button-label: 1.2;
+  --tracking-button-label: 0px;
+  --text-body: 16px;
+  --leading-body: 1.5;
+  --tracking-body: -0.16px;
+  --text-body-large: 17px;
+  --leading-body-large: 1.6;
+  --tracking-body-large: -0.17px;
+  --text-editorial-heading: 22px;
+  --leading-editorial-heading: 1.1;
+  --tracking-editorial-heading: -0.22px;
+  --text-media-heading: 28px;
+  --leading-media-heading: 1.11;
+  --tracking-media-heading: 0px;
+  --text-technical-stat: 52px;
+  --leading-technical-stat: 1.11;
+  --tracking-technical-stat: 0px;
+  --text-display: 122px;
+  --leading-display: 1;
+  --tracking-display: -1.22px;
+
+  /* Consistent Kitverse Type Scale */
+  --kv-text-kicker: 0.75rem;
+  --kv-text-nav: 0.875rem;
+  --kv-text-caption: 0.8125rem;
+  --kv-text-button: 0.875rem;
+  --kv-text-body: clamp(0.9375rem, 0.91rem + 0.18vw, 1.0625rem);
+  --kv-text-subheading: clamp(1.375rem, 1.15rem + 0.85vw, 1.75rem);
+  --kv-text-heading: clamp(2rem, 1.55rem + 1.8vw, 3rem);
+  --kv-text-stat: clamp(2.5rem, 2rem + 1.4vw, 3.25rem);
+  --kv-text-curtain: clamp(2.125rem, 1.2rem + 4.4vw, 4.75rem);
+
+  /* Spacing & Radii */
+  --spacing-unit: 4px;
+  --section-gap: 40px;
+  --card-padding: 32px;
+  --element-gap: 20px;
+  --radius-links: 8px;
+  --radius-pills: 9999px;
+  --radius-images: 0px;
+  --radius-inputs: 0px;
+  --radius-buttons: 24px;
+  --radius-content-panels: 12px;
+  --radius-utility-controls: 29px;
 }

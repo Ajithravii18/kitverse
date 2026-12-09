@@ -1,8 +1,9 @@
-import { randomUUID, createHash } from 'crypto';
+import { randomUUID, randomInt, createHash } from 'crypto';
 import mongoose from 'mongoose';
 import { Product, Order } from './models.js';
 import { sizes } from '../shared/catalog.js';
 import { sendNotification } from './notification-service.js';
+import { calculateShippingFee, checkServiceability, DEFAULT_COD_FEE } from './utils/shipping.js';
 
 export function problem(status, message) {
   const error = new Error(message);
@@ -25,7 +26,7 @@ export function validateCheckout(customer, items) {
     city: String(customer.city || '').trim(),
     state: String(customer.state || '').trim(),
     postcode: String(customer.postcode || '').trim(),
-    phone: String(customer.phone || '').trim(),
+    phone: String(customer.phone || '').replace(/\D/g, '').replace(/^91(?=\d{10}$)/, ''),
     altPhone: customer.altPhone ? String(customer.altPhone).trim() : undefined,
     email: String(customer.email || '').trim().toLowerCase(),
     notes: customer.notes ? String(customer.notes).trim() : undefined
@@ -34,6 +35,7 @@ export function validateCheckout(customer, items) {
     throw problem(400, 'Missing required shipping information.');
   }
   if (!/^[\w.-]+@[\w.-]+\.[a-z]{2,}$/i.test(clean.email)) throw problem(400, 'Invalid email address.');
+  if (!/^[6-9]\d{9}$/.test(clean.phone)) throw problem(400, 'Please enter a valid 10-digit mobile number.');
   if (!Array.isArray(items) || !items.length || items.length > 50) throw problem(400, 'Invalid cart items.');
 
   const merged = new Map();
@@ -95,10 +97,17 @@ export function createOrderService({repository=mongoOrderRepository, gateway, no
     });
   }
 
-  async function create({userId,customer,items,checkoutKey,discountCode}) {
+  async function create({userId,customer,items,checkoutKey,discountCode,shippingMethod,paymentMethod='prepaid'}) {
     const validated=validateCheckout(customer,items);
     if (typeof checkoutKey !== 'string' || !/^[a-z\d-]{16,80}$/i.test(checkoutKey)) throw problem(400,'A checkout retry key is required.');
-    const fingerprint=createHash('sha256').update(JSON.stringify(validated)).digest('hex');
+    const isCod = paymentMethod === 'cod';
+    const fingerprint=createHash('sha256').update(JSON.stringify({ ...validated, shippingMethod: shippingMethod || '', paymentMethod: isCod ? 'cod' : 'prepaid' })).digest('hex');
+    const liveRates = (shippingMethod || isCod)
+      ? await checkServiceability({ postcode: validated.customer.postcode, subtotal: 0 }).catch(() => null)
+      : null;
+    if (isCod && liveRates && liveRates.codAvailable === false) {
+      throw problem(400, 'Cash on Delivery is not available for this pincode.');
+    }
     let reserved;
     try {
       reserved=await repository.transaction(async tx=>{
@@ -119,11 +128,21 @@ export function createOrderService({repository=mongoOrderRepository, gateway, no
             }
           }
           const subtotal = total;
-          total = Math.max(0, total - discountAmount);
+          const method = shippingMethod === 'express' ? 'express' : 'standard';
+          const matchedOption = liveRates?.options?.find((o) => o.id === method);
+          const shippingFee = shippingMethod
+            ? (method === 'standard' && subtotal >= 150000
+                ? 0
+                : matchedOption
+                  ? matchedOption.fee
+                  : calculateShippingFee({ postcode: validated.customer.postcode, subtotal, method }))
+            : 0;
+          const codFee = isCod ? (liveRates?.codFee || DEFAULT_COD_FEE) : 0;
+          total = Math.max(0, total - discountAmount) + shippingFee + codFee;
           
           if(!Number.isSafeInteger(total))throw problem(400,'Invalid order total.');
           const order=await tx.create({
-          orderRef:`ORD-${randomUUID().replaceAll('-','').slice(0,20).toUpperCase()}`,
+          orderRef:`KV${randomInt(100000,1000000)}`,
           userId,
           checkoutKey,
           fingerprint,
@@ -132,21 +151,26 @@ export function createOrderService({repository=mongoOrderRepository, gateway, no
             subtotal,
             discountCode: discountAmount > 0 ? discountCode.toUpperCase() : undefined,
             discountAmount,
+            shippingFee,
+            codFee,
+            paymentMethod: isCod ? 'cod' : 'prepaid',
             total,
-            paymentStatus:'pending',
+            paymentStatus: isCod ? 'cod_pending' : 'pending',
           fulfilmentStatus:'unfulfilled',
           stockReleased:false,
-          expiresAt:new Date(+now()+20*60000),
-          activityHistory: [{ action: 'created', timestamp: now() }]
+          expiresAt: isCod ? undefined : new Date(+now()+20*60000),
+          activityHistory: [{ action: isCod ? 'created_cod' : 'created', timestamp: now() }]
         });
         return {order,created:true};
       });
     }catch(error){if(error.code===11000)throw problem(409,'Checkout is being prepared. Retry with the same cart.');throw error;}
     if(!reserved.created){
+      if(isCod) return reserved.order;
       if(reserved.order.paymentStatus!=='pending')throw problem(409,'This checkout has ended. Check your order history before starting another payment.');
       if(!reserved.order.paymentIntentId)throw problem(409,'Checkout is being prepared. Please retry shortly.');
       return reserved.order;
     }
+    if(isCod) return reserved.order;
     let intent;
     try {intent=await gateway.orders.create({amount:reserved.order.total,currency:'INR',receipt:reserved.order.orderRef});}
     catch(error){await cancel({orderRef:reserved.order.orderRef});throw problem(503,'Payment setup failed. Stock was released. Please try again.');}
@@ -187,7 +211,7 @@ export function createOrderService({repository=mongoOrderRepository, gateway, no
         if (['shipped', 'delivered'].includes(fulfilmentStatus)) {
           throw problem(409, 'Cannot mark shipped or delivered directly. Use the dedicated shipping action.');
         }
-        if(fulfilmentStatus!=='unfulfilled' && order.paymentStatus!=='paid')throw problem(409,'Only paid orders can be fulfilled.');
+        if(fulfilmentStatus!=='unfulfilled' && !['paid','cod_pending'].includes(order.paymentStatus))throw problem(409,'Only paid or COD orders can be fulfilled.');
         order.fulfilmentStatus=fulfilmentStatus;
         order.activityHistory.push({ action: `fulfilment_updated_${fulfilmentStatus}`, adminUser, timestamp: now() });
       }
@@ -201,7 +225,7 @@ export function createOrderService({repository=mongoOrderRepository, gateway, no
     return repository.transaction(async tx => {
       const order = await tx.find({ _id: id });
       if (!order) throw problem(404, 'Order not found.');
-      if (order.paymentStatus !== 'paid') throw problem(409, 'Only paid orders can be shipped.');
+      if (!['paid', 'cod_pending'].includes(order.paymentStatus)) throw problem(409, 'Only paid or COD orders can be shipped.');
       if (order.fulfilmentStatus === 'shipped' || order.fulfilmentStatus === 'delivered') throw problem(409, 'Order is already shipped or delivered.');
       
       order.shipping = {
@@ -230,6 +254,10 @@ export function createOrderService({repository=mongoOrderRepository, gateway, no
         throw problem(409, 'Only shipped orders can be marked delivered.');
       }
       
+      if (order.paymentStatus === 'cod_pending') {
+        order.paymentStatus = 'paid';
+        order.paidAt = now();
+      }
       order.fulfilmentStatus = 'delivered';
       if (order.shipping) order.shipping.deliveredAt = now();
       order.activityHistory.push({ action: 'delivered', adminUser, timestamp: now() });

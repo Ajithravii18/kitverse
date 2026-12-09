@@ -1,10 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import Navbar from '../components/Navbar.jsx';
 import { Link, useNavigate } from 'react-router-dom';
-import { money } from '../format.js';
+import Navbar from '../components/Navbar.jsx';
+import Footer from '../components/Footer.jsx';
 import Modal from '../components/Modal.jsx';
-import './Profile.css';
-
 import ProfileHero from '../components/profile/ProfileHero.jsx';
 import ProfileSidebar from '../components/profile/ProfileSidebar.jsx';
 import OrderHistory from '../components/profile/OrderHistory.jsx';
@@ -16,64 +14,61 @@ export default function Profile() {
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  
-  const [activeTab, setActiveTab] = useState('orders'); // 'orders', 'track', or 'account'
-  
-  // Filters
+  const [activeTab, setActiveTab] = useState('orders');
+
   const [filterStatus, setFilterStatus] = useState('all');
   const [filterTime, setFilterTime] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
 
-  const filteredOrders = orders.filter(order => {
+  const filteredOrders = orders.filter((order) => {
     if (filterStatus !== 'all' && order.status !== filterStatus) return false;
-    
     if (searchQuery) {
       const q = searchQuery.toLowerCase();
-      const matchRef = order.orderRef.toLowerCase().includes(q);
-      const matchItem = order.lines.some(item => item.name.toLowerCase().includes(q));
+      const matchRef = order.orderRef?.toLowerCase().includes(q);
+      const matchItem = order.lines?.some((item) => item.name.toLowerCase().includes(q));
       if (!matchRef && !matchItem) return false;
     }
-
     if (filterTime !== 'all') {
       const orderDate = new Date(order.createdAt);
       const now = new Date();
       if (filterTime === '30days') {
-        if ((now - orderDate) > 30 * 24 * 60 * 60 * 1000) return false;
+        if (now - orderDate > 30 * 24 * 60 * 60 * 1000) return false;
       } else if (filterTime === '6months') {
-        if ((now - orderDate) > 180 * 24 * 60 * 60 * 1000) return false;
-      } else if (filterTime === '2023') {
-        if (orderDate.getFullYear() !== 2023) return false;
-      } else if (filterTime === '2024') {
-        if (orderDate.getFullYear() !== 2024) return false;
+        if (now - orderDate > 180 * 24 * 60 * 60 * 1000) return false;
+      } else if (['2026', '2025', '2024'].includes(filterTime)) {
+        if (orderDate.getFullYear() !== Number(filterTime)) return false;
       }
     }
-    
     return true;
   });
-  const totalSpent = orders.reduce((sum, order) => sum + (['paid','partially_refunded'].includes(order.paymentStatus) ? order.total || 0 : 0), 0);
-  const paidOrders = orders.filter(order => ['paid', 'partially_refunded'].includes(order.paymentStatus)).length;
 
-  // Pagination
+  const totalSpent = orders.reduce(
+    (sum, order) => sum + (['paid', 'partially_refunded'].includes(order.paymentStatus) ? order.total || 0 : 0),
+    0
+  );
+  const paidOrders = orders.filter((order) => ['paid', 'partially_refunded'].includes(order.paymentStatus)).length;
+
   const [page, setPage] = useState(1);
   const itemsPerPage = 5;
   const totalPages = Math.ceil(filteredOrders.length / itemsPerPage);
   const paginatedOrders = filteredOrders.slice((page - 1) * itemsPerPage, page * itemsPerPage);
 
-  // Reset page when filters change
-  useEffect(() => { setPage(1); }, [filterStatus, filterTime, searchQuery]);
+  useEffect(() => {
+    setPage(1);
+  }, [filterStatus, filterTime, searchQuery]);
 
-  // Detailed view
   const [selectedOrder, setSelectedOrder] = useState(null);
-
-  // Tracking state
   const [trackingData, setTrackingData] = useState(null);
   const [trackingError, setTrackingError] = useState('');
   const [trackingRef, setTrackingRef] = useState('');
 
-  // Account state
   const [user, setUser] = useState({ username: '', email: '' });
   const [accountFormData, setAccountFormData] = useState({
-    username: '', email: '', currentPassword: '', newPassword: '', confirmPassword: ''
+    username: '',
+    email: '',
+    currentPassword: '',
+    newPassword: '',
+    confirmPassword: '',
   });
   const [accountMessage, setAccountMessage] = useState('');
   const [accountError, setAccountError] = useState('');
@@ -86,33 +81,37 @@ export default function Profile() {
 
   useEffect(() => {
     Promise.all([
-      fetch('/api/customer/me').then(r => {
+      fetch('/api/customer/me').then((r) => {
         if (!r.ok) throw new Error('Not authenticated');
         return r.json();
       }),
-      fetch('/api/customer/orders').then(r => {
+      fetch('/api/customer/orders').then((r) => {
         if (!r.ok) throw new Error('Failed to load order history.');
         return r.json();
-      })
+      }),
     ])
-    .then(([userData, orderData]) => {
-      setUser({ username: userData.username || '', email: userData.email || '' });
-      setAccountFormData(prev => ({
-        ...prev,
-        username: userData.username || '',
-        email: userData.email || ''
-      }));
-      setOrders(orderData.orders.map(o => ({ ...o, status: o.paymentStatus === 'paid' ? o.fulfilmentStatus : o.paymentStatus })).sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)));
-      setLoading(false);
-    })
-    .catch(err => {
-      if (err.message === 'Not authenticated') {
-        navigate('/login');
-      } else {
-        setError(err.message);
+      .then(([userData, orderData]) => {
+        setUser({ username: userData.username || '', email: userData.email || '' });
+        setAccountFormData((prev) => ({
+          ...prev,
+          username: userData.username || '',
+          email: userData.email || '',
+        }));
+        setOrders(
+          orderData.orders
+            .map((o) => ({ ...o, status: o.paymentStatus === 'paid' ? o.fulfilmentStatus : o.paymentStatus }))
+            .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
+        );
         setLoading(false);
-      }
-    });
+      })
+      .catch((err) => {
+        if (err.message === 'Not authenticated') {
+          navigate('/login');
+        } else {
+          setError(err.message);
+          setLoading(false);
+        }
+      });
   }, [navigate]);
 
   function handleLogout() {
@@ -125,10 +124,10 @@ export default function Profile() {
     setLogoutError('');
     try {
       const response = await fetch('/api/customer/logout', { method: 'POST' });
-      if (!response.ok) throw new Error('We could not sign you out. Please try again.');
+      if (!response.ok) throw new Error('Could not sign out. Please try again.');
       navigate('/');
     } catch (err) {
-      setLogoutError(err.message || 'We could not sign you out. Please try again.');
+      setLogoutError(err.message || 'Could not sign out.');
     } finally {
       setLoggingOut(false);
     }
@@ -153,7 +152,7 @@ export default function Profile() {
     setAccountMessage('');
     setAccountError('');
     if (accountFormData.newPassword && accountFormData.newPassword !== accountFormData.confirmPassword) {
-      return setAccountError("New passwords do not match.");
+      return setAccountError('New passwords do not match.');
     }
     setUpdatingAccount(true);
     try {
@@ -164,14 +163,14 @@ export default function Profile() {
           username: accountFormData.username,
           email: accountFormData.email,
           currentPassword: accountFormData.currentPassword || undefined,
-          newPassword: accountFormData.newPassword || undefined
-        })
+          newPassword: accountFormData.newPassword || undefined,
+        }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Failed to update profile');
       setAccountMessage('Account settings updated successfully.');
       setUser({ username: data.username, email: data.email });
-      setAccountFormData(prev => ({ ...prev, currentPassword: '', newPassword: '', confirmPassword: '' }));
+      setAccountFormData((prev) => ({ ...prev, currentPassword: '', newPassword: '', confirmPassword: '' }));
     } catch (err) {
       setAccountError(err.message);
     } finally {
@@ -180,208 +179,30 @@ export default function Profile() {
   }
 
   if (loading) {
-    return <div className="profile-loading"><span>KV—04</span><p>LOADING YOUR ARCHIVE…</p></div>;
+    return (
+      <div className="min-h-screen bg-[#ffffff] text-[#000000] flex items-center justify-center">
+        <div className="flex flex-col items-center gap-3">
+          <div className="w-7 h-7 rounded-full border-2 border-[#000000] border-t-transparent animate-spin" />
+          <span className="text-[13px] text-[#525252] font-medium">Loading member archive…</span>
+        </div>
+      </div>
+    );
   }
 
   return (
-    <div className="profile-wrapper">
-      <style>{`
-        .profile-wrapper {
-          font-family: 'Inter', sans-serif;
-          background: #f5f5f5;
-          color: #000;
-          min-height: 100vh;
-        }
-        .profile-header {
-          background: #fff;
-          padding: 20px 40px;
-          border-bottom: 1px solid #eaeaea;
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-        }
-        .profile-container {
-          display: flex;
-          max-width: 1200px;
-          margin: 40px auto;
-          padding: 0 20px;
-          gap: 40px;
-          align-items: flex-start;
-        }
-        .profile-sidebar {
-          width: 250px;
-          flex-shrink: 0;
-          background: #fff;
-          padding: 20px;
-          border: 1px solid #eaeaea;
-        }
-        .profile-main {
-          flex: 1;
-          background: #fff;
-          border: 1px solid #eaeaea;
-          padding: 40px;
-          min-height: 500px;
-        }
-        .order-list-row {
-          border: 1px solid #eaeaea;
-          padding: 20px;
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-          transition: box-shadow 0.2s;
-          cursor: pointer;
-        }
-        .order-list-row:hover {
-          box-shadow: 0 4px 15px rgba(0,0,0,0.05);
-        }
-        .order-list-details {
-          display: flex;
-          gap: 40px;
-          flex: 1;
-        }
-        .order-list-stat {
-          display: flex;
-          flex-direction: column;
-        }
-        .detailed-header-stats {
-          display: flex;
-          gap: 40px;
-          margin-bottom: 30px;
-          flex-wrap: wrap;
-        }
-        .order-item-row {
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-          padding: 15px;
-          background: #fafafa;
-          margin-bottom: 10px;
-          border: 1px solid #eaeaea;
-        }
-        .track-form {
-          display: flex;
-          gap: 10px;
-          margin-bottom: 30px;
-          max-width: 500px;
-        }
-        .track-input {
-          flex: 1;
-          padding: 12px 15px;
-          border: 1px solid #ccc;
-          border-radius: 0;
-          font-size: 14px;
-          box-sizing: border-box;
-        }
-        .track-btn {
-          background: #000;
-          color: var(--brand-yellow);
-          border: none;
-          padding: 12px 25px;
-          font-weight: bold;
-          cursor: pointer;
-          text-transform: uppercase;
-          box-sizing: border-box;
-        }
-        
-        @media (max-width: 768px) {
-          .profile-header {
-            padding: 15px 20px;
-          }
-          .profile-container {
-            flex-direction: column;
-            gap: 20px;
-            margin: 20px auto;
-          }
-          .profile-sidebar {
-            width: 100%;
-            box-sizing: border-box;
-          }
-          .profile-main {
-            padding: 20px;
-            box-sizing: border-box;
-            width: 100%;
-          }
-          .order-list-row {
-            flex-direction: column;
-            align-items: stretch;
-            gap: 15px;
-            padding: 15px;
-          }
-          .order-list-details {
-            flex-direction: column;
-            gap: 10px;
-            width: 100%;
-          }
-          .order-list-stat {
-            flex-direction: row;
-            justify-content: space-between;
-            align-items: center;
-            border-bottom: 1px solid #f0f0f0;
-            padding-bottom: 8px;
-          }
-          .order-list-stat:last-child {
-            border-bottom: none;
-            padding-bottom: 0;
-          }
-          .order-list-stat > div:first-child {
-            margin-bottom: 0 !important;
-          }
-          .order-list-row button {
-            width: 100%;
-            padding: 12px;
-          }
-          .detailed-header-stats {
-            flex-direction: column;
-            gap: 10px;
-          }
-          .detailed-header-stats > div {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            border-bottom: 1px solid #f0f0f0;
-            padding-bottom: 8px;
-            width: 100%;
-          }
-          .detailed-header-stats > div:last-child {
-            border-bottom: none;
-            padding-bottom: 0;
-          }
-          .detailed-header-stats > div > div:first-child {
-            margin-bottom: 0 !important;
-          }
-          .order-item-row {
-            flex-direction: column;
-            align-items: flex-start;
-            gap: 10px;
-          }
-          .order-item-row > div:last-child {
-            align-self: flex-end;
-          }
-          .track-form {
-            flex-direction: column;
-          }
-          .track-btn {
-            width: 100%;
-          }
-          .detailed-header-top {
-            flex-direction: column;
-            align-items: flex-start !important;
-            gap: 10px;
-          }
-        }
-      `}</style>
+    <div className="min-h-screen bg-[#f4f4f2] text-[#000000] flex flex-col selection:bg-[#000000] selection:text-[#ffffff]">
       <Navbar />
-      {orders.some(o=>o.paymentStatus==='review_required') && <p role="status" className="p-4 border bg-white">A payment was received after its stock reservation ended. Do not pay again. Contact the store with the order reference for fulfillment or refund review.</p>}
 
-      <ProfileHero 
-        user={user}
-        orders={orders}
-        paidOrders={paidOrders}
-        totalSpent={totalSpent}
-      />
+      {orders.some((o) => o.paymentStatus === 'review_required') && (
+        <div className="bg-[#fffbeb] border-b border-[#fde68a] px-6 py-3 text-center text-[13px] text-[#92400e]">
+          A payment was received after its stock reservation ended. Contact support with your order reference for fulfillment or refund review.
+        </div>
+      )}
 
-      <div className="profile-container">
-        <ProfileSidebar 
+      <ProfileHero user={user} orders={orders} paidOrders={paidOrders} totalSpent={totalSpent} />
+
+      <div className="flex-1 max-w-[1280px] w-full mx-auto px-6 py-10 flex flex-col md:flex-row gap-8 items-start">
+        <ProfileSidebar
           activeTab={activeTab}
           setActiveTab={setActiveTab}
           setSelectedOrder={setSelectedOrder}
@@ -389,63 +210,117 @@ export default function Profile() {
           handleLogout={handleLogout}
         />
 
-        {/* Main Content Area */}
-        <main className="profile-main">
-          
+        <main className="flex-1 w-full rounded-2xl bg-[#ffffff] border border-[#000000]/10 p-6 sm:p-8 min-h-[480px]">
           {activeTab === 'orders' ? (
             <div>
-              {error && <div style={{ color: 'red', marginBottom: '20px' }}>{error}</div>}
+              {error && (
+                <div className="p-4 rounded-xl bg-[#fef2f2] text-[#991b1b] text-[13px] border border-[#fecaca] mb-6">
+                  {error}
+                </div>
+              )}
 
               {orders.length === 0 ? (
-                <div className="profile-empty-state" style={{ padding: '60px 40px', background: '#fafafa', border: '1px solid #eaeaea', textAlign: 'center' }}>
-                  <p style={{ margin: '0 0 20px 0', color: '#666', fontSize: '16px' }}>You haven't placed any orders yet.</p>
-                  <Link to="/" style={{ display: 'inline-block', background: '#000', color: 'var(--brand-yellow)', padding: '12px 24px', textDecoration: 'none', fontWeight: 'bold', textTransform: 'uppercase' }}>Start Shopping</Link>
+                <div className="p-12 text-center rounded-2xl bg-[#f4f4f2] border border-dashed border-[#000000]/15 flex flex-col items-center justify-center gap-3">
+                  <div className="w-12 h-12 rounded-full bg-[#ffffff] border border-[#000000]/10 flex items-center justify-center text-lg font-semibold text-[#000000]">
+                    0
+                  </div>
+                  <h3 className="text-[22px] font-semibold tracking-[-0.02em] text-[#000000]">
+                    No orders placed yet
+                  </h3>
+                  <p className="text-[13px] text-[#525252] max-w-sm">
+                    Explore our current kit releases to find your club or national team match shirt.
+                  </p>
+                  <Link
+                    to="/shop"
+                    className="mt-2 h-11 px-7 rounded-[54px] bg-[#000000] hover:bg-[#222222] text-[#ffffff] inline-flex items-center justify-center text-[12px] font-semibold uppercase tracking-[0.08em] transition-colors"
+                  >
+                    Explore Kits →
+                  </Link>
                 </div>
               ) : selectedOrder ? (
-                <OrderDetail 
-                  selectedOrder={selectedOrder}
-                  setSelectedOrder={setSelectedOrder}
-                />
+                <OrderDetail selectedOrder={selectedOrder} setSelectedOrder={setSelectedOrder} />
               ) : (
-                <OrderHistory 
-                  searchQuery={searchQuery} setSearchQuery={setSearchQuery}
-                  filterStatus={filterStatus} setFilterStatus={setFilterStatus}
-                  filterTime={filterTime} setFilterTime={setFilterTime}
-                  filteredOrders={filteredOrders} paginatedOrders={paginatedOrders}
-                  page={page} setPage={setPage} totalPages={totalPages}
+                <OrderHistory
+                  searchQuery={searchQuery}
+                  setSearchQuery={setSearchQuery}
+                  filterStatus={filterStatus}
+                  setFilterStatus={setFilterStatus}
+                  filterTime={filterTime}
+                  setFilterTime={setFilterTime}
+                  filteredOrders={filteredOrders}
+                  paginatedOrders={paginatedOrders}
+                  page={page}
+                  setPage={setPage}
+                  totalPages={totalPages}
                   setSelectedOrder={setSelectedOrder}
                 />
               )}
             </div>
           ) : activeTab === 'track' ? (
-            <TrackOrder 
-              trackingRef={trackingRef} setTrackingRef={setTrackingRef}
-              trackingData={trackingData} trackingError={trackingError}
+            <TrackOrder
+              trackingRef={trackingRef}
+              setTrackingRef={setTrackingRef}
+              trackingData={trackingData}
+              trackingError={trackingError}
               fetchTracking={fetchTracking}
             />
           ) : (
-            <AccountSettings 
-              accountFormData={accountFormData} setAccountFormData={setAccountFormData}
-              accountMessage={accountMessage} accountError={accountError}
-              updatingAccount={updatingAccount} handleUpdateAccount={handleUpdateAccount}
+            <AccountSettings
+              accountFormData={accountFormData}
+              setAccountFormData={setAccountFormData}
+              accountMessage={accountMessage}
+              accountError={accountError}
+              updatingAccount={updatingAccount}
+              handleUpdateAccount={handleUpdateAccount}
             />
           )}
         </main>
       </div>
-      {logoutConfirmOpen && <Modal label="Confirm logout" className="profile-logout-dialog" onClose={() => {
-        if (!loggingOut) setLogoutConfirmOpen(false);
-      }}>
-        <div className="profile-logout-content">
-          <span>MEMBER SESSION / EXIT</span>
-          <h2>LEAVE YOUR ARCHIVE?</h2>
-          <p>You’ll be signed out of your KITVERSE account. Your orders and saved account details will remain available when you return.</p>
-          {logoutError && <p className="profile-logout-error" role="alert">{logoutError}</p>}
-          <div className="profile-logout-actions">
-            <button type="button" className="profile-logout-cancel" disabled={loggingOut} onClick={() => setLogoutConfirmOpen(false)}>STAY SIGNED IN</button>
-            <button type="button" className="profile-logout-confirm" disabled={loggingOut} onClick={confirmLogout}>{loggingOut ? 'SIGNING OUT…' : 'LOG OUT'}</button>
+
+      <Footer />
+
+      {logoutConfirmOpen && (
+        <Modal
+          label="Confirm logout"
+          className="w-[min(420px,92vw)] p-7 sm:p-8 text-center"
+          onClose={() => {
+            if (!loggingOut) setLogoutConfirmOpen(false);
+          }}
+        >
+          <span className="text-[11px] uppercase tracking-[0.14em] text-[#737373] font-semibold">
+            Member Session
+          </span>
+          <h2 className="text-[24px] font-semibold tracking-[-0.03em] text-[#000000] mt-1">
+            Sign out of Kitverse?
+          </h2>
+          <p className="text-[13px] text-[#525252] leading-relaxed mt-2 mb-5">
+            Your orders and saved addresses remain preserved for your next visit.
+          </p>
+          {logoutError && (
+            <div className="p-3 mb-4 rounded-xl bg-[#fef2f2] text-[#991b1b] text-[13px] border border-[#fecaca]">
+              {logoutError}
+            </div>
+          )}
+          <div className="flex gap-3">
+            <button
+              type="button"
+              disabled={loggingOut}
+              onClick={() => setLogoutConfirmOpen(false)}
+              className="flex-1 h-11 rounded-[54px] border border-[#000000]/20 text-[12px] font-semibold uppercase tracking-[0.06em] text-[#000000] hover:bg-[#f4f4f2] transition-colors cursor-pointer"
+            >
+              Stay Signed In
+            </button>
+            <button
+              type="button"
+              disabled={loggingOut}
+              onClick={confirmLogout}
+              className="flex-1 h-11 rounded-[54px] bg-[#000000] hover:bg-[#222222] text-[#ffffff] text-[12px] font-semibold uppercase tracking-[0.06em] transition-colors disabled:opacity-40 cursor-pointer"
+            >
+              {loggingOut ? 'Signing Out…' : 'Log Out'}
+            </button>
           </div>
-        </div>
-      </Modal>}
+        </Modal>
+      )}
     </div>
   );
 }

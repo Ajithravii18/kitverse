@@ -18,7 +18,19 @@ router.get('/admin/dashboard', requireAdmin, async (req, res, next) => {
       return vals.some(qty => qty > 0 && qty <= 5) || vals.every(qty => qty === 0);
     }).map(p => ({ slug: p.slug, name: p.name, stock: p.stock }));
     const paymentsToReview = await Order.countDocuments({ paymentStatus: 'review_required' });
-    res.json({ salesToday, pendingOrders, lowStockCount: lowStock.length, lowStockItems: lowStock.slice(0, 10), paymentsToReview });
+    const pendingPayments = await Order.countDocuments({ paymentStatus: 'pending', expiresAt: {$gt:new Date()} });
+    const unpaidCod = await Order.countDocuments({ paymentStatus: 'cod_pending' });
+    const shipped = await Order.countDocuments({ fulfilmentStatus:'shipped' });
+    const returnsRequested = await Order.countDocuments({'returns.status':'requested'});
+    const recentOrders = await Order.find().sort({createdAt:-1}).limit(30).lean();
+    const trend=[];
+    for(let i=6;i>=0;i--){
+      const day=new Date();day.setHours(0,0,0,0);day.setDate(day.getDate()-i);
+      const next=new Date(day);next.setDate(next.getDate()+1);
+      const dayOrders=recentOrders.filter(o=>new Date(o.createdAt)>=day&&new Date(o.createdAt)<next&&['paid','partially_refunded','refunded','cod_pending','review_required'].includes(o.paymentStatus));
+      trend.push({date:day.toISOString().slice(0,10),sales:dayOrders.reduce((sum,o)=>sum+o.total,0),orders:dayOrders.length});
+    }
+    res.json({ salesToday, pendingOrders, lowStockCount: lowStock.length, lowStockItems: lowStock.slice(0,10), paymentsToReview, pendingPayments, unpaidCod, shipped, returnsRequested, trend });
   } catch (err) { next(err); }
 });
 

@@ -1,112 +1,151 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import Navbar from '../Navbar.jsx';
+import Footer from '../Footer.jsx';
 import { money } from '../../format.js';
 
-export default function Confirmation({
-  confirmation,
-  submitting,
-  retryPaymentVerification
-}) {
-  const paymentVerified = ['paid', 'partially_refunded', 'refunded'].includes(confirmation.paymentStatus);
+export default function Confirmation({ confirmation, submitting, retryPaymentVerification }) {
+  const isCod = confirmation.paymentMethod === 'cod' || confirmation.paymentStatus === 'cod_pending';
+  const paymentVerified = isCod || ['paid', 'partially_refunded', 'refunded'].includes(confirmation.paymentStatus);
   const paymentReview = confirmation.paymentStatus === 'review_required';
   const verificationPending = confirmation.status === 'verification_pending';
-  
+
   return (
-    <div className="min-h-screen bg-surface flex flex-col font-sans">
+    <div className="min-h-screen bg-[#f4f4f2] text-[#000000] flex flex-col selection:bg-[#000000] selection:text-[#ffffff]">
       <Navbar />
 
-      <main className="flex-1 w-full px-margin md:px-margin-desktop py-space-xl grid grid-cols-1 lg:grid-cols-12 gap-gutter-desktop items-start">
-        <section className="lg:col-span-7 flex flex-col pt-space-lg">
-          <div className="flex flex-col gap-2 mb-space-lg">
-            <span className={`font-label-technical text-[10px] tracking-widest uppercase inline-block px-2 py-1 self-start ${paymentVerified ? 'bg-primary-container text-on-primary-fixed' : verificationPending ? 'bg-surface-container text-on-surface' : 'bg-surface-container text-on-surface'}`}>
-              {paymentReview ? 'PAYMENT RECEIVED / REVIEW REQUIRED' : paymentVerified ? 'PAYMENT VERIFIED' : verificationPending ? 'PAYMENT RECEIVED / VERIFYING' : 'SECURE PAYMENT / CHECKING'}
-            </span>
-            <div className="w-16 h-16 mt-space-md mb-space-sm rounded-full border-2 flex items-center justify-center flex-shrink-0" style={{ borderColor: paymentVerified ? '#000' : '#888' }}>
-              <span className="material-symbols-outlined text-[32px]" style={{ color: paymentVerified ? '#000' : '#888' }}>
-                {paymentVerified ? 'check' : 'pending'}
-              </span>
-            </div>
-            <h1 className="font-display-md text-display-md uppercase text-on-surface mt-2 leading-none">
-              {paymentReview ? <>PAYMENT<br/>UNDER REVIEW.</> : paymentVerified ? <>PAYMENT VERIFIED</> : verificationPending ? <>PAYMENT<br/>RECEIVED.</> : <>VERIFYING<br/>PAYMENT.</>}
-            </h1>
+      <main className="flex-1 max-w-[1160px] w-full mx-auto px-6 py-12 md:py-16 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        {/* Status Column */}
+        <section className="lg:col-span-7 flex flex-col gap-5">
+          <span className="inline-flex self-start items-center px-3 py-1 rounded-full bg-[#ffffff] border border-[#000000]/10 text-[11px] uppercase tracking-[0.14em] text-[#3f3f46] font-semibold">
+            {paymentReview
+              ? 'Payment Received · Review Required'
+              : paymentVerified
+                ? 'Payment Verified & Confirmed'
+                : verificationPending
+                  ? 'Gateway Confirmation'
+                  : 'Verifying Transaction'}
+          </span>
+
+          <div className="w-14 h-14 rounded-full bg-[#000000] text-[#ffffff] flex items-center justify-center text-2xl font-semibold">
+            {paymentVerified ? '✓' : '⧗'}
           </div>
-          
-          <p className="font-body-md text-body-md text-on-surface-variant max-w-md uppercase leading-relaxed mb-space-lg">
-            {paymentReview ? 'PAYMENT WAS RECEIVED AFTER YOUR RESERVATION ENDED. DO NOT PAY AGAIN. CONTACT THE STORE WITH YOUR ORDER REFERENCE FOR FULFILLMENT OR REFUND REVIEW.' : paymentVerified
-              ? 'YOUR PAYMENT IS CONFIRMED. YOUR ORDER IS NOW IN THE KITVERSE ARCHIVE PROCESSING QUEUE.'
-              : verificationPending
-                ? 'YOUR PAYMENT PROVIDER RETURNED A SUCCESS RESPONSE, BUT CONFIRMATION IS TAKING LONGER THAN EXPECTED. DO NOT PAY AGAIN; CHECK THE STATUS BELOW.'
-                : 'WE ARE SECURELY CONFIRMING YOUR PAYMENT WITH THE GATEWAY. KEEP THIS PAGE OPEN FOR YOUR ORDER RECEIPT.'}
+
+          <h1 className="text-[36px] sm:text-[46px] font-semibold tracking-[-0.04em] leading-[1.02] text-[#000000]">
+            {paymentReview
+              ? 'Payment under review'
+              : paymentVerified
+                ? 'Order confirmed & in production'
+                : 'Verifying payment status'}
+          </h1>
+
+          <p className="text-[15px] text-[#525252] leading-relaxed max-w-xl">
+            {paymentReview
+              ? 'Payment was received after your reservation ended. Do not pay again. Contact our support team with your order reference for fulfillment or refund review.'
+              : paymentVerified
+                ? 'Thank you for your order. Your matchday apparel is reserved and being prepared for dispatch. Tracking updates will arrive by email.'
+                : verificationPending
+                  ? 'Your payment provider returned a successful response, but confirmation is taking slightly longer than expected. Do not pay again; retry below.'
+                  : 'We are securely confirming your transaction with Razorpay. Please keep this window open for your receipt.'}
           </p>
-          
+
           {verificationPending && (
-            <button type="button" disabled={submitting} onClick={retryPaymentVerification} className="self-start bg-black text-white px-space-lg py-3 font-label-mono-bold text-[12px] tracking-widest uppercase hover:bg-black/80 transition-colors">
-              {submitting ? 'CHECKING PAYMENT...' : 'RETRY PAYMENT CHECK'}
+            <button
+              type="button"
+              disabled={submitting}
+              onClick={retryPaymentVerification}
+              className="self-start h-12 px-7 rounded-[54px] bg-[#000000] hover:bg-[#222222] text-[#ffffff] text-[12px] font-semibold uppercase tracking-[0.08em] transition-colors cursor-pointer disabled:opacity-40"
+            >
+              {submitting ? 'Checking Payment…' : 'Retry Payment Check →'}
             </button>
           )}
-          
+
           {confirmation.error && (
-            <p className="mt-space-md font-label-mono-bold text-[12px] text-error bg-error-container p-3 border border-error uppercase">
+            <div className="p-4 rounded-xl bg-[#fef2f2] border border-[#fecaca] text-[#991b1b] text-[13px]">
               {confirmation.error}
-            </p>
+            </div>
           )}
+
+          <div className="rounded-2xl bg-[#ffffff] border border-[#000000]/10 p-6 max-w-xl mt-2">
+            <span className="text-[11px] uppercase tracking-[0.14em] text-[#737373] font-semibold block mb-1.5">
+              Need Assistance?
+            </span>
+            <p className="text-[13px] text-[#525252] leading-relaxed">
+              Questions about sizing, custom namesets, or dispatch times? Check your account dashboard or reach our team at support@kitverse.com.
+            </p>
+          </div>
         </section>
-        
-        <aside className="lg:col-span-5 bg-surface-container-low border border-black/10 p-space-xl flex flex-col gap-space-lg">
-          <div className="flex justify-between items-end border-b border-black/10 pb-space-sm">
-            <span className="font-headline-sm text-[16px] uppercase text-on-surface">YOUR RECEIPT</span>
-            <span className="font-label-technical text-label-technical tracking-widest uppercase text-on-surface-variant">KV / 01</span>
+
+        {/* Receipt Column */}
+        <aside className="lg:col-span-5 rounded-2xl bg-[#ffffff] border border-[#000000]/10 overflow-hidden shadow-sm">
+          <div className="bg-[#000000] px-6 py-5 text-[#ffffff] flex items-center justify-between">
+            <span className="text-[18px] font-semibold tracking-[-0.02em]">Matchday Receipt</span>
+            <span className="text-[11px] uppercase tracking-[0.12em] text-[#a3a3a3]">Official</span>
           </div>
-          
-          <div className="flex flex-col gap-1">
-            <span className="font-label-technical text-[9px] tracking-widest uppercase text-on-surface-variant">ORDER REFERENCE</span>
-            <strong className="font-label-mono-bold text-[16px] uppercase text-on-surface">{confirmation.orderRef}</strong>
-          </div>
-          
-          <dl className="flex flex-col gap-space-sm border-t border-black/5 pt-space-sm">
-            <div className="flex justify-between py-2 border-b border-black/5">
-              <dt className="font-label-technical text-[10px] tracking-widest uppercase text-on-surface-variant">PAYMENT STATUS</dt>
-              <dd className="font-label-mono-bold text-[12px] uppercase text-on-surface">{paymentReview ? 'REVIEW REQUIRED' : paymentVerified ? 'VERIFIED' : verificationPending ? 'CONFIRMATION PENDING' : 'VERIFYING'}</dd>
+
+          <div className="p-6 flex flex-col gap-4">
+            <div className="pb-4 border-b border-[#000000]/10">
+              <span className="text-[11px] uppercase tracking-[0.12em] text-[#737373] font-semibold block">
+                Order Reference
+              </span>
+              <strong className="text-[20px] font-semibold text-[#000000] tabular-nums mt-0.5 block">
+                {confirmation.orderRef}
+              </strong>
             </div>
-            <div className="flex justify-between py-2 border-b border-black/5">
-              <dt className="font-label-technical text-[10px] tracking-widest uppercase text-on-surface-variant">TRANSACTION</dt>
-              <dd className="font-label-mono-bold text-[12px] uppercase text-on-surface">{confirmation.paymentId || 'AWAITING GATEWAY RECEIPT'}</dd>
-            </div>
-            <div className="flex justify-between py-2 border-b border-black/5">
-              <dt className="font-label-technical text-[10px] tracking-widest uppercase text-on-surface-variant">ORDER TOTAL</dt>
-              <dd className="font-price-currency text-[14px] text-on-surface font-bold">{money(confirmation.total)}</dd>
-            </div>
-            {paymentVerified && (
-              <div className="flex justify-between py-2 border-b border-black/5">
-                <dt className="font-label-technical text-[10px] tracking-widest uppercase text-on-surface-variant">CONFIRMED</dt>
-                <dd className="font-label-mono-bold text-[12px] uppercase text-on-surface">
-                  {new Date(confirmation.confirmedAt).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}
-                </dd>
+
+            <div className="flex flex-col gap-3 text-[13px]">
+              <div className="flex justify-between items-center py-1.5 border-b border-[#000000]/[0.06]">
+                <span className="text-[#525252]">Payment Status</span>
+                <span className="font-semibold text-[#000000]">
+                  {paymentReview ? 'Review Required' : paymentVerified ? 'Paid & Confirmed' : 'Pending'}
+                </span>
               </div>
-            )}
-          </dl>
-          
-          <p className="font-label-technical text-[9px] tracking-widest uppercase text-on-surface-variant leading-relaxed">
-            KEEP YOUR ORDER REFERENCE FOR SUPPORT AND ORDER UPDATES.
-          </p>
-          
-          <div className="flex flex-col sm:flex-row gap-space-sm mt-space-sm">
-            {paymentVerified && (
-              <Link to="/profile" className="flex-1 bg-black text-white py-3 text-center font-label-mono-bold text-[12px] tracking-widest uppercase hover:bg-black/80 transition-colors flex justify-center items-center gap-1">
-                VIEW ORDERS <span className="material-symbols-outlined text-[14px]">arrow_outward</span>
+
+              <div className="flex justify-between items-center py-1.5 border-b border-[#000000]/[0.06]">
+                <span className="text-[#525252]">Gateway Ref</span>
+                <span className="font-medium text-[#000000] truncate max-w-[180px] tabular-nums">
+                  {confirmation.paymentId || 'Online Gateway'}
+                </span>
+              </div>
+
+              <div className="flex justify-between items-center py-1.5 border-b border-[#000000]/[0.06]">
+                <span className="text-[#525252]">Total Amount</span>
+                <span className="text-[22px] font-semibold text-[#000000] tabular-nums">
+                  {money(confirmation.total)}
+                </span>
+              </div>
+
+              {confirmation.confirmedAt && (
+                <div className="flex justify-between items-center py-1.5 border-b border-[#000000]/[0.06]">
+                  <span className="text-[#525252]">Confirmed At</span>
+                  <span className="text-[#525252] tabular-nums">
+                    {new Date(confirmation.confirmedAt).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}
+                  </span>
+                </div>
+              )}
+            </div>
+
+            <div className="flex flex-col sm:flex-row gap-3 pt-3">
+              {paymentVerified && (
+                <Link
+                  to="/profile"
+                  className="flex-1 h-11 rounded-[54px] bg-[#000000] hover:bg-[#222222] text-[#ffffff] flex items-center justify-center text-[12px] font-semibold uppercase tracking-[0.08em] transition-colors"
+                >
+                  View in Account →
+                </Link>
+              )}
+              <Link
+                to="/shop"
+                className="flex-1 h-11 rounded-[54px] border border-[#000000]/20 hover:bg-[#f4f4f2] text-[#000000] flex items-center justify-center text-[12px] font-semibold uppercase tracking-[0.08em] transition-colors"
+              >
+                Back to Shop
               </Link>
-            )}
-            <Link to="/shop" className="flex-1 bg-surface border border-black py-3 text-center font-label-mono-bold text-[12px] tracking-widest uppercase hover:bg-surface-container transition-colors flex justify-center items-center gap-1 text-on-surface">
-              CONTINUE SHOPPING <span className="material-symbols-outlined text-[14px]">arrow_forward</span>
-            </Link>
+            </div>
           </div>
         </aside>
       </main>
-      <footer className="w-full px-margin md:px-margin-desktop h-16 border-t border-black/10 flex items-center justify-between bg-surface font-label-technical text-[9px] tracking-widest uppercase text-on-surface-variant mt-auto">
-        <span>+ KITVERSE / EST. 2024</span>
-        <span>MADE FOR THE LOVE OF THE GAME</span>
-      </footer>
+
+      <Footer />
     </div>
   );
 }

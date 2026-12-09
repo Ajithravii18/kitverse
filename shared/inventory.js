@@ -6,15 +6,18 @@ export function stockFor(product, size) {
 export function inStock(product) {
   return sizes.some(size => stockFor(product, size) > 0);
 }
-export function addItem(cart, product, size) {
+export function addItem(cart, product, size, quantity = 1) {
+  if (!Number.isSafeInteger(quantity) || quantity < 1) {
+    throw new Error('Quantity must be at least 1.');
+  }
   const key = `${product.slug}:${size}`;
   const current = cart.find(item => item.key === key);
-  if ((current?.qty || 0) >= stockFor(product, size)) {
+  if ((current?.qty || 0) + quantity > stockFor(product, size)) {
     throw new Error('No more stock is available in this size.');
   }
   return current
-    ? cart.map(item => item.key === key ? { ...item, qty: item.qty + 1 } : item)
-    : [...cart, { key, slug: product.slug, name: product.name, quality: product.quality, size, price: product.price, qty: 1, image: product.image }];
+    ? cart.map(item => item.key === key ? { ...item, qty: item.qty + quantity } : item)
+    : [...cart, { key, slug: product.slug, name: product.name, quality: product.quality, size, price: product.price, qty: quantity, image: product.image }];
 }
 export function changeQuantity(cart, key, delta, products) {
   if (delta !== 1 && delta !== -1) throw new Error('Quantity must change by one.');

@@ -1,20 +1,20 @@
-import {useState, useEffect} from 'react';
-import {sizes} from '../../../shared/catalog.js';
-import {stockFor} from '../../../shared/inventory.js';
-import {money} from '../format.js';
+import { useState, useEffect } from 'react';
+import { sizes } from '../../../shared/catalog.js';
+import { stockFor } from '../../../shared/inventory.js';
+import { money } from '../format.js';
 import Modal from './Modal.jsx';
 import ProductImage from './ProductImage.jsx';
-import './ProductDetailModal.css';
 
 const productTypeLabels = {
-  jersey: 'JERSEY',
-  shorts: 'SHORTS',
-  'track-pants': 'TRACK PANTS',
-  'collar-tshirt': 'COLLAR TEE',
+  jersey: 'Jersey',
+  shorts: 'Shorts',
+  'track-pants': 'Track Pants',
+  'collar-tshirt': 'Collar Tee',
 };
 
-export default function ProductDetailModal({product, products = [], onSelectRelated, onClose, onAdd, demo, cart}) {
+export default function ProductDetailModal({ product, products = [], onSelectRelated, onClose, onAdd, demo, cart }) {
   const [selectedSize, setSelectedSize] = useState('');
+  const [quantity, setQuantity] = useState(1);
   const [showSizeGuide, setShowSizeGuide] = useState(false);
   const [activeIdx, setActiveIdx] = useState(0);
   const [zoomed, setZoomed] = useState(false);
@@ -24,22 +24,25 @@ export default function ProductDetailModal({product, products = [], onSelectRela
 
   useEffect(() => {
     fetch('/api/content?keys=shipping-info,returns-info,size-guide')
-      .then(r => r.json())
-      .then(data => setCms(data.content || {}))
+      .then((r) => r.json())
+      .then((data) => setCms(data.content || {}))
       .catch(() => {});
   }, []);
 
   useEffect(() => {
     setActiveIdx(0);
     setSelectedSize('');
+    setQuantity(1);
     setZoomed(false);
     setError('');
   }, [product?.slug]);
 
-  const images = product.images?.length ? product.images : [{url: product.image, label: 'Product photo'}];
+  const images = product.images?.length ? product.images : [{ url: product.image, label: 'Product photo' }];
   const productType = product.productType || 'jersey';
   const availableStock = Object.values(product.stock || {}).reduce((total, quantity) => total + quantity, 0);
-  const remaining = size => Math.max(0, stockFor(product, size) - (cart.find(item => item.slug === product.slug && item.size === size)?.qty || 0));
+  const remaining = (size) =>
+    Math.max(0, stockFor(product, size) - (cart.find((item) => item.slug === product.slug && item.size === size)?.qty || 0));
+  const maxQty = selectedSize ? remaining(selectedSize) : 0;
 
   const updateZoomOrigin = (e) => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -51,119 +54,319 @@ export default function ProductDetailModal({product, products = [], onSelectRela
     setZoomOrigin(`${x}% ${y}%`);
   };
 
-  return <Modal label={product.name} className="product-modal-dialog" onClose={onClose}>
-    <div className="w-full max-w-[1200px] bg-background text-foreground flex flex-col md:flex-row overflow-hidden relative">
-      <div className="detail-modal-utility"><span>KITVERSE / PRODUCT DOSSIER</span><span>{demo ? 'PREVIEW EDITION' : 'LIVE ARCHIVE'}</span></div>
-      <div className="detail-layout">
-        <div className="w-full md:w-1/2 relative bg-card flex flex-col border-r border-border min-h-[400px]">
-          <div className="detail-gallery-index"><span>SPECIMEN / {productTypeLabels[productType] || 'APPAREL'}</span><span>{String(activeIdx + 1).padStart(2, '0')} / {String(images.length).padStart(2, '0')}</span></div>
-          <button type="button" className="detail-zoom-stage" aria-label={zoomed ? 'Zoom out' : 'Zoom product photo'}
-            aria-pressed={zoomed}
-            style={{ touchAction: zoomed ? 'none' : 'auto' }}
-            onClick={(e) => { if (!zoomed) updateZoomOrigin(e); setZoomed(!zoomed); }}
-            onMouseMove={(e) => { if (zoomed) updateZoomOrigin(e); }}
-            onTouchMove={(e) => { if (zoomed) updateZoomOrigin(e); }}
-          >
-            <ProductImage src={images[Math.min(activeIdx, Math.max(0, images.length - 1))]?.url} alt={`${product.name} — ${images[Math.min(activeIdx, Math.max(0, images.length - 1))].label}`}
-              className="detail-zoom-img" style={{ transform: zoomed ? 'scale(2.2)' : 'scale(1)', transformOrigin: zoomOrigin }} />
-            <span className="detail-zoom-hint">{zoomed ? 'TAP TO RESET ZOOM' : 'TAP IMAGE TO INSPECT'}</span>
-          </button>
-          {images.length > 1 && <div className="detail-thumbs-rail" role="group" aria-label="Product photographs">
-            {images.map((image, index) => <button type="button" key={image.url + index} className={`detail-thumb-btn ${activeIdx === index ? 'active' : ''}`}
-              aria-label={`View ${image.label}`} aria-pressed={activeIdx === index} onClick={() => {setActiveIdx(index); setZoomed(false);}}>
-              <ProductImage src={image.url} alt="" className="thumb-img-frame" />
-            </button>)}
-          </div>}
+  const related = [
+    ...products.filter((p) => p.team === product.team && p.slug !== product.slug),
+    ...products.filter((p) => p.category === product.category && p.team !== product.team && p.slug !== product.slug),
+  ].slice(0, 8);
+
+  return (
+    <Modal label={product.name} className="w-[min(1040px,94vw)]" onClose={onClose}>
+      <div className="bg-[#ffffff] text-[#000000]">
+        {/* Top Utility Strip */}
+        <div className="flex items-center justify-between px-6 py-3.5 border-b border-[#000000]/10 text-[11px] uppercase tracking-[0.14em] text-[#525252] font-semibold pr-14">
+          <span>Kitverse · Product Dossier</span>
+          <span>{demo ? 'Preview Edition' : 'Live Archive'}</span>
         </div>
-        <div className="w-full md:w-1/2 flex flex-col p-6 md:p-12">
-          <div className="flex gap-2 font-label-technical text-[10px] uppercase mb-2"><span className="detail-cat-pill">{product.category === 'national' ? 'NATIONAL TEAM' : product.category === 'club' ? 'CLUB TEAM' : productTypeLabels[productType] || 'APPAREL'}</span><span className="detail-team-pill">{product.team || 'KITVERSE ARCHIVE'}</span></div>
-          <h2 className="font-headline-md text-[clamp(44px,6vw,72px)] uppercase leading-[0.9] tracking-tight mb-2 mt-4">{product.name}</h2>
-          <div className="detail-price-box"><span className="font-price-currency text-xl font-bold block mb-4 border-b border-border pb-4">{money(product.price)}</span><span className="detail-tax-note">{demo ? 'Sample price / preview inventory' : 'Current listed price / checkout available'}</span></div>
-          <div className="grid grid-cols-3 gap-4 border-b border-border pb-6 mb-6 font-label-technical text-[11px] uppercase tracking-wider text-foreground/60">
-            <div><span>EDITION</span><strong>{product.season || 'ARCHIVE'}</strong></div>
-            <div><span>QUALITY</span><strong>{product.quality || productTypeLabels[productType] || 'STANDARD'}</strong></div>
-            <div><span>IN STOCK</span><strong>{availableStock} UNITS</strong></div>
-          </div>
-          <p className="detail-note">{product.quality === 'First copy + shorts' ? 'A coordinated jersey and shorts set.' : productType === 'jersey' ? 'A football shirt selected from the KITVERSE archive.' : `An archive ${productTypeLabels[productType]?.toLowerCase() || 'apparel'} piece.`} Choose an available size to add it to your cart.</p>
-          <form className="detail-form" onSubmit={event => {
-            event.preventDefault();
-            if (!selectedSize || remaining(selectedSize) < 1) {setError('Choose an available size.'); return;}
-            try {onAdd(product, selectedSize);} catch (error) {setError(error.message);}
-          }}>
-            <fieldset className="mt-6 mb-4"><legend className="font-label-technical text-[11px] mb-3">CHOOSE YOUR SIZE</legend>
-              <div className="grid grid-cols-3 gap-2">{sizes.map(size => <button key={size} type="button"
-                className={`size-chip border border-border py-3 px-2 flex flex-col items-center justify-center font-label-mono-bold hover:border-foreground transition-colors ${selectedSize === size ? 'bg-foreground text-background' : 'bg-transparent text-foreground'}`} disabled={remaining(size) < 1}
-                aria-pressed={selectedSize === size} onClick={() => {setSelectedSize(size); setError('');}}>
-                <span className="chip-name">{size}</span>
-                {remaining(size) === 0 ? <span className="chip-status">SOLD OUT</span> : remaining(size) < 5 && <span className="chip-status">{remaining(size)} LEFT</span>}
-              </button>)}</div>
-            </fieldset>
-            <div className="detail-form-tools">
-              <span>SIZE RUN / S—XXL</span>
-              <button type="button" className="detail-size-chart-btn" onClick={() => setShowSizeGuide(true)}>SIZING GUIDE ↗</button>
+
+        <div className="grid grid-cols-1 md:grid-cols-2">
+          {/* Left: Studio Vitrine Image Stage */}
+          <div className="bg-[#f7f7f5] p-6 sm:p-8 flex flex-col justify-between border-b md:border-b-0 md:border-r border-[#000000]/10">
+            <div className="flex items-center justify-between text-[11px] uppercase tracking-[0.12em] text-[#737373] font-semibold mb-4">
+              <span>{productTypeLabels[productType] || 'Apparel'}</span>
+              <span className="tabular-nums">
+                {String(activeIdx + 1).padStart(2, '0')} / {String(images.length).padStart(2, '0')}
+              </span>
             </div>
-            {demo && <p className="detail-demo-note">Preview stock only. Orders are not enabled in preview mode.</p>}
-            {error && <p className="detail-form-error" role="alert">{error}</p>}
-            <button className="w-full rounded-full bg-black text-white py-4 font-label-mono-bold text-[14px] uppercase mt-8 hover:bg-neutral-800 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed shadow-sm active:scale-[0.98] cursor-pointer" type="submit" disabled={!selectedSize || remaining(selectedSize) < 1}>ADD TO CART <span>+</span></button>
-            
-            {cms && (cms['shipping-info']?.isActive !== false || cms['returns-info']?.isActive !== false) && (
-              <div className="mt-8 flex flex-col gap-2 border-t pt-6">
-                {cms['shipping-info']?.isActive !== false && cms['shipping-info']?.title && (
-                  <details className="group border-b pb-4 cursor-pointer">
-                    <summary className="font-label-technical tracking-widest text-[11px] uppercase text-black font-bold flex justify-between items-center list-none outline-none">
-                      {cms['shipping-info'].title}
-                      <span className="material-symbols-outlined text-[16px] group-open:rotate-180 transition-transform">keyboard_arrow_down</span>
-                    </summary>
-                    <p className="mt-3 font-body-sm text-[13px] leading-relaxed text-black/80">{cms['shipping-info'].content}</p>
-                  </details>
-                )}
-                
-                {cms['returns-info']?.isActive !== false && cms['returns-info']?.title && (
-                  <details className="group border-b pb-4 cursor-pointer">
-                    <summary className="font-label-technical tracking-widest text-[11px] uppercase text-black font-bold flex justify-between items-center list-none outline-none">
-                      {cms['returns-info'].title}
-                      <span className="material-symbols-outlined text-[16px] group-open:rotate-180 transition-transform">keyboard_arrow_down</span>
-                    </summary>
-                    <p className="mt-3 font-body-sm text-[13px] leading-relaxed text-black/80">{cms['returns-info'].content}</p>
-                  </details>
-                )}
+
+            <button
+              type="button"
+              className="relative aspect-square w-full rounded-2xl bg-gradient-to-b from-[#ffffff] to-[#efefec] border border-[#000000]/[0.06] overflow-hidden flex items-center justify-center p-6 cursor-zoom-in"
+              aria-label={zoomed ? 'Zoom out' : 'Zoom product photo'}
+              aria-pressed={zoomed}
+              style={{ touchAction: zoomed ? 'none' : 'auto' }}
+              onClick={(e) => {
+                if (!zoomed) updateZoomOrigin(e);
+                setZoomed(!zoomed);
+              }}
+              onMouseMove={(e) => {
+                if (zoomed) updateZoomOrigin(e);
+              }}
+              onTouchMove={(e) => {
+                if (zoomed) updateZoomOrigin(e);
+              }}
+            >
+              <ProductImage
+                src={images[Math.min(activeIdx, Math.max(0, images.length - 1))]?.url}
+                alt={`${product.name} — ${images[Math.min(activeIdx, Math.max(0, images.length - 1))].label}`}
+                className="w-full h-full object-contain mix-blend-multiply transition-transform duration-300"
+                style={{ transform: zoomed ? 'scale(2.2)' : 'scale(1)', transformOrigin: zoomOrigin }}
+              />
+              <span className="absolute bottom-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-[#ffffff]/90 border border-[#000000]/10 text-[10px] uppercase tracking-[0.12em] font-semibold text-[#525252]">
+                {zoomed ? 'Tap to reset' : 'Tap to inspect'}
+              </span>
+            </button>
+
+            {images.length > 1 && (
+              <div className="flex items-center gap-2.5 mt-4 overflow-x-auto pb-1" role="group" aria-label="Product photographs">
+                {images.map((image, index) => (
+                  <button
+                    type="button"
+                    key={image.url + index}
+                    className={`w-16 h-16 rounded-xl p-1.5 bg-[#ffffff] border transition-all shrink-0 cursor-pointer ${
+                      activeIdx === index ? 'border-[#000000] ring-1 ring-[#000000]' : 'border-[#000000]/10 opacity-70 hover:opacity-100'
+                    }`}
+                    aria-label={`View ${image.label}`}
+                    aria-pressed={activeIdx === index}
+                    onClick={() => {
+                      setActiveIdx(index);
+                      setZoomed(false);
+                    }}
+                  >
+                    <ProductImage src={image.url} alt="" className="w-full h-full object-contain mix-blend-multiply" />
+                  </button>
+                ))}
               </div>
             )}
+          </div>
 
-          </form>
-        </div>
-      </div>
-    </div>
+          {/* Right: Details & Size Selector */}
+          <div className="p-6 sm:p-8 md:p-10 flex flex-col">
+            <div className="flex flex-wrap items-center gap-2 mb-3">
+              <span className="px-3 py-1 rounded-full bg-[#f4f4f2] border border-[#000000]/[0.08] text-[10px] uppercase tracking-[0.12em] font-semibold text-[#3f3f46]">
+                {product.category === 'national' ? 'National Team' : product.category === 'club' ? 'Club Team' : productTypeLabels[productType] || 'Apparel'}
+              </span>
+              <span className="px-3 py-1 rounded-full bg-[#ffffff] border border-[#000000]/[0.1] text-[10px] uppercase tracking-[0.12em] font-semibold text-[#525252]">
+                {product.team || 'Kitverse Archive'}
+              </span>
+            </div>
 
-    {products && products.length > 0 && (
-      <div className="related-products-section">
-        <h3>MORE FROM THE ARCHIVE</h3>
-        <div className="related-products-rail">
-          {[...products.filter(p => p.team === product.team && p.slug !== product.slug), ...products.filter(p => p.category === product.category && p.team !== product.team && p.slug !== product.slug)].slice(0, 10).map(p => (
-            <button
-              key={p.slug}
-              className="detail-related-card"
-              type="button"
-              onClick={() => onSelectRelated && onSelectRelated(p)}
+            <h2 className="text-[28px] sm:text-[36px] font-semibold tracking-[-0.04em] leading-[1.05] text-[#000000]">
+              {product.name}
+            </h2>
+
+            <div className="flex items-baseline justify-between gap-4 mt-4 pb-5 border-b border-[#000000]/10">
+              <span className="text-[24px] font-semibold tracking-[-0.03em] text-[#000000] tabular-nums">
+                {money(product.price)}
+              </span>
+              <span className="text-[12px] text-[#737373]">
+                {demo ? 'Sample preview inventory' : 'Incl. taxes · Express dispatch'}
+              </span>
+            </div>
+
+            <div className="grid grid-cols-3 gap-4 py-4 border-b border-[#000000]/10 text-[12px]">
+              <div>
+                <span className="block text-[10px] uppercase tracking-[0.12em] text-[#737373] font-semibold">Edition</span>
+                <strong className="text-[#000000] font-semibold mt-0.5 block">{product.season || 'Archive'}</strong>
+              </div>
+              <div>
+                <span className="block text-[10px] uppercase tracking-[0.12em] text-[#737373] font-semibold">Quality</span>
+                <strong className="text-[#000000] font-semibold mt-0.5 block">{product.quality || productTypeLabels[productType] || 'Standard'}</strong>
+              </div>
+              <div>
+                <span className="block text-[10px] uppercase tracking-[0.12em] text-[#737373] font-semibold">In Stock</span>
+                <strong className="text-[#000000] font-semibold mt-0.5 block tabular-nums">{availableStock} units</strong>
+              </div>
+            </div>
+
+            <p className="text-[14px] text-[#525252] leading-relaxed mt-4">
+              {product.quality === 'First copy + shorts'
+                ? 'A coordinated jersey and shorts set.'
+                : productType === 'jersey'
+                  ? 'A football shirt selected from the KITVERSE archive.'
+                  : `An archive ${productTypeLabels[productType]?.toLowerCase() || 'apparel'} piece.`}{' '}
+              Choose an available size to add it to your bag.
+            </p>
+
+            <form
+              className="mt-6 flex flex-col flex-1"
+              onSubmit={(event) => {
+                event.preventDefault();
+                if (!selectedSize || maxQty < 1) {
+                  setError('Choose an available size.');
+                  return;
+                }
+                const qtyToAdd = Math.min(quantity, maxQty);
+                try {
+                  onAdd(product, selectedSize, qtyToAdd);
+                } catch (err) {
+                  setError(err.message);
+                }
+              }}
             >
-              <div className="detail-related-image">
-                <ProductImage src={p.image} alt={p.name} />
+              <fieldset>
+                <div className="flex items-center justify-between mb-3">
+                  <legend className="text-[11px] uppercase tracking-[0.14em] text-[#525252] font-semibold">
+                    Choose Size
+                  </legend>
+                  <button
+                    type="button"
+                    className="text-[12px] font-medium text-[#000000] underline underline-offset-4 hover:text-[#525252] cursor-pointer"
+                    onClick={() => setShowSizeGuide(true)}
+                  >
+                    Sizing Guide ↗
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-5 gap-2">
+                  {sizes.map((size) => {
+                    const left = remaining(size);
+                    const active = selectedSize === size;
+                    return (
+                      <button
+                        key={size}
+                        type="button"
+                        disabled={left < 1}
+                        aria-pressed={active}
+                        onClick={() => {
+                          setSelectedSize(size);
+                          setQuantity(1);
+                          setError('');
+                        }}
+                        className={`rounded-xl border py-2.5 px-1 flex flex-col items-center justify-center transition-all cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed ${
+                          active
+                            ? 'bg-[#000000] text-[#ffffff] border-[#000000]'
+                            : 'bg-[#ffffff] text-[#000000] border-[#000000]/15 hover:border-[#000000]'
+                        }`}
+                      >
+                        <span className="text-[13px] font-semibold">{size}</span>
+                        {left === 0 ? (
+                          <span className="text-[9px] uppercase tracking-wider opacity-70 mt-0.5">Out</span>
+                        ) : (
+                          left < 5 && <span className="text-[9px] uppercase tracking-wider opacity-70 mt-0.5">{left} left</span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              </fieldset>
+
+              <div className="mt-5 flex items-center justify-between gap-4">
+                <div>
+                  <span className="block text-[11px] uppercase tracking-[0.14em] text-[#525252] font-semibold">
+                    Quantity
+                  </span>
+                  {selectedSize && maxQty > 0 && (
+                    <span className="text-[11px] text-[#737373] tabular-nums">
+                      {maxQty} available in {selectedSize}
+                    </span>
+                  )}
+                </div>
+
+                <div className="inline-flex items-center rounded-xl border border-[#000000]/15 bg-[#ffffff] h-11">
+                  <button
+                    type="button"
+                    aria-label="Decrease quantity"
+                    disabled={!selectedSize || maxQty < 1 || quantity <= 1}
+                    onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                    className="w-10 h-full flex items-center justify-center text-[16px] font-medium text-[#000000] hover:bg-[#f4f4f2] rounded-l-xl transition-colors disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
+                  >
+                    −
+                  </button>
+                  <span
+                    className="w-10 text-center text-[13px] font-semibold text-[#000000] tabular-nums select-none"
+                    aria-live="polite"
+                  >
+                    {selectedSize ? Math.min(quantity, Math.max(1, maxQty)) : 1}
+                  </span>
+                  <button
+                    type="button"
+                    aria-label="Increase quantity"
+                    disabled={!selectedSize || maxQty < 1 || quantity >= maxQty}
+                    onClick={() => setQuantity((q) => Math.min(maxQty, q + 1))}
+                    className="w-10 h-full flex items-center justify-center text-[16px] font-medium text-[#000000] hover:bg-[#f4f4f2] rounded-r-xl transition-colors disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
+                  >
+                    +
+                  </button>
+                </div>
               </div>
-              <div className="detail-related-copy">
-                <span>{p.team}</span>
-                <strong>{p.name}</strong>
-                <b>{money(p.price)}</b>
-              </div>
-            </button>
-          ))}
+
+              {demo && (
+                <p className="mt-3 text-[12px] text-[#737373]">
+                  Preview stock only. Orders are not enabled in preview mode.
+                </p>
+              )}
+              {error && (
+                <p className="mt-3 text-[13px] text-[#b91c1c] font-medium" role="alert">
+                  {error}
+                </p>
+              )}
+
+              <button
+                className="w-full h-[50px] rounded-[54px] bg-[#000000] hover:bg-[#222222] text-[#ffffff] text-[13px] font-semibold uppercase tracking-[0.08em] mt-6 transition-all disabled:opacity-40 disabled:cursor-not-allowed active:scale-[0.98] cursor-pointer flex items-center justify-center gap-2"
+                type="submit"
+                disabled={!selectedSize || maxQty < 1}
+              >
+                <span>{quantity > 1 && selectedSize ? `Add ${Math.min(quantity, maxQty)} to Bag` : 'Add to Bag'}</span>
+                <span>+</span>
+              </button>
+
+              {cms && (cms['shipping-info']?.isActive !== false || cms['returns-info']?.isActive !== false) && (
+                <div className="mt-6 flex flex-col gap-2 border-t border-[#000000]/10 pt-5">
+                  {cms['shipping-info']?.isActive !== false && cms['shipping-info']?.title && (
+                    <details className="group border-b border-[#000000]/10 pb-3 cursor-pointer">
+                      <summary className="text-[12px] uppercase tracking-[0.1em] text-[#000000] font-semibold flex justify-between items-center list-none outline-none">
+                        <span>{cms['shipping-info'].title}</span>
+                        <span className="text-[#737373] group-open:rotate-45 transition-transform">+</span>
+                      </summary>
+                      <p className="mt-2 text-[13px] leading-relaxed text-[#525252]">{cms['shipping-info'].content}</p>
+                    </details>
+                  )}
+
+                  {cms['returns-info']?.isActive !== false && cms['returns-info']?.title && (
+                    <details className="group border-b border-[#000000]/10 pb-3 cursor-pointer">
+                      <summary className="text-[12px] uppercase tracking-[0.1em] text-[#000000] font-semibold flex justify-between items-center list-none outline-none">
+                        <span>{cms['returns-info'].title}</span>
+                        <span className="text-[#737373] group-open:rotate-45 transition-transform">+</span>
+                      </summary>
+                      <p className="mt-2 text-[13px] leading-relaxed text-[#525252]">{cms['returns-info'].content}</p>
+                    </details>
+                  )}
+                </div>
+              )}
+            </form>
+          </div>
         </div>
+
+        {/* Related Products */}
+        {related.length > 0 && (
+          <div className="p-6 sm:p-8 bg-[#f4f4f2] border-t border-[#000000]/10">
+            <h3 className="text-[11px] uppercase tracking-[0.14em] text-[#525252] font-semibold mb-4">
+              More From The Archive
+            </h3>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
+              {related.slice(0, 4).map((p) => (
+                <button
+                  key={p.slug}
+                  type="button"
+                  onClick={() => onSelectRelated && onSelectRelated(p)}
+                  className="group text-left bg-[#ffffff] rounded-xl p-3 border border-[#000000]/[0.08] hover:border-[#000000]/30 transition-all cursor-pointer"
+                >
+                  <div className="aspect-square rounded-lg bg-[#f7f7f5] p-3 mb-2.5 flex items-center justify-center overflow-hidden">
+                    <ProductImage src={p.image} alt={p.name} className="w-full h-full object-contain mix-blend-multiply group-hover:scale-105 transition-transform" />
+                  </div>
+                  <span className="block text-[10px] uppercase tracking-[0.1em] text-[#737373] truncate">{p.team}</span>
+                  <strong className="block text-[13px] font-semibold text-[#000000] truncate mt-0.5">{p.name}</strong>
+                  <span className="block text-[13px] font-semibold text-[#000000] tabular-nums mt-1">{money(p.price)}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
-    )}
-    {showSizeGuide && <Modal label="Sizing guide" className="size-guide-dialog" onClose={() => setShowSizeGuide(false)}>
-      <h2>Find your fit.</h2>
-      <p>Verified measurements for this jersey are not available yet. Size labels can vary between manufacturers and quality options.</p>
-      <ol><li>Lay a well-fitting shirt flat and measure across the chest, from armpit to armpit.</li><li>Measure its length from the highest shoulder point to the hem.</li><li>Compare those measurements with the product’s confirmed measurements before ordering.</li></ol>
-      <p>We will publish product measurements and exchange terms before checkout opens.</p>
-    </Modal>}
-  </Modal>;
+
+      {showSizeGuide && (
+        <Modal label="Sizing guide" className="w-[min(480px,92vw)] p-6 sm:p-8" onClose={() => setShowSizeGuide(false)}>
+          <h2 className="text-[24px] font-semibold tracking-[-0.03em] text-[#000000] mb-3 pr-8">Find your fit</h2>
+          <p className="text-[14px] text-[#525252] leading-relaxed mb-4">
+            Size labels can vary slightly between player-issue and fan-grade cuts. Follow these steps to pick your fit:
+          </p>
+          <ol className="list-decimal pl-5 space-y-2 text-[14px] text-[#3f3f46] mb-4">
+            <li>Lay a well-fitting shirt flat and measure across the chest, from armpit to armpit.</li>
+            <li>Measure its length from the highest shoulder point to the hem.</li>
+            <li>Player version cuts are athletic/slim; size up one if you prefer a relaxed fit.</li>
+          </ol>
+        </Modal>
+      )}
+    </Modal>
+  );
 }

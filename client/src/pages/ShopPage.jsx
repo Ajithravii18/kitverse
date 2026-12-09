@@ -1,32 +1,45 @@
-import UiIcon from '../components/UiIcon.jsx';
 import React, { useEffect, useState, useRef } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import Navbar from '../components/Navbar.jsx';
-import { Link, useSearchParams } from 'react-router-dom';
+import Footer from '../components/Footer.jsx';
+import ProductDetailModal from '../components/ProductDetailModal.jsx';
+import { ProductCard } from '../components/shop/ProductCard.jsx';
 import { addItem } from '../../../shared/inventory.js';
 import { sizes } from '../../../shared/catalog.js';
-import { money } from '../format.js';
 import useBag from '../useBag.js';
-import useScrollReveal from '../useScrollReveal.js';
-import ProductDetailModal from '../components/ProductDetailModal.jsx';
-import ProductImage from '../components/ProductImage.jsx';
-import { ProductCard } from '../components/shop/ProductCard.jsx';
-import '../shop-page.css';
 
 const productTypes = ['jersey', 'shorts', 'track-pants', 'collar-tshirt'];
 const typeLabels = {
   jersey: 'Jerseys',
-  shorts: 'Shorts',
-  'track-pants': 'Track pants',
-  'collar-tshirt': 'Collar tees',
+  shorts: 'Match Shorts',
+  'track-pants': 'Track Pants',
+  'collar-tshirt': 'Collar Tees',
 };
 
-function productStock(product) {
-  return Object.values(product.stock || {}).reduce((total, quantity) => total + quantity, 0);
+function resolveProductType(product) {
+  if (product.productType && productTypes.includes(product.productType)) {
+    return product.productType;
+  }
+  const nameLower = product.name?.toLowerCase() || '';
+  const slugLower = product.slug?.toLowerCase() || '';
+  const qualLower = product.quality?.toLowerCase() || '';
+
+  if (nameLower.includes('pant') || nameLower.includes('track') || slugLower.includes('pant') || slugLower.includes('track')) {
+    return 'track-pants';
+  }
+  if (nameLower.includes('polo') || nameLower.includes('collar') || slugLower.includes('polo')) {
+    return 'collar-tshirt';
+  }
+  if (nameLower.includes('short') || slugLower.includes('short') || qualLower.includes('shorts')) {
+    return 'shorts';
+  }
+  return 'jersey';
 }
 
 export default function ShopPage() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const [isMobile, setIsMobile] = useState(() => window.matchMedia('(max-width: 700px)').matches);
+  const [isMobile, setIsMobile] = useState(() => window.matchMedia('(max-width: 1023px)').matches);
+
   const category = ['club', 'national'].includes(searchParams.get('category'))
     ? searchParams.get('category')
     : 'all';
@@ -34,50 +47,67 @@ export default function ShopPage() {
     ? searchParams.get('type')
     : 'all';
   const season = searchParams.get('season') || '';
+
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [demo, setDemo] = useState(false);
   const [retryKey, setRetryKey] = useState(0);
-  const [query, setQuery] = useState(searchParams.get('search') || '');
-  useEffect(()=>{
-    setQuery(searchParams.get('search') || '');setSort(searchParams.get('sort') || 'featured');
-    setTeam(searchParams.get('team') || 'all');setQuality(searchParams.get('quality') || 'all');
-    setSize(searchParams.get('size') || 'all');setRetroOnly(searchParams.get('retro') === 'true');setPage(1);
-  },[searchParams]);
+
+  const [query, setQuery] = useState(searchParams.get('search') || searchParams.get('q') || '');
   const [team, setTeam] = useState(searchParams.get('team') || 'all');
   const [quality, setQuality] = useState(searchParams.get('quality') || 'all');
   const [size, setSize] = useState(searchParams.get('size') || 'all');
   const [retroOnly, setRetroOnly] = useState(searchParams.get('retro') === 'true');
   const [sort, setSort] = useState(searchParams.get('sort') || 'featured');
-  const [mobilePanel, setMobilePanel] = useState(null);
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
   const filterDialog = useRef(null);
-  const collectionHeading = useRef(null);
-  const mainPanel = useRef(null);
-  const [page, setPage] = useState(1);
+
   const [selectedProduct, setSelectedProduct] = useState(null);
   const [notice, setNotice] = useState('');
   const { cart, setCart, restore, storageWarning } = useBag();
-  const pageSize = isMobile ? 8 : 12;
 
-  
+  useEffect(() => {
+    setQuery(searchParams.get('search') || searchParams.get('q') || '');
+    setSort(searchParams.get('sort') || 'featured');
+    setTeam(searchParams.get('team') || 'all');
+    setQuality(searchParams.get('quality') || 'all');
+    setSize(searchParams.get('size') || 'all');
+    setRetroOnly(searchParams.get('retro') === 'true');
+  }, [searchParams]);
+
   useEffect(() => {
     window.scrollTo(0, 0);
     const updateViewport = () => {
-      setIsMobile(window.matchMedia('(max-width: 700px)').matches);
-      setPage(1);
-      setMobilePanel(null);
+      const mobile = window.matchMedia('(max-width: 1023px)').matches;
+      setIsMobile(mobile);
+      if (!mobile) setMobileFiltersOpen(false);
     };
     window.addEventListener('resize', updateViewport);
     return () => window.removeEventListener('resize', updateViewport);
   }, []);
 
   useEffect(() => {
+    if (!mobileFiltersOpen || !isMobile) return;
+    const dialog = filterDialog.current;
+    if (!dialog) return;
+    const previous = document.activeElement;
+    const overflow = document.body.style.overflow;
+    dialog.showModal();
+    document.body.style.overflow = 'hidden';
+    return () => {
+      dialog.close();
+      document.body.style.overflow = overflow;
+      if (previous?.isConnected) previous.focus();
+    };
+  }, [mobileFiltersOpen, isMobile]);
+
+  useEffect(() => {
     const controller = new AbortController();
     setLoading(true);
     setError('');
     fetch('/api/products', { signal: controller.signal })
-      .then(async response => {
+      .then(async (response) => {
         const data = await response.json().catch(() => ({}));
         if (!response.ok) throw new Error(data.error || 'The archive could not be loaded.');
         if (!Array.isArray(data.products)) throw new Error('The archive returned an invalid catalogue.');
@@ -85,7 +115,7 @@ export default function ShopPage() {
         setDemo(Boolean(data.demo));
         restore(data.products);
       })
-      .catch(fetchError => {
+      .catch((fetchError) => {
         if (fetchError.name !== 'AbortError') setError(fetchError.message || 'Could not connect to the archive.');
       })
       .finally(() => {
@@ -101,17 +131,20 @@ export default function ShopPage() {
   }, [notice]);
 
   const updateParam = (key, value) => {
-    setSearchParams(current => {
-      const next = new URLSearchParams(current);
-      if (value === 'all' || value === '' || value === 'false') next.delete(key);
-      else next.set(key, value);
-      return next;
-    }, { replace: key === 'search' });
-    setPage(1);
+    setSearchParams(
+      (current) => {
+        const next = new URLSearchParams(current);
+        if (key === 'search') next.delete('q');
+        if (value === 'all' || value === '' || value === 'false') next.delete(key);
+        else next.set(key, value);
+        return next;
+      },
+      { replace: key === 'search' }
+    );
   };
 
   const teamMap = new Map();
-  products.forEach(product => {
+  products.forEach((product) => {
     const value = product.team?.trim();
     if (!value) return;
     const key = value.toLowerCase();
@@ -119,66 +152,51 @@ export default function ShopPage() {
   });
   if (team !== 'all' && !teamMap.has(team.toLowerCase())) teamMap.set(team.toLowerCase(), team);
   const teams = [...teamMap.values()].sort((a, b) => a.localeCompare(b));
-  const qualities = [...new Set(products.map(product => product.quality).filter(Boolean))].sort((a, b) => a.localeCompare(b));
-  const categoryCounts = {
-    all: products.length,
-    club: products.filter(product => product.category === 'club').length,
-    national: products.filter(product => product.category === 'national').length,
-  };
-  const typeCounts = Object.fromEntries(productTypes.map(typeName => [
-    typeName,
-    products.filter(product => {
-      const nameLower = product.name?.toLowerCase() || '';
-      const slugLower = product.slug?.toLowerCase() || '';
-      const qualLower = product.quality?.toLowerCase() || '';
-      if (typeName === 'shorts') return product.productType === 'shorts' || nameLower.includes('short') || slugLower.includes('short') || qualLower.includes('shorts');
-      if (typeName === 'track-pants') return product.productType === 'track-pants' || nameLower.includes('pant') || nameLower.includes('track');
-      if (typeName === 'collar-tshirt') return product.productType === 'collar-tshirt' || nameLower.includes('polo') || nameLower.includes('collar');
-      return (product.productType || 'jersey') === typeName;
-    }).length,
-  ]));
+  const qualities = [...new Set(products.map((product) => product.quality).filter(Boolean))].sort((a, b) =>
+    a.localeCompare(b)
+  );
 
-  const filteredProducts = products.filter(product => {
+  const baseFiltered = products.filter((product) => {
     const normalizedQuery = query.trim().toLowerCase();
-    const matchesQuery = !normalizedQuery || [product.name, product.team, product.quality, product.season]
-      .some(value => value?.toLowerCase().includes(normalizedQuery));
+    const matchesQuery =
+      !normalizedQuery ||
+      [product.name, product.team, product.quality, product.season].some((value) =>
+        value?.toLowerCase().includes(normalizedQuery)
+      );
     const targetQual = quality?.trim().toLowerCase();
     const prodQual = product.quality?.trim().toLowerCase() || '';
-    const matchesQuality = quality === 'all' || 
-      product.quality === quality || 
+    const matchesQuality =
+      quality === 'all' ||
+      product.quality === quality ||
       prodQual === targetQual ||
       (targetQual === 'player' && prodQual.includes('player')) ||
       (targetQual === 'master' && prodQual.includes('master')) ||
       (targetQual === 'fan' && (prodQual.includes('fan') || prodQual.includes('embroidery'))) ||
       ((targetQual === 'sets' || targetQual.includes('first copy')) && prodQual.includes('first copy'));
 
-    const targetType = productType;
-    const nameLower = product.name?.toLowerCase() || '';
-    const slugLower = product.slug?.toLowerCase() || '';
-    const qualLower = product.quality?.toLowerCase() || '';
-    
-    let matchesType = (targetType === 'all');
-    if (!matchesType) {
-      if (targetType === 'shorts') {
-        matchesType = product.productType === 'shorts' || nameLower.includes('short') || slugLower.includes('short') || qualLower.includes('shorts');
-      } else if (targetType === 'track-pants') {
-        matchesType = product.productType === 'track-pants' || nameLower.includes('pant') || nameLower.includes('track') || slugLower.includes('pant') || slugLower.includes('track');
-      } else if (targetType === 'collar-tshirt') {
-        matchesType = product.productType === 'collar-tshirt' || nameLower.includes('polo') || nameLower.includes('collar') || slugLower.includes('polo');
-      } else if (targetType === 'jersey') {
-        matchesType = product.productType === 'jersey' || (!nameLower.includes('pant') && !nameLower.includes('track'));
-      }
-    }
-
-    return matchesQuery &&
+    return (
+      matchesQuery &&
       (category === 'all' || product.category === category) &&
-      matchesType &&
       (team === 'all' || product.team?.toLowerCase() === team.toLowerCase()) &&
       matchesQuality &&
       (size === 'all' || product.stock?.[size] > 0) &&
       (!retroOnly || product.retro) &&
-      (!season || (product.season || product.name || '').includes(season));
+      (!season || (product.season || product.name || '').includes(season))
+    );
   });
+
+  const typeCounts = Object.fromEntries(
+    productTypes.map((typeName) => [
+      typeName,
+      baseFiltered.filter((p) => resolveProductType(p) === typeName).length,
+    ])
+  );
+
+  const filteredProducts =
+    productType === 'all'
+      ? baseFiltered
+      : baseFiltered.filter((p) => resolveProductType(p) === productType);
+
   const sortedProducts = filteredProducts.slice().sort((a, b) => {
     if (sort === 'price-low') return a.price - b.price;
     if (sort === 'price-high') return b.price - a.price;
@@ -186,32 +204,18 @@ export default function ShopPage() {
     if (sort === 'newest') return (b.season || '').localeCompare(a.season || '');
     return Number(Boolean(b.featured)) - Number(Boolean(a.featured)) || a.name.localeCompare(b.name);
   });
-  const pageCount = Math.ceil(sortedProducts.length / pageSize);
-  const currentPage = Math.min(page, pageCount || 1);
-  const pageWindowStart = Math.max(1, Math.min(currentPage - 1, pageCount - 2));
-  const pageNumbers = [...new Set([1,...Array.from({length:Math.min(pageCount,3)},(_,index)=>pageWindowStart+index),pageCount])].filter(n=>n>0).sort((a,b)=>a-b);
-  const pageProducts = sortedProducts.slice((currentPage - 1) * pageSize, currentPage * pageSize);
-  const firstResult = sortedProducts.length ? (currentPage - 1) * pageSize + 1 : 0;
-  const lastResult = Math.min(currentPage * pageSize, sortedProducts.length);
-  const itemCount = cart.reduce((total, item) => total + item.qty, 0);
-  const bagTotal = cart.reduce((total, item) => total + item.price * item.qty, 0);
-  const activeFilterCount = [category !== 'all', productType !== 'all', team !== 'all', quality !== 'all', size !== 'all', retroOnly, Boolean(season), Boolean(query.trim())].filter(Boolean).length;
 
-  useScrollReveal([pageProducts, loading, activeFilterCount], { scroller: mainPanel.current });
+  const activeFilterCount = [
+    category !== 'all',
+    productType !== 'all',
+    team !== 'all',
+    quality !== 'all',
+    size !== 'all',
+    retroOnly,
+    Boolean(season),
+    Boolean(query.trim()),
+  ].filter(Boolean).length;
 
-  useEffect(() => {
-    if (mobilePanel !== 'filters' || !isMobile) return;
-    const dialog = filterDialog.current;
-    const previous = document.activeElement;
-    const overflow = document.body.style.overflow;
-    dialog.showModal();document.body.style.overflow = 'hidden';
-    return () => {dialog.close();document.body.style.overflow = overflow;if(previous?.isConnected)previous.focus();};
-  }, [mobilePanel, isMobile]);
-
-  const goToPage = value => {
-    setPage(value);
-    collectionHeading.current?.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
-  };
   const clearFilters = () => {
     setSearchParams(new URLSearchParams());
     setQuery('');
@@ -220,118 +224,373 @@ export default function ShopPage() {
     setSize('all');
     setRetroOnly(false);
     setSort('featured');
-    setPage(1);
-    setMobilePanel(null);
+    setMobileFiltersOpen(false);
   };
 
-  const sortControl = <label className="shop-select-wrap shop-sort"><span>SORT BY</span>
-    <select value={sort} onChange={event => updateParam('sort',event.target.value)} aria-label="Sort products">
-      <option value="featured">Featured</option><option value="newest">Season</option>
-      <option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option><option value="name">Name: A to Z</option>
-    </select>
-  </label>;
-  const filterControls = <>
-    <div className="shop-sidebar-title"><span className="shop-eyebrow">ARCHIVE INDEX /</span><h2>FILTER &amp;<br/>DISCOVER<span>.</span></h2></div>
-    <div className="shop-search"><UiIcon name="search"/><input aria-label="Search the archive" type="search" value={query} onChange={event=>updateParam('search',event.target.value)} placeholder="Search the archive"/>{query && <button type="button" aria-label="Clear search" onClick={()=>updateParam('search','')}>×</button>}</div>
-    <div className="shop-category-tabs" role="group" aria-label="Filter by team category">
-      {['all','club','national'].map(value=><button key={value} type="button" className={category===value?'is-active':''} aria-pressed={category===value} onClick={()=>updateParam('category',value)}><span>{value==='all'?'ALL TEAMS':value==='club'?'CLUBS':'NATIONAL TEAMS'}</span><b>{String(categoryCounts[value]||0).padStart(2,'0')}</b></button>)}
-    </div>
-    <div className="shop-controls" id="shop-controls">
-      <label className="shop-select-wrap"><span>PRODUCT</span><select value={productType} onChange={event=>updateParam('type',event.target.value)} aria-label="Filter by product type"><option value="all">All types</option>{productTypes.map(value=><option key={value} value={value}>{typeLabels[value]} ({typeCounts[value]||0})</option>)}</select></label>
-      <label className="shop-select-wrap"><span>TEAM</span><select value={team} onChange={event=>updateParam('team',event.target.value)} aria-label="Filter by team"><option value="all">All teams</option>{teams.map(value=><option key={value} value={value}>{value}</option>)}</select></label>
-      <label className="shop-select-wrap"><span>QUALITY</span><select value={quality} onChange={event=>updateParam('quality',event.target.value)} aria-label="Filter by quality"><option value="all">All qualities</option>{qualities.map(value=><option key={value} value={value}>{value}</option>)}</select></label>
-      <label className="shop-select-wrap"><span>SIZE</span><select value={size} onChange={event=>updateParam('size',event.target.value)} aria-label="Filter by available size"><option value="all">Any size</option>{sizes.map(value=><option key={value} value={value}>{value}</option>)}</select></label>
-      <label className="shop-retro-toggle"><input type="checkbox" checked={retroOnly} onChange={event=>updateParam('retro',String(event.target.checked))}/><span>RETRO ONLY</span><span aria-hidden="true">↗</span></label>
-    </div>
-    <button className="shop-clear-filters" type="button" onClick={clearFilters} disabled={!activeFilterCount}>CLEAR ALL FILTERS <span aria-hidden="true">×</span></button>
-    {isMobile && <button className="shop-show-results" type="button" onClick={()=>setMobilePanel(null)}>SHOW {sortedProducts.length} RESULTS <span aria-hidden="true">→</span></button>}
-  </>;
-
-  const handleAdd = (product, chosenSize) => {
-    setCart(addItem(cart, product, chosenSize));
+  const handleAdd = (product, chosenSize, quantity = 1) => {
+    setCart(addItem(cart, product, chosenSize, quantity));
     setSelectedProduct(null);
-    setNotice(`${product.name} · size ${chosenSize} added to your cart.`);
+    setNotice(`${product.name} · size ${chosenSize}${quantity > 1 ? ` × ${quantity}` : ''} added to bag`);
   };
 
+  const categorySections =
+    productType === 'all'
+      ? productTypes
+          .map((t) => ({
+            type: t,
+            label: typeLabels[t],
+            items: sortedProducts.filter((p) => resolveProductType(p) === t),
+          }))
+          .filter((sec) => sec.items.length > 0)
+      : [
+          {
+            type: productType,
+            label: typeLabels[productType],
+            items: sortedProducts,
+          },
+        ];
 
-
-  return <div className="flex flex-col h-screen overflow-hidden bg-background">
-      <div className="z-50 relative"><Navbar /></div>
-      <div className="flex flex-1 overflow-hidden pt-24 px-6 md:px-12 max-w-[1600px] w-full mx-auto gap-8" id="top">
-
-      {!isMobile && <aside className="hidden md:flex flex-col w-[240px] shrink-0 overflow-y-auto pb-12 gap-8" aria-label="Collection filters">{filterControls}</aside>}
-      
-      <div className="flex-1 overflow-y-auto pb-12 custom-scrollbar" ref={mainPanel} tabIndex={0} role="region" aria-label="Shop products and footer">
-        <main>
-          <section className="flex flex-col gap-6 w-full" id="catalogue" aria-label="Product catalogue">
-            <div className="flex flex-col gap-4 border-b border-border pb-6">
-              <span className="font-sans text-xs uppercase tracking-widest text-secondary">The Football Archive // Issue 04</span>
-              <h1 className="font-display text-display-md uppercase text-foreground m-0 leading-none">Complete Collection</h1>
-              <p className="font-sans text-base text-secondary max-w-xl">
-                Explore authentic matchday apparel, training gear, and retro classics. Filter by team, season, or specification.
-              </p>
-            </div>
-            
-            {isMobile && <dialog ref={filterDialog} className="fixed inset-0 m-0 w-full h-full max-w-none max-h-none bg-background text-foreground z-50 p-6 overflow-y-auto" aria-label="Collection filters" onCancel={event=>{event.preventDefault();setMobilePanel(null);}} onClick={event=>{if(event.target===filterDialog.current && event.clientX>event.target.getBoundingClientRect().right)setMobilePanel(null);}}><button type="button" className="font-sans text-xs uppercase tracking-widest text-foreground hover:text-accent transition-colors pb-8" aria-label="Close filters" onClick={()=>setMobilePanel(null)}>← Back to Archive</button>{filterControls}</dialog>}
-            
-            <div className="flex flex-col">
-              <div className="flex flex-wrap items-center justify-between gap-4 py-2">
-                <div className="flex items-center gap-2">
-                  {isMobile ? 
-                    <button className="font-sans text-xs uppercase tracking-widest text-foreground border border-border px-4 py-2 hover:border-foreground transition-colors flex items-center gap-2" type="button" aria-haspopup="dialog" aria-expanded={mobilePanel==='filters'} onClick={()=>setMobilePanel('filters')}>
-                      FILTERS {activeFilterCount>0 && <b>({activeFilterCount})</b>}
-                    </button> : 
-                    <span className="font-sans text-xs uppercase tracking-widest text-foreground flex items-center gap-2">
-                      <span className="w-2 h-2 bg-accent rounded-full inline-block"></span> 
-                      {sortedProducts.length} Results
-                    </span>
-                  }
-                </div>
-                {sortControl}
-              </div>
-              
-              {activeFilterCount>0 && <div className="flex flex-wrap items-center gap-3 py-4">{season && <span className="font-sans text-[10px] uppercase tracking-widest text-secondary border border-border px-2 py-1">SEASON {season}</span>}<span className="font-sans text-[10px] uppercase tracking-widest text-secondary">{activeFilterCount} FILTER{activeFilterCount===1?'':'S'} ACTIVE</span><button type="button" onClick={clearFilters} className="font-sans text-[10px] uppercase tracking-widest text-foreground border-b border-foreground pb-0.5 ml-2 hover:text-accent transition-colors">CLEAR ALL ×</button></div>}
-              {storageWarning && <p className="font-sans text-xs text-accent mt-2" role="status">{storageWarning}</p>}
-              {notice && <p className="font-sans text-xs text-secondary mt-2" role="status">{notice}</p>}
-
-              {loading ? <div className="flex flex-col items-center justify-center py-24 gap-4" role="status"><span className="font-display text-4xl text-foreground">KV—</span><p className="font-sans text-xs uppercase tracking-widest text-secondary">SYNCING THE ARCHIVE…</p></div> : error ?
-                <div className="flex flex-col items-center justify-center py-24 gap-4" role="alert"><span className="font-display text-4xl text-accent">!</span><p className="font-sans text-xs uppercase tracking-widest text-foreground">{error}</p><button type="button" className="font-sans text-xs uppercase tracking-widest border border-border px-4 py-2 hover:bg-foreground hover:text-background transition-colors" onClick={() => setRetryKey(value => value + 1)}>RETRY CONNECTION ↗</button></div> :
-                pageProducts.length ? <div className="grid grid-cols-2 lg:grid-cols-4 md:grid-cols-3 gap-6 pt-4">
-                  {pageProducts.map((product, idx) => <ProductCard key={product.slug} p={product} pIdx={idx} onOpen={setSelectedProduct} />)}
-                </div> : <div className="flex flex-col items-center justify-center py-24 gap-4"><span className="font-display text-4xl text-secondary">Ø</span><p className="font-sans text-xs uppercase tracking-widest text-foreground">NO MATCHES IN THIS EDITION.</p><button type="button" className="font-sans text-xs uppercase tracking-widest border border-border px-4 py-2 hover:bg-foreground hover:text-background transition-colors" onClick={clearFilters}>RESET THE FILTERS</button></div>}
-
-              {!loading && !error && sortedProducts.length > 0 && <div className="flex flex-col items-center gap-6 py-12 border-t border-border mt-12">
-                <span className="font-sans text-[10px] uppercase tracking-widest text-secondary">SHOWING {firstResult}–{lastResult} OF {sortedProducts.length}</span>
-                <div className="flex items-center gap-4 w-full justify-between max-w-sm" role="navigation" aria-label="Product pages">
-                  <button type="button" onClick={() => goToPage(currentPage - 1)} disabled={currentPage <= 1} aria-label="Previous page" className="font-sans text-xs uppercase tracking-widest text-foreground disabled:opacity-30 flex items-center gap-2 hover:text-accent transition-colors">
-                    <span aria-hidden="true">←</span><span>PREVIOUS</span>
-                  </button>
-                  
-                  <span className="font-sans text-xs uppercase tracking-widest text-foreground">PAGE {currentPage} / {pageCount}</span>
-                  
-                  <button type="button" onClick={() => goToPage(currentPage + 1)} disabled={currentPage >= pageCount} aria-label="Next page" className="font-sans text-xs uppercase tracking-widest text-foreground disabled:opacity-30 flex items-center gap-2 hover:text-accent transition-colors">
-                    <span>NEXT</span><span aria-hidden="true">→</span>
-                  </button>
-                </div>
-              </div>}
-            </div>
-          </section>
-        </main>
-
-        <footer className="w-full bg-foreground text-background py-16 px-6 border-t border-border mt-24">
-          <div className="max-w-[1400px] mx-auto flex flex-col md:flex-row justify-between items-center gap-8">
-            <div className="flex flex-col gap-2 text-center md:text-left">
-              <h2 className="font-display text-2xl uppercase m-0 leading-none">KITVERSE</h2>
-              <span className="font-sans text-xs uppercase tracking-widest text-background/50">The Football Archive</span>
-            </div>
-            <div className="flex items-center gap-6">
-              <a href="#top" onClick={event => { event.preventDefault(); (isMobile ? window : mainPanel.current)?.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }} className="font-sans text-xs uppercase tracking-widest hover:text-accent transition-colors">BACK TO TOP ↑</a>
-            </div>
-          </div>
-        </footer>
+  const sidebarContent = (
+    <div className="flex flex-col gap-3.5">
+      {/* Search */}
+      <div className="relative">
+        <input
+          aria-label="Search the archive"
+          type="search"
+          value={query}
+          onChange={(e) => updateParam('search', e.target.value)}
+          placeholder="Search kits, clubs..."
+          className="w-full h-9 pl-3.5 pr-8 rounded-[54px] bg-[#ffffff] border border-[#000000]/15 text-[12.5px] text-[#000000] placeholder-[#737373] focus:border-[#000000] focus:outline-none transition-colors"
+        />
+        {query && (
+          <button
+            type="button"
+            aria-label="Clear search"
+            onClick={() => updateParam('search', '')}
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-[#525252] hover:text-[#000000] text-base cursor-pointer"
+          >
+            ×
+          </button>
+        )}
       </div>
 
-    {selectedProduct && <ProductDetailModal product={selectedProduct} products={products} onSelectRelated={setSelectedProduct} onClose={() => setSelectedProduct(null)} onAdd={handleAdd} demo={demo} cart={cart} />}
+      {/* Item Categories (SaaS Vertical Nav) */}
+      <div className="flex flex-col gap-0.5" role="group" aria-label="Item categories">
+        <span className="text-[10px] uppercase tracking-[0.14em] text-[#737373] font-semibold px-2 mb-1">
+          Item Category
+        </span>
+        <button
+          type="button"
+          aria-pressed={productType === 'all'}
+          onClick={() => updateParam('type', 'all')}
+          className={`w-full px-3 py-1.5 rounded-lg text-[12.5px] font-medium flex items-center justify-between transition-colors cursor-pointer ${
+            productType === 'all'
+              ? 'bg-[#000000] text-[#ffffff]'
+              : 'text-[#000000] hover:bg-[#ffffff]/80'
+          }`}
+        >
+          <span>All Items</span>
+          <span className={`text-[11px] tabular-nums ${productType === 'all' ? 'text-[#a3a3a3]' : 'text-[#737373]'}`}>
+            {baseFiltered.length}
+          </span>
+        </button>
+        {productTypes.map((typeKey) => {
+          const active = productType === typeKey;
+          return (
+            <button
+              key={typeKey}
+              type="button"
+              aria-pressed={active}
+              onClick={() => updateParam('type', typeKey)}
+              className={`w-full px-3 py-1.5 rounded-lg text-[12.5px] font-medium flex items-center justify-between transition-colors cursor-pointer ${
+                active ? 'bg-[#000000] text-[#ffffff]' : 'text-[#000000] hover:bg-[#ffffff]/80'
+              }`}
+            >
+              <span>{typeLabels[typeKey]}</span>
+              <span className={`text-[11px] tabular-nums ${active ? 'text-[#a3a3a3]' : 'text-[#737373]'}`}>
+                {typeCounts[typeKey] || 0}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Team Type */}
+      <div className="flex flex-col gap-1.5 pt-2.5 border-t border-[#000000]/10" role="group" aria-label="Team category">
+        <span className="text-[10px] uppercase tracking-[0.14em] text-[#737373] font-semibold px-1">
+          Team Type
+        </span>
+        <div className="grid grid-cols-3 gap-1.5">
+          {['all', 'club', 'national'].map((val) => (
+            <button
+              key={val}
+              type="button"
+              aria-pressed={category === val}
+              onClick={() => updateParam('category', val)}
+              className={`h-8 rounded-lg text-[11.5px] font-semibold transition-colors cursor-pointer border ${
+                category === val
+                  ? 'bg-[#000000] text-[#ffffff] border-[#000000]'
+                  : 'bg-[#ffffff] text-[#000000] border-[#000000]/12 hover:border-[#000000]'
+              }`}
+            >
+              {val === 'all' ? 'All' : val === 'club' ? 'Clubs' : 'National'}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Attributes */}
+      <div className="flex flex-col gap-2.5 pt-2.5 border-t border-[#000000]/10">
+        <label className="flex flex-col gap-1">
+          <span className="text-[10px] uppercase tracking-[0.12em] text-[#737373] font-semibold px-1">
+            Club / Nation
+          </span>
+          <select
+            value={team}
+            onChange={(e) => updateParam('team', e.target.value)}
+            aria-label="Filter by team"
+            className="h-8 px-2.5 rounded-lg bg-[#ffffff] border border-[#000000]/15 text-[12.5px] text-[#000000] focus:border-[#000000] focus:outline-none cursor-pointer"
+          >
+            <option value="all">All Teams</option>
+            {teams.map((value) => (
+              <option key={value} value={value}>
+                {value}
+              </option>
+            ))}
+          </select>
+        </label>
+
+        <div className="grid grid-cols-2 gap-2">
+          <label className="flex flex-col gap-1 min-w-0">
+            <span className="text-[10px] uppercase tracking-[0.12em] text-[#737373] font-semibold px-1">
+              Quality
+            </span>
+            <select
+              value={quality}
+              onChange={(e) => updateParam('quality', e.target.value)}
+              aria-label="Filter by quality"
+              className="h-8 px-2 rounded-lg bg-[#ffffff] border border-[#000000]/15 text-[12px] text-[#000000] focus:border-[#000000] focus:outline-none cursor-pointer w-full"
+            >
+              <option value="all">All</option>
+              {qualities.map((value) => (
+                <option key={value} value={value}>
+                  {value}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <label className="flex flex-col gap-1 min-w-0">
+            <span className="text-[10px] uppercase tracking-[0.12em] text-[#737373] font-semibold px-1">Size</span>
+            <select
+              value={size}
+              onChange={(e) => updateParam('size', e.target.value)}
+              aria-label="Filter by available size"
+              className="h-8 px-2 rounded-lg bg-[#ffffff] border border-[#000000]/15 text-[12px] text-[#000000] focus:border-[#000000] focus:outline-none cursor-pointer w-full"
+            >
+              <option value="all">Any</option>
+              {sizes.map((value) => (
+                <option key={value} value={value}>
+                  {value}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+
+        <label className="flex items-center justify-between px-3 py-2 rounded-lg bg-[#ffffff] border border-[#000000]/12 cursor-pointer hover:border-[#000000]/30 transition-colors">
+          <span className="text-[12.5px] font-medium text-[#000000]">Retro Archive Only</span>
+          <input
+            type="checkbox"
+            checked={retroOnly}
+            onChange={(e) => updateParam('retro', String(e.target.checked))}
+            className="w-3.5 h-3.5 accent-[#000000] cursor-pointer"
+          />
+        </label>
+      </div>
+
+      {activeFilterCount > 0 && (
+        <button
+          type="button"
+          onClick={clearFilters}
+          className="w-full h-9 rounded-[54px] bg-[#000000] hover:bg-[#222222] text-[#ffffff] text-[11.5px] font-semibold uppercase tracking-[0.08em] transition-colors cursor-pointer"
+        >
+          Reset Filters ({activeFilterCount})
+        </button>
+      )}
     </div>
-  </div>;
+  );
+
+  return (
+    <div className="min-h-screen flex flex-col bg-[#ffffff] text-[#000000] selection:bg-[#000000] selection:text-[#ffffff]">
+      <Navbar />
+
+      {notice && (
+        <div
+          role="status"
+          className="fixed bottom-6 right-6 z-50 bg-[#000000] text-[#ffffff] px-6 py-3.5 rounded-full shadow-lg flex items-center gap-2.5 text-[14px] font-medium"
+        >
+          <span>✓</span>
+          <span>{notice}</span>
+        </div>
+      )}
+
+      {/* SaaS Workspace Layout: Sticky Left Sidebar + Single-Page Main Catalogue */}
+      <div className="flex-1 flex flex-col lg:flex-row items-stretch">
+        {/* LEFT SAAS SIDEBAR (Desktop) */}
+        <aside
+          aria-label="Catalogue filters"
+          className="hidden lg:block w-[264px] shrink-0 bg-[#f4f4f2] border-r border-[#000000]/10"
+        >
+          <div className="sticky top-16 h-[calc(100dvh-64px)] overflow-y-auto px-4 py-3.5 flex flex-col">
+            <div className="mb-3 pb-2.5 border-b border-[#000000]/10 shrink-0">
+              <span className="text-[10px] uppercase tracking-[0.14em] text-[#737373] font-semibold block">
+                Archive Index
+              </span>
+              <span className="text-[14px] font-semibold text-[#000000]">Filter &amp; Surf</span>
+            </div>
+            {sidebarContent}
+          </div>
+        </aside>
+
+        {/* MOBILE FILTER DRAWER */}
+        {isMobile && (
+          <dialog
+            ref={filterDialog}
+            className="fixed inset-0 m-0 w-full h-full max-w-none max-h-none bg-[#f4f4f2] text-[#000000] z-50 p-6 overflow-y-auto"
+            aria-label="Catalogue filters"
+            onCancel={(event) => {
+              event.preventDefault();
+              setMobileFiltersOpen(false);
+            }}
+          >
+            <div className="flex items-center justify-between mb-6 pb-3 border-b border-[#000000]/10">
+              <span className="text-[16px] font-semibold text-[#000000]">Filter Archive</span>
+              <button
+                type="button"
+                onClick={() => setMobileFiltersOpen(false)}
+                className="h-9 px-4 rounded-[54px] bg-[#000000] text-[#ffffff] text-[12px] font-semibold uppercase tracking-[0.06em] cursor-pointer"
+              >
+                Done ({sortedProducts.length})
+              </button>
+            </div>
+            {sidebarContent}
+          </dialog>
+        )}
+
+        {/* RIGHT MAIN CATALOGUE */}
+        <main className="flex-1 min-w-0 px-6 md:px-10 py-5 lg:py-6 flex flex-col gap-6">
+          {/* Compact Top Toolbar */}
+          <div className="flex items-center justify-between gap-3">
+            <span className="text-[12px] text-[#737373] font-medium tabular-nums">
+              {sortedProducts.length} {sortedProducts.length === 1 ? 'item' : 'items'}
+            </span>
+
+            <div className="flex items-center gap-2.5">
+              {isMobile && (
+                <button
+                  type="button"
+                  onClick={() => setMobileFiltersOpen(true)}
+                  className="h-9 px-4 rounded-[54px] bg-[#000000] text-[#ffffff] text-[12px] font-semibold uppercase tracking-[0.06em] cursor-pointer"
+                >
+                  Filters {activeFilterCount > 0 && `(${activeFilterCount})`}
+                </button>
+              )}
+              <label className="flex items-center gap-2 bg-[#f4f4f2] border border-[#000000]/12 rounded-[54px] px-3.5 h-9">
+                <span className="text-[11px] uppercase tracking-[0.1em] text-[#737373] font-semibold">Sort</span>
+                <select
+                  value={sort}
+                  onChange={(e) => updateParam('sort', e.target.value)}
+                  aria-label="Sort products"
+                  className="bg-transparent text-[12.5px] font-medium text-[#000000] focus:outline-none cursor-pointer"
+                >
+                  <option value="featured">Featured</option>
+                  <option value="newest">Season</option>
+                  <option value="price-low">Price: Low → High</option>
+                  <option value="price-high">Price: High → Low</option>
+                  <option value="name">Name: A → Z</option>
+                </select>
+              </label>
+            </div>
+          </div>
+
+          {storageWarning && (
+            <p className="px-4 py-2.5 rounded-xl bg-[#fef2f2] text-[#991b1b] text-[13px]" role="status">
+              {storageWarning}
+            </p>
+          )}
+
+          {loading ? (
+            <div className="py-24 flex flex-col items-center justify-center gap-3" role="status">
+              <div className="w-7 h-7 rounded-full border-2 border-[#000000] border-t-transparent animate-spin" />
+              <p className="text-[14px] text-[#525252]">Syncing archive…</p>
+            </div>
+          ) : error ? (
+            <div className="py-24 flex flex-col items-center justify-center gap-4 text-center" role="alert">
+              <p className="text-[16px] font-semibold text-[#000000]">{error}</p>
+              <button
+                type="button"
+                onClick={() => setRetryKey((v) => v + 1)}
+                className="px-6 py-2.5 rounded-[54px] bg-[#000000] text-[#ffffff] text-[12px] font-semibold uppercase tracking-[0.08em] cursor-pointer"
+              >
+                Retry Connection ↗
+              </button>
+            </div>
+          ) : sortedProducts.length === 0 ? (
+            <div className="py-24 flex flex-col items-center justify-center gap-4 text-center rounded-2xl bg-[#f4f4f2] border border-[#000000]/[0.08] p-8">
+              <p className="text-[18px] font-semibold text-[#000000]">No matches in this edition</p>
+              <p className="text-[14px] text-[#525252]">Try adjusting or clearing your active filters.</p>
+              <button
+                type="button"
+                onClick={clearFilters}
+                className="px-6 py-2.5 rounded-[54px] bg-[#000000] text-[#ffffff] text-[12px] font-semibold uppercase tracking-[0.08em] cursor-pointer"
+              >
+                Reset Filters
+              </button>
+            </div>
+          ) : (
+            <div className="flex flex-col gap-12">
+              {categorySections.map((section, sIdx) => (
+                <section key={section.type} aria-label={section.label} className="flex flex-col gap-5">
+                  <div className="flex items-end justify-between pb-3 border-b border-[#000000]/10">
+                    <div>
+                      <span className="text-[11px] uppercase tracking-[0.14em] text-[#737373] font-semibold block mb-1">
+                        {String(sIdx + 1).padStart(2, '0')} — Category
+                      </span>
+                      <h2 className="text-[24px] sm:text-[28px] font-semibold tracking-[-0.03em] text-[#000000] leading-none">
+                        {section.label}
+                      </h2>
+                    </div>
+                    <span className="text-[13px] font-medium text-[#525252] tabular-nums">
+                      {section.items.length} {section.items.length === 1 ? 'piece' : 'pieces'}
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-5">
+                    {section.items.map((product, idx) => (
+                      <ProductCard key={product.slug} p={product} pIdx={idx} onOpen={setSelectedProduct} />
+                    ))}
+                  </div>
+                </section>
+              ))}
+            </div>
+          )}
+        </main>
+      </div>
+
+      <Footer />
+
+      {selectedProduct && (
+        <ProductDetailModal
+          product={selectedProduct}
+          products={products}
+          onSelectRelated={setSelectedProduct}
+          onClose={() => setSelectedProduct(null)}
+          onAdd={handleAdd}
+          demo={demo}
+          cart={cart}
+        />
+      )}
+    </div>
+  );
 }

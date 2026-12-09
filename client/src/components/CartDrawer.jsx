@@ -1,24 +1,24 @@
-import UiIcon from './UiIcon.jsx';
-import ProductImage from './ProductImage.jsx';
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import ProductImage from './ProductImage.jsx';
 import { money } from '../format.js';
 import useBag from '../useBag.js';
 import { changeQuantity, stockFor } from '../../../shared/inventory.js';
 
 export default function CartDrawer({ isOpen, onClose }) {
   const navigate = useNavigate();
-  const dialogRef=useRef(null);
-  const [error,setError]=useState('');
+  const dialogRef = useRef(null);
+  const [error, setError] = useState('');
   const { cart, setCart, catalogue } = useBag();
 
   const cartItemCount = cart.reduce((total, item) => total + item.qty, 0);
   const cartSubtotal = cart.reduce((total, item) => total + item.price * item.qty, 0);
-  const orderTotal = cartSubtotal; // Free shipping
+  const shipping = cartSubtotal >= 150000 || cartSubtotal === 0 ? 0 : 15000;
+  const orderTotal = cartSubtotal + shipping;
 
   const updateQuantity = (key, delta) => {
     try {
-      setCart(changeQuantity(cart,key,delta,catalogue));
+      setCart(changeQuantity(cart, key, delta, catalogue));
       setError('');
     } catch (e) {
       setError(e.message);
@@ -26,7 +26,7 @@ export default function CartDrawer({ isOpen, onClose }) {
   };
 
   const removeItem = (key) => {
-    setCart(current => current.filter(item => item.key !== key));
+    setCart((current) => current.filter((item) => item.key !== key));
   };
 
   const handleCheckout = () => {
@@ -34,108 +34,189 @@ export default function CartDrawer({ isOpen, onClose }) {
     navigate('/checkout');
   };
 
-  useEffect(()=>{
-    if(!isOpen)return;
-    const previous=document.activeElement;
-    const overflow=document.body.style.overflow;
+  useEffect(() => {
+    if (!isOpen) return;
+    const previous = document.activeElement;
+    const overflow = document.body.style.overflow;
     dialogRef.current.showModal();
-    document.body.style.overflow='hidden';
-    return ()=>{dialogRef.current?.close();document.body.style.overflow=overflow;if(previous?.isConnected)previous.focus();};
-  },[isOpen]);
-  if(!isOpen)return null;
-  return <dialog ref={dialogRef} className="cart-drawer" aria-label="Shopping Cart"
-    onCancel={event=>{event.preventDefault();onClose();}}
-    onClick={event=>{if(event.target===dialogRef.current){const r=event.target.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right)onClose();}}}>
-        {error && <p role="alert" className="p-3 text-red-700">{error}</p>}
-        <div className="flex items-center justify-between p-space-md border-b border-border bg-background shrink-0">
-          <div className="flex flex-col">
-            <h2 className="font-headline-sm uppercase text-foreground leading-tight tracking-tight">DISPATCH MANIFEST</h2>
-            <span className="font-label-technical text-[9px] uppercase tracking-widest text-foreground/70">
-              {cartItemCount} {cartItemCount === 1 ? 'ITEM' : 'ITEMS'} IN CART
-            </span>
-          </div>
-          <button 
-            type="button" 
-            onClick={onClose}
-            className="w-10 h-10 flex items-center justify-center bg-foreground hover:bg-error-container text-background hover:text-error transition-colors shrink-0 border border-transparent hover:border-error"
-            aria-label="Close cart"
-          >
-            <UiIcon name="close" className="" />
-          </button>
-        </div>
+    document.body.style.overflow = 'hidden';
+    return () => {
+      dialogRef.current?.close();
+      document.body.style.overflow = overflow;
+      if (previous?.isConnected) previous.focus();
+    };
+  }, [isOpen]);
 
-        <div className="flex-1 overflow-y-auto custom-scrollbar p-space-md flex flex-col gap-space-md bg-background">
-          {cart.length === 0 ? (
-            <div className="flex flex-col items-center justify-center h-full text-center gap-space-md opacity-70">
-              <UiIcon name="shopping_bag" className="text-[40px] text-foreground/70" />
-              <div className="flex flex-col gap-1">
-                <span className="font-headline-sm text-foreground uppercase">YOUR CART IS EMPTY</span>
-                <span className="font-body-sm text-[12px] uppercase text-foreground/70 max-w-[250px]">Return to the storefront to add items to your manifest.</span>
-              </div>
-              <button type="button" onClick={onClose} className="mt-4 border-b border-foreground font-label-mono-bold text-[10px] uppercase pb-0.5 hover:text-accent transition-colors">
-                CONTINUE SHOPPING
-              </button>
-            </div>
-          ) : (
-            <div className="flex flex-col gap-4">
-              {cart.map((item) => (
-                <div key={item.key} className="flex gap-4 items-start pb-4 border-b border-border relative group">
-                  <Link to={`/shop?search=${encodeURIComponent(item.name)}`} onClick={onClose} className="w-20 h-24 bg-card shrink-0 p-1.5 flex items-center justify-center border border-border hover:border-foreground/30 transition-colors">
-                    <ProductImage src={item.image} alt={item.name} className="w-full h-full object-contain grayscale group-hover:grayscale-0 transition-all duration-300" />
-                  </Link>
-                  <div className="flex flex-col pt-0.5 flex-1 w-full">
-                    <span className="font-label-technical text-[8px] uppercase tracking-widest text-foreground/70 mb-1">
-                      {item.quality || item.productType}
-                    </span>
-                    <Link to={`/shop?search=${encodeURIComponent(item.name)}`} onClick={onClose} className="font-headline-sm text-[14px] uppercase text-foreground hover:text-accent transition-colors leading-tight pr-6">
-                      {item.name}
-                    </Link>
-                    <span className="font-label-technical text-[10px] text-foreground uppercase tracking-widest mt-1">
-                      SIZE: <strong className="font-bold">{item.size}</strong>
-                    </span>
-                    <div className="flex items-end justify-between mt-3">
-                      <div className="flex items-center gap-2 border border-foreground px-1.5 py-1 bg-card">
-                        <button type="button" aria-label={`Decrease ${item.name} quantity`} onClick={() => updateQuantity(item.key, -1)} className="text-foreground/70 hover:text-foreground font-label-mono-bold w-4 h-4 flex items-center justify-center">-</button>
-                        <span className="font-label-mono-bold text-[11px] min-w-[2ch] text-center">{item.qty}</span>
-                        <button type="button" aria-label={`Increase ${item.name} quantity`} disabled={item.qty >= stockFor(catalogue.find(p=>p.slug===item.slug),item.size)} onClick={() => updateQuantity(item.key, 1)} className="text-foreground/70 hover:text-foreground font-label-mono-bold w-4 h-4 flex items-center justify-center">+</button>
-                      </div>
-                      <span className="font-price-currency text-[13px] font-bold text-foreground">{money(item.price * item.qty)}</span>
-                    </div>
-                  </div>
-                  <button type="button" onClick={() => removeItem(item.key)} className="absolute top-0 right-0 w-6 h-6 flex items-center justify-center text-foreground/70 hover:text-error transition-colors" title="Remove Item">
-                    <UiIcon name="close" className="text-[16px]" />
-                  </button>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
+  if (!isOpen) return null;
 
-        {cart.length > 0 && (
-          <div className="p-space-md border-t border-foreground bg-surface shrink-0 flex flex-col gap-4">
-            <div className="flex flex-col gap-2 font-label-mono-bold text-[11px] uppercase">
-              <div className="flex justify-between items-center text-foreground/70">
-                <span>SUBTOTAL</span>
-                <span className="font-price-currency text-foreground">{money(cartSubtotal)}</span>
-              </div>
-              <div className="flex justify-between items-center text-foreground/70">
-                <span>DISPATCH</span>
-                <span className="font-price-currency text-foreground">FREE</span>
-              </div>
+  return (
+    <dialog
+      ref={dialogRef}
+      aria-label="Shopping Bag"
+      className="fixed inset-y-0 right-0 left-auto m-0 h-dvh max-h-dvh w-full max-w-[440px] bg-[#ffffff] text-[#000000] border-l border-[#000000]/10 p-0 flex flex-col shadow-2xl backdrop:bg-black/60 backdrop:backdrop-blur-sm"
+      onCancel={(event) => {
+        event.preventDefault();
+        onClose();
+      }}
+      onClick={(event) => {
+        if (event.target === dialogRef.current) {
+          const r = event.target.getBoundingClientRect();
+          if (event.clientX < r.left || event.clientX > r.right) onClose();
+        }
+      }}
+    >
+      {/* Header */}
+      <div className="flex items-center justify-between px-6 py-5 border-b border-[#000000]/10 bg-[#ffffff] shrink-0">
+        <div>
+          <span className="text-[11px] uppercase tracking-[0.14em] text-[#737373] font-semibold block">
+            Archive Bag
+          </span>
+          <h2 className="text-[20px] font-semibold tracking-[-0.03em] text-[#000000] leading-tight mt-0.5">
+            Your Selection <span className="text-[#737373] font-normal tabular-nums">({cartItemCount})</span>
+          </h2>
+        </div>
+        <button
+          type="button"
+          onClick={onClose}
+          className="w-9 h-9 rounded-full bg-[#f4f4f2] hover:bg-[#000000] text-[#000000] hover:text-[#ffffff] flex items-center justify-center transition-colors cursor-pointer"
+          aria-label="Close bag"
+        >
+          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      {error && (
+        <div role="alert" className="mx-6 mt-4 px-4 py-2.5 rounded-xl bg-[#fef2f2] border border-[#fecaca] text-[#991b1b] text-[13px]">
+          {error}
+        </div>
+      )}
+
+      {/* Body */}
+      <div className="flex-1 overflow-y-auto overscroll-contain px-6 py-5 flex flex-col gap-4 bg-[#ffffff]">
+        {cart.length === 0 ? (
+          <div className="flex flex-col items-center justify-center h-full text-center gap-4 py-12">
+            <div className="w-16 h-16 rounded-full bg-[#f4f4f2] flex items-center justify-center text-[#525252]">
+              <svg className="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.6" d="M5 7h14l1 14H4L5 7z M8 8V6a4 4 0 018 0v2" />
+              </svg>
             </div>
-            <div className="flex justify-between items-end pt-3 border-t border-border">
-              <span className="font-headline-sm text-[14px] uppercase tracking-widest">TOTAL</span>
-              <span className="font-price-currency text-[20px] font-bold tracking-tight text-foreground">{money(orderTotal)}</span>
+            <div>
+              <p className="text-[17px] font-semibold tracking-[-0.02em] text-[#000000]">Your bag is empty</p>
+              <p className="text-[13px] text-[#525252] mt-1 max-w-[240px]">
+                Explore the archive to add matchday kits, shorts, and training pieces.
+              </p>
             </div>
-            <button 
-              type="button" 
-              onClick={handleCheckout}
-              className="w-full mt-2 py-4 rounded-full bg-black hover:bg-neutral-800 text-white font-label-mono-bold text-[13px] uppercase tracking-widest flex items-center justify-center gap-2 transition-all duration-300 shadow-sm active:scale-[0.98] group cursor-pointer"
+            <button
+              type="button"
+              onClick={onClose}
+              className="mt-2 px-6 py-2.5 rounded-[54px] bg-[#000000] text-[#ffffff] text-[13px] font-semibold tracking-[0.02em] hover:bg-[#222222] transition-colors cursor-pointer"
             >
-              <span>PROCEED TO CHECKOUT</span>
-              <UiIcon name="arrow_forward" className="text-[18px] group-hover:translate-x-1 transition-transform" />
+              Continue shopping
             </button>
           </div>
+        ) : (
+          cart.map((item) => (
+            <div key={item.key} className="flex gap-4 items-start pb-4 border-b border-[#000000]/[0.08] relative group">
+              <Link
+                to={`/shop?search=${encodeURIComponent(item.name)}`}
+                onClick={onClose}
+                className="w-20 h-24 rounded-xl bg-gradient-to-b from-[#f7f7f5] to-[#efefec] shrink-0 p-2 flex items-center justify-center border border-[#000000]/[0.06] overflow-hidden"
+              >
+                <ProductImage
+                  src={item.image}
+                  alt={item.name}
+                  className="w-full h-full object-contain mix-blend-multiply group-hover:scale-105 transition-transform duration-300"
+                />
+              </Link>
+              <div className="flex flex-col flex-1 min-w-0 pr-6">
+                <span className="text-[10px] uppercase tracking-[0.12em] text-[#737373] font-semibold">
+                  {item.quality || item.productType || 'Archive'}
+                </span>
+                <Link
+                  to={`/shop?search=${encodeURIComponent(item.name)}`}
+                  onClick={onClose}
+                  className="text-[14px] font-semibold tracking-[-0.02em] text-[#000000] hover:text-[#525252] transition-colors leading-snug mt-0.5 truncate"
+                >
+                  {item.name}
+                </Link>
+                <span className="text-[12px] text-[#525252] mt-1">
+                  Size: <strong className="text-[#000000] font-semibold">{item.size}</strong>
+                </span>
+                <div className="flex items-center justify-between mt-3">
+                  <div className="inline-flex items-center gap-1 rounded-full border border-[#000000]/15 bg-[#f3f3ef] p-1">
+                    <button
+                      type="button"
+                      aria-label={`Decrease ${item.name} quantity`}
+                      onClick={() => updateQuantity(item.key, -1)}
+                      className="w-8 h-8 rounded-full flex items-center justify-center text-[#111111] hover:bg-[#ffffff] text-[14px] font-semibold cursor-pointer transition-colors"
+                    >
+                      −
+                    </button>
+                    <span className="text-[13px] font-semibold tabular-nums min-w-[2.5ch] text-center">{item.qty}</span>
+                    <button
+                      type="button"
+                      aria-label={`Increase ${item.name} quantity`}
+                      disabled={item.qty >= stockFor(catalogue.find((p) => p.slug === item.slug), item.size)}
+                      onClick={() => updateQuantity(item.key, 1)}
+                      className="w-8 h-8 rounded-full flex items-center justify-center text-[#111111] hover:bg-[#ffffff] text-[14px] font-semibold disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer transition-colors"
+                    >
+                      +
+                    </button>
+                  </div>
+                  <span className="text-[14px] font-semibold tabular-nums text-[#111111]">
+                    {money(item.price * item.qty)}
+                  </span>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => removeItem(item.key)}
+                className="absolute top-0 right-0 w-7 h-7 rounded-full flex items-center justify-center text-[#737373] hover:text-[#000000] hover:bg-[#f4f4f2] transition-colors cursor-pointer"
+                title="Remove Item"
+                aria-label={`Remove ${item.name}`}
+              >
+                <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+          ))
         )}
-    </dialog>;
+      </div>
+
+      {/* Footer */}
+      {cart.length > 0 && (
+        <div className="px-6 py-5 border-t border-[#000000]/10 bg-[#f4f4f2] shrink-0 flex flex-col gap-3">
+          <div className="flex flex-col gap-1.5 text-[13px]">
+            <div className="flex justify-between items-center text-[#525252]">
+              <span>Subtotal</span>
+              <span className="font-medium text-[#000000] tabular-nums">{money(cartSubtotal)}</span>
+            </div>
+            <div className="flex justify-between items-center text-[#525252]">
+              <span>Shipping</span>
+              <span className="font-medium text-[#000000] tabular-nums">
+                {shipping === 0 ? 'Free' : money(shipping)}
+              </span>
+            </div>
+          </div>
+          <div className="flex justify-between items-baseline pt-3 border-t border-[#000000]/10">
+            <span className="text-[14px] font-semibold text-[#000000]">Total</span>
+            <span className="text-[20px] font-semibold tracking-[-0.03em] text-[#000000] tabular-nums">
+              {money(orderTotal)}
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={handleCheckout}
+            className="w-full mt-1 h-[48px] rounded-[54px] bg-[#111111] hover:bg-[#262626] text-[#ffffff] text-[13px] font-semibold uppercase tracking-[0.08em] flex items-center justify-center gap-2 transition-[background-color,transform] active:scale-[0.98] cursor-pointer"
+          >
+            <span>Proceed to Checkout</span>
+            <span>→</span>
+          </button>
+        </div>
+      )}
+    </dialog>
+  );
 }

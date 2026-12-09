@@ -1,5 +1,5 @@
 import express from 'express';
-import { Product } from '../models.js';
+import { Product, InventoryHistory } from '../models.js';
 import { products, qualities } from '../../shared/catalog.js';
 import { isListedProduct, publicProduct } from '../../shared/product.js';
 import { checkDb } from '../middleware/db.js';
@@ -28,6 +28,14 @@ router.get('/admin/products', requireInventory, async (req, res, next) => {
     const allProducts = await Product.find().lean();
     res.json({ products: allProducts });
   } catch (error) { next(error); }
+});
+
+router.get('/admin/inventory/history', requireInventory, async (req, res, next) => {
+  try {
+    const limit=Math.min(Math.max(parseInt(req.query.limit||'100',10)||100,1),500);
+    const history=await InventoryHistory.find().sort({createdAt:-1}).limit(limit).populate('adminUser','email').lean();
+    res.json({history});
+  } catch(error){next(error);}
 });
 
 router.post('/admin/products', requireInventory, async (req, res, next) => {
@@ -81,6 +89,14 @@ router.put('/admin/products/:slug', requireInventory, async (req, res, next) => 
     if (!updated) return res.status(404).json({ error: 'Product not found' });
     res.json({ success: true, product: updated });
   } catch (error) { next(error); }
+});
+
+router.delete('/admin/products/:slug', requireInventory, async (req, res, next) => {
+  try {
+    const product=await Product.findOneAndUpdate({slug:req.params.slug},{published:false},{new:true,runValidators:true});
+    if(!product) return res.status(404).json({error:'Product not found'});
+    res.json({success:true,product});
+  } catch(error){next(error);}
 });
 
 export default router;

@@ -20,8 +20,17 @@ try{
  if(!connection)throw new Error('Temporary MongoDB failed to start: '+logs);
  await connection.db('admin').command({replSetInitiate:{_id:'kitverseAudit',members:[{_id:0,host:`127.0.0.1:${port}`}]}});
  for(let i=0;i<80;i++){if((await connection.db('admin').command({hello:1})).isWritablePrimary)break;await new Promise(r=>setTimeout(r,250));}
- const tests=spawn(process.execPath,['--test','server/order-integration.test.js'],{windowsHide:true,stdio:'inherit',env:{...process.env,NODE_ENV:'test',TEST_MONGODB_URI:`mongodb://127.0.0.1:${port}/kitverse_audit?replicaSet=kitverseAudit`}});
- process.exitCode=await new Promise((r,reject)=>{tests.on('error',reject);tests.on('exit',code=>r(code??1));});
+ const testEnv={...process.env,NODE_ENV:'test',TEST_MONGODB_URI:`mongodb://127.0.0.1:${port}/kitverse_audit?replicaSet=kitverseAudit`};
+ const suites=['server/order-integration.test.js','server/stage4.test.js'];
+ process.exitCode=0;
+ for(const suite of suites){
+  const tests=spawn(process.execPath,['--test',suite],{windowsHide:true,stdio:'inherit',env:testEnv});
+  const code=await new Promise((resolve,reject)=>{tests.on('error',reject);tests.on('exit',exitCode=>resolve(exitCode??1));});
+  if(code!==0){
+   process.exitCode=code;
+   break;
+  }
+ }
 }finally{
  if(connection){try{await connection.db('admin').command({shutdown:1,force:true});}catch{}await connection.close();}
  child.kill();

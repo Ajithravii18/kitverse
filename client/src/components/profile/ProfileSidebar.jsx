@@ -1,48 +1,55 @@
 import React from 'react';
 
 export default function ProfileSidebar({ activeTab, setActiveTab, setSelectedOrder, setPage, handleLogout }) {
+  const tabs = [
+    { id: 'orders', label: 'My Orders' },
+    { id: 'track', label: 'Track Order' },
+    { id: 'account', label: 'Account Settings' },
+  ];
+
   return (
-    <aside className="profile-sidebar">
-      <button className="profile-logout bg-surface-container-high p-4 mb-4 font-label-mono-bold w-full text-left uppercase text-error hover:bg-error hover:text-white transition-colors" onClick={handleLogout}>LOG OUT <span aria-hidden="true">→</span></button>
-      <h2 className="profile-nav-heading">MEMBER SERVICES</h2>
-      <nav style={{ display: 'flex', flexDirection: 'column', gap: '5px' }}>
-        <button 
-          className={`profile-nav-tab ${activeTab === 'orders' ? 'is-active' : ''}`}
-          onClick={() => { setActiveTab('orders'); setSelectedOrder(null); setPage(1); }}
-          style={{ 
-            background: activeTab === 'orders' ? '#000' : 'transparent',
-            color: activeTab === 'orders' ? 'var(--brand-yellow)' : '#333',
-            border: 'none', padding: '12px 15px', fontSize: '14px', fontWeight: 'bold', textTransform: 'uppercase', cursor: 'pointer',
-            textAlign: 'left', transition: 'all 0.2s',
-            display: 'flex', justifyContent: 'space-between', alignItems: 'center'
-          }}>
-          My Orders {activeTab === 'orders' && <span>→</span>}
+    <aside className="w-full md:w-[250px] shrink-0 flex flex-col gap-4">
+      <div className="rounded-2xl bg-[#ffffff] border border-[#000000]/10 p-4 flex flex-col gap-1.5">
+        <span className="text-[10px] uppercase tracking-[0.14em] text-[#737373] font-semibold px-2 py-1">
+          Navigation
+        </span>
+
+        <nav className="flex flex-col gap-1">
+          {tabs.map((tab) => {
+            const isActive = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => {
+                  setActiveTab(tab.id);
+                  setSelectedOrder(null);
+                  if (tab.id === 'orders') setPage(1);
+                }}
+                className={`w-full h-11 px-4 rounded-xl text-left text-[13px] font-semibold transition-colors flex items-center justify-between cursor-pointer ${
+                  isActive
+                    ? 'bg-[#000000] text-[#ffffff]'
+                    : 'bg-transparent text-[#525252] hover:bg-[#f4f4f2] hover:text-[#000000]'
+                }`}
+              >
+                <span>{tab.label}</span>
+                <span className={isActive ? 'text-[#ffffff]' : 'text-transparent'}>→</span>
+              </button>
+            );
+          })}
+        </nav>
+      </div>
+
+      <div className="rounded-2xl bg-[#ffffff] border border-[#000000]/10 p-4">
+        <button
+          type="button"
+          onClick={handleLogout}
+          className="w-full h-11 px-4 rounded-[54px] border border-[#000000]/20 hover:bg-[#000000] text-[#000000] hover:text-[#ffffff] text-[12px] font-semibold uppercase tracking-[0.08em] transition-colors flex items-center justify-between cursor-pointer"
+        >
+          <span>Log Out</span>
+          <span>→</span>
         </button>
-        <button 
-          className={`profile-nav-tab ${activeTab === 'track' ? 'is-active' : ''}`}
-          onClick={() => { setActiveTab('track'); setSelectedOrder(null); }}
-          style={{ 
-            background: activeTab === 'track' ? '#000' : 'transparent',
-            color: activeTab === 'track' ? 'var(--brand-yellow)' : '#333',
-            border: 'none', padding: '12px 15px', fontSize: '14px', fontWeight: 'bold', textTransform: 'uppercase', cursor: 'pointer',
-            textAlign: 'left', transition: 'all 0.2s',
-            display: 'flex', justifyContent: 'space-between', alignItems: 'center'
-          }}>
-          Track Order {activeTab === 'track' && <span>→</span>}
-        </button>
-        <button 
-          className={`profile-nav-tab ${activeTab === 'account' ? 'is-active' : ''}`}
-          onClick={() => { setActiveTab('account'); setSelectedOrder(null); }}
-          style={{ 
-            background: activeTab === 'account' ? '#000' : 'transparent',
-            color: activeTab === 'account' ? 'var(--brand-yellow)' : '#333',
-            border: 'none', padding: '12px 15px', fontSize: '14px', fontWeight: 'bold', textTransform: 'uppercase', cursor: 'pointer',
-            textAlign: 'left', transition: 'all 0.2s',
-            display: 'flex', justifyContent: 'space-between', alignItems: 'center'
-          }}>
-          Account Settings {activeTab === 'account' && <span>→</span>}
-        </button>
-      </nav>
+      </div>
     </aside>
   );
 }

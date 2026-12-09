@@ -68,4 +68,13 @@ router.put('/admin/customers/:id/notes', requireSuperAdmin, async (req, res, nex
   } catch (err) { next(err); }
 });
 
+router.put('/admin/customers/:id/status', requireSuperAdmin, async (req, res, next) => {
+  try {
+    if(typeof req.body.isSuspended!=='boolean') return res.status(400).json({error:'isSuspended must be a boolean.'});
+    const customer=await User.findOneAndUpdate({_id:req.params.id,role:'customer'},{$set:{isSuspended:req.body.isSuspended}},{new:true,select:'-passwordHash -otp -otpAttempts -otpExpires'});
+    if(!customer) return res.status(404).json({error:'Customer not found.'});
+    res.json({success:true,customer});
+  } catch(err){next(err);}
+});
+
 export default router;

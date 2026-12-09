@@ -14,6 +14,7 @@ export default defineConfig({
   },
   server: {
     host: true,
+    allowedHosts: true,
     port: 5174,
     strictPort: true,
     proxy: { '/api': 'http://127.0.0.1:4000' },
@@ -23,7 +24,13 @@ export default defineConfig({
     outDir: 'dist',
     rollupOptions: {
       output: {
-        manualChunks: { vendor: ['react', 'react-dom', 'react-router-dom'] },
+        manualChunks(id) {
+          if (id.includes('node_modules/three')) return 'three';
+          if (id.includes('node_modules/gsap')) return 'gsap';
+          if (id.includes('node_modules/framer-motion')) return 'motion';
+          if (id.includes('node_modules/lenis')) return 'smooth-scroll';
+          if (id.includes('node_modules/react') || id.includes('node_modules/react-dom') || id.includes('node_modules/react-router-dom')) return 'vendor';
+        },
       },
     },
   },

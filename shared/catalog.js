@@ -19,7 +19,7 @@ export const products = [
     "team": "Liverpool",
     "category": "club",
     "tag": "THE CLASSIC",
-    "image": "/images/neon-studio/liverpool-neon.jpg",
+    "image": "/images/gear/liverpool-home-white.jpg",
     "quality": "Embroidery",
     "price": 79900,
     "stock": {
@@ -37,7 +37,7 @@ export const products = [
     "team": "Real Madrid",
     "category": "club",
     "tag": "FAN FAVOURITE",
-    "image": "/images/neon-studio/real-madrid-neon.jpg",
+    "image": "/images/gear/real-madrid-white.jpg",
     "quality": "First copy + shorts",
     "price": 109900,
     "stock": {
@@ -55,7 +55,7 @@ export const products = [
     "team": "Chelsea",
     "category": "club",
     "tag": "COLOUR IN MOTION",
-    "image": "/images/neon-studio/chelsea-neon.jpg",
+    "image": "/images/gear/chelsea-home-white.jpg",
     "quality": "Master copy",
     "price": 124900,
     "stock": {
@@ -73,7 +73,7 @@ export const products = [
     "team": "Argentina",
     "category": "national",
     "tag": "COUNTRY PRIDE",
-    "image": "/images/neon-studio/argentina-neon.jpg",
+    "image": "/images/gear/argentina-home-white.jpg",
     "quality": "Player version",
     "price": 149900,
     "stock": {
@@ -90,7 +90,7 @@ export const products = [
     "team": "Arsenal",
     "category": "club",
     "tag": "GUNNERS",
-    "image": "/images/neon-studio/arsenal-neon.jpg",
+    "image": "/images/gear/arsenal-home-white.jpg",
     "quality": "Embroidery",
     "price": 89900,
     "stock": {
@@ -107,7 +107,7 @@ export const products = [
     "team": "Barcelona",
     "category": "club",
     "tag": "FORÇA BARÇA",
-    "image": "/images/neon-studio/barcelona-mamba-neon.jpg",
+    "image": "/images/gear/barcelona-home-white.jpg",
     "quality": "Player version",
     "price": 139900,
     "stock": {
@@ -141,7 +141,7 @@ export const products = [
     "team": "AC Milan",
     "category": "club",
     "tag": "NEW ARRIVAL",
-    "image": "/images/neon-studio/ac-milan-neon.jpg",
+    "image": "/images/gear/ac-milan-home-white.jpg",
     "quality": "Embroidery",
     "price": 89900,
     "stock": {
@@ -158,7 +158,7 @@ export const products = [
     "team": "Juventus",
     "category": "club",
     "tag": "NEW ARRIVAL",
-    "image": "/images/neon-studio/juventus-neon.jpg",
+    "image": "/images/gear/juventus-home-white.jpg",
     "quality": "First copy + shorts",
     "price": 94900,
     "stock": {
@@ -192,7 +192,7 @@ export const products = [
     "team": "Inter Milan",
     "category": "club",
     "tag": "NEW ARRIVAL",
-    "image": "/images/neon-studio/inter-milan-neon.jpg",
+    "image": "/images/gear/inter-milan-home-white.jpg",
     "quality": "Player version",
     "price": 104900,
     "stock": {
@@ -226,7 +226,7 @@ export const products = [
     "team": "Bayern Munich",
     "category": "club",
     "tag": "NEW ARRIVAL",
-    "image": "/images/neon-studio/bayern-neon.jpg",
+    "image": "/images/gear/bayern-munich-home-white.jpg",
     "quality": "First copy + shorts",
     "price": 114900,
     "stock": {
@@ -294,7 +294,7 @@ export const products = [
     "team": "Paris SG",
     "category": "club",
     "tag": "NEW ARRIVAL",
-    "image": "/images/neon-studio/psg-neon.jpg",
+    "image": "/images/gear/psg-fourth-white.jpg",
     "quality": "First copy + shorts",
     "price": 134900,
     "stock": {
@@ -623,7 +623,7 @@ export const products = [
     "team": "Chelsea",
     "category": "club",
     "tag": "COLOUR IN MOTION",
-    "image": "/images/neon-studio/chelsea-neon.jpg",
+    "image": "/images/gear/chelsea-home-white.jpg",
     "quality": "Master copy",
     "price": 124900,
     "stock": {
@@ -642,7 +642,7 @@ export const products = [
     "team": "Arsenal",
     "category": "club",
     "tag": "GUNNERS",
-    "image": "/images/neon-studio/arsenal-neon.jpg",
+    "image": "/images/gear/arsenal-home-white.jpg",
     "quality": "Embroidery",
     "price": 89900,
     "stock": {
@@ -680,7 +680,7 @@ export const products = [
     "team": "AC Milan",
     "category": "club",
     "tag": "NEW ARRIVAL",
-    "image": "/images/neon-studio/ac-milan-neon.jpg",
+    "image": "/images/gear/ac-milan-home-white.jpg",
     "quality": "Embroidery",
     "price": 89900,
     "stock": {
@@ -699,7 +699,7 @@ export const products = [
     "team": "Juventus",
     "category": "club",
     "tag": "NEW ARRIVAL",
-    "image": "/images/neon-studio/juventus-neon.jpg",
+    "image": "/images/gear/juventus-home-white.jpg",
     "quality": "First copy + shorts",
     "price": 94900,
     "stock": {
@@ -737,7 +737,7 @@ export const products = [
     "team": "Inter Milan",
     "category": "club",
     "tag": "NEW ARRIVAL",
-    "image": "/images/neon-studio/inter-milan-neon.jpg",
+    "image": "/images/gear/inter-milan-home-white.jpg",
     "quality": "Player version",
     "price": 104900,
     "stock": {
@@ -775,7 +775,7 @@ export const products = [
     "team": "Bayern Munich",
     "category": "club",
     "tag": "NEW ARRIVAL",
-    "image": "/images/neon-studio/bayern-neon.jpg",
+    "image": "/images/gear/bayern-munich-home-white.jpg",
     "quality": "First copy + shorts",
     "price": 114900,
     "stock": {
@@ -851,7 +851,7 @@ export const products = [
     "team": "Paris SG",
     "category": "club",
     "tag": "NEW ARRIVAL",
-    "image": "/images/neon-studio/psg-neon.jpg",
+    "image": "/images/gear/psg-fourth-white.jpg",
     "quality": "First copy + shorts",
     "price": 134900,
     "stock": {

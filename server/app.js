@@ -17,13 +17,29 @@ import contentRoutes from './routes/content.js';
 import reviewRoutes from './routes/reviews.js';
 import discountRoutes from './routes/discounts.js';
 import adminRoutes from './routes/admin.js';
+import shippingRoutes from './routes/shipping.js';
 
 export * from './routes/auth.js';
 export * from './utils/razorpay.js';
 
+export function validateProductionConfig({hasDatabase=false, env=process.env}={}) {
+  if(env.NODE_ENV !== 'production') return;
+  const missing=[];
+  if(!env.MONGODB_URI) missing.push('MONGODB_URI');
+  if(!env.SESSION_SECRET || env.SESSION_SECRET.length<32) missing.push('SESSION_SECRET (at least 32 characters)');
+  if(!env.RAZORPAY_KEY_ID) missing.push('RAZORPAY_KEY_ID');
+  if(!env.RAZORPAY_KEY_SECRET) missing.push('RAZORPAY_KEY_SECRET');
+  if(!env.RAZORPAY_WEBHOOK_SECRET) missing.push('RAZORPAY_WEBHOOK_SECRET');
+  if(!env.SMTP_HOST) missing.push('SMTP_HOST');
+  if(!env.SMTP_FROM || /\.invalid[>\s]*$/.test(env.SMTP_FROM)) missing.push('SMTP_FROM');
+  if(!hasDatabase) missing.push('a MongoDB database connection');
+  if(missing.length) throw new Error(`Production configuration missing: ${missing.join(', ')}.`);
+}
+
 export function createApp({ databaseReady = () => false, hasDatabase = false, readProducts = () => Product.find({}).select('-costPrice').lean(), paymentClient, orderService, sessionStore } = {}) {
   const app = express();
   app.disable('x-powered-by');
+  validateProductionConfig({hasDatabase, env:process.env});
   app.use(express.json({limit:'100kb', verify(req,res,buffer) {
     if(req.originalUrl.split('?')[0]==='/api/orders/webhook') req.rawBody=buffer;
   }}));
@@ -61,6 +77,7 @@ export function createApp({ databaseReady = () => false, hasDatabase = false, re
   app.use('/api', reviewRoutes);
   app.use('/api', discountRoutes);
   app.use('/api', adminRoutes);
+  app.use('/api', shippingRoutes);
 
   app.use('/api', (req, res) => res.status(404).json({ error: 'API route not found.' }));
   app.use(express.static(fileURLToPath(new URL('../client/dist', import.meta.url))));
