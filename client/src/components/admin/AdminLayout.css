@@ -164,9 +164,9 @@
 }
 
 .admin-main h1 {
-  font-size: 24px !important;
-  line-height: 1.05 !important;
-  letter-spacing: -0.035em !important;
+  font-size: 24px;
+  line-height: 1.05;
+  letter-spacing: -0.035em;
   margin: 0;
 }
 
@@ -184,12 +184,12 @@
 .admin-main [class*="rounded-2xl"],
 .admin-main [class*="rounded-xl"],
 .admin-main [class*="rounded-[24px]"] {
-  border-radius: 8px !important;
+  border-radius: 8px;
 }
 
 .admin-main [class*="rounded-full"],
 .admin-main [class*="rounded-[54px]"] {
-  border-radius: 6px !important;
+  border-radius: 6px;
 }
 
 .admin-login {
@@ -335,7 +335,7 @@
   font-weight: 800;
 }
 
-@media (max-width: 760px) {
+@media (min-width: 768px) {
   .admin-shell {
     grid-template-columns: 1fr;
   }

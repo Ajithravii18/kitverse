@@ -1,24 +1,30 @@
 :root {
-  /* Kitverse Monochrome Dossier Tokens */
-  --color-lab-white: #ffffff;
-  --color-figure-black: #0c0c0c;
-  --color-absolute-black: #000000;
-  --color-machine-gray: #6d6d6d;
-  --color-calibration-gray: #cecece;
+  /* Kitverse Monochrome Palette (RGB channels for Tailwind alpha modifiers) */
+  --kv-paper-rgb: 255 255 255;
+  --kv-stone-rgb: 247 247 246;
+  --kv-surface-rgb: 242 242 240;
+  --kv-ink-rgb: 0 0 0;
+  --kv-ink-muted-rgb: 109 109 109;
+  --kv-obsidian-rgb: 0 0 0;
+  --kv-obsidian-card-rgb: 12 12 12;
+  --kv-bone-rgb: 255 255 255;
+  --kv-bone-muted-rgb: 206 206 206;
+  --kv-accent-rgb: 12 12 12;
+  --kv-border-rgb: 206 206 206;
 
   /* Semantic Aliases */
-  --kv-paper: var(--color-lab-white);
-  --kv-stone: #f7f7f6;
-  --kv-surface: #f2f2f0;
-  --kv-ink: var(--color-absolute-black);
-  --kv-ink-muted: var(--color-machine-gray);
-  --kv-obsidian: var(--color-absolute-black);
-  --kv-obsidian-card: var(--color-figure-black);
-  --kv-bone: var(--color-lab-white);
-  --kv-bone-muted: var(--color-calibration-gray);
-  --kv-accent: var(--color-figure-black);
-  --kv-accent-hover: var(--color-machine-gray);
-  --kv-border: var(--color-calibration-gray);
+  --kv-paper: rgb(var(--kv-paper-rgb));
+  --kv-stone: rgb(var(--kv-stone-rgb));
+  --kv-surface: rgb(var(--kv-surface-rgb));
+  --kv-ink: rgb(var(--kv-ink-rgb));
+  --kv-ink-muted: rgb(var(--kv-ink-muted-rgb));
+  --kv-obsidian: rgb(var(--kv-obsidian-rgb));
+  --kv-obsidian-card: rgb(var(--kv-obsidian-card-rgb));
+  --kv-bone: rgb(var(--kv-bone-rgb));
+  --kv-bone-muted: rgb(var(--kv-bone-muted-rgb));
+  --kv-accent: rgb(var(--kv-accent-rgb));
+  --kv-accent-hover: rgb(var(--kv-ink-muted-rgb));
+  --kv-border: rgb(var(--kv-border-rgb));
   --kv-border-strong: rgba(12, 12, 12, 0.28);
   --kv-border-dark: rgba(255, 255, 255, 0.16);
 

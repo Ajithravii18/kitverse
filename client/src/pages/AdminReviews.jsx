@@ -50,17 +50,17 @@ export default function AdminReviews() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b border-[#000000]/10">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b border-ink/10">
         <div>
-          <span className="text-[11px] uppercase tracking-[0.14em] text-[#737373] font-semibold">
+          <span className="text-xs uppercase tracking-[0.14em] text-ink-muted font-semibold">
             Moderation &amp; Testimonials
           </span>
-          <h1 className="text-[32px] sm:text-[38px] font-semibold tracking-[-0.04em] text-[#000000] leading-none mt-1">
+          <h1 className="text-[32px] sm:text-[38px] font-semibold tracking-[-0.04em] text-ink leading-none mt-1">
             Product Reviews
           </h1>
         </div>
-        <span className="text-[13px] text-[#525252] tabular-nums">
-          Pending Moderation: <strong className="text-[#000000]">{reviews.filter((r) => r.status === 'pending').length}</strong>
+        <span className="text-[13px] text-ink-muted tabular-nums">
+          Pending Moderation: <strong className="text-ink">{reviews.filter((r) => r.status === 'pending').length}</strong>
         </span>
       </div>
 
@@ -68,12 +68,12 @@ export default function AdminReviews() {
         <input
           type="text"
           placeholder="Search by product, reviewer email, or review text..."
-          className="h-11 px-4 rounded-xl bg-[#ffffff] border border-[#000000]/15 text-[13px] flex-1 focus:border-[#000000] focus:outline-none"
+          className="h-11 px-4 rounded-xl bg-paper border border-ink/15 text-[13px] flex-1 focus:border-ink focus:outline-none"
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
         />
         <select
-          className="h-11 px-4 rounded-xl bg-[#ffffff] border border-[#000000]/15 text-[13px] focus:border-[#000000] focus:outline-none cursor-pointer"
+          className="h-11 px-4 rounded-xl bg-paper border border-ink/15 text-[13px] focus:border-ink focus:outline-none cursor-pointer"
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
         >
@@ -85,42 +85,42 @@ export default function AdminReviews() {
       </div>
 
       {loading ? (
-        <div className="p-12 text-center text-[13px] text-[#525252]">Loading customer reviews…</div>
+        <div className="p-12 text-center text-[13px] text-ink-muted">Loading customer reviews…</div>
       ) : (
         <div className="flex flex-col gap-3">
           {filtered.map((r) => (
             <div
               key={r._id}
-              className="p-5 rounded-2xl bg-[#ffffff] border border-[#000000]/10 flex flex-col md:flex-row justify-between md:items-center gap-4"
+              className="p-5 rounded-2xl bg-paper border border-ink/10 flex flex-col md:flex-row justify-between md:items-center gap-4"
             >
               <div className="flex flex-col gap-1.5 flex-1 min-w-0">
                 <div className="flex flex-wrap items-center gap-2.5">
-                  <strong className="text-[15px] font-semibold text-[#000000]">
+                  <strong className="text-[15px] font-semibold text-ink">
                     {r.productId?.name || 'Archived Kit'}
                   </strong>
-                  <span className="text-[12px] text-[#737373]">· {r.userId?.email}</span>
+                  <span className="text-[12px] text-ink-muted">· {r.userId?.email}</span>
                 </div>
 
                 <div className="flex items-center gap-2">
-                  <span className="text-[#000000] text-[13px] tracking-wider">
+                  <span className="text-ink text-[13px] tracking-wider">
                     {'★'.repeat(r.rating)}
                     {'☆'.repeat(5 - r.rating)}
                   </span>
-                  <span className="text-[11px] text-[#737373] tabular-nums">({r.rating}/5)</span>
+                  <span className="text-xs text-ink-muted tabular-nums">({r.rating}/5)</span>
                 </div>
 
-                <p className="text-[13px] text-[#3f3f46] leading-relaxed italic bg-[#f4f4f2] p-3.5 rounded-xl mt-1">
+                <p className="text-[13px] text-ink-muted leading-relaxed italic bg-stone p-3.5 rounded-xl mt-1">
                   &ldquo;{r.text}&rdquo;
                 </p>
 
                 <div className="mt-1">
                   <span
-                    className={`inline-flex px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-[0.08em] ${
+                    className={`inline-flex px-2.5 py-0.5 rounded-full text-xs font-semibold uppercase tracking-[0.08em] ${
                       r.status === 'approved'
-                        ? 'bg-[#000000] text-[#ffffff]'
+                        ? 'bg-ink text-bone'
                         : r.status === 'rejected'
-                          ? 'bg-[#fef2f2] text-[#991b1b] border border-[#fecaca]'
-                          : 'bg-[#f4f4f2] text-[#525252] border border-[#000000]/10'
+                          ? 'bg-red-50 text-red-800 border border-red-200'
+                          : 'bg-stone text-ink-muted border border-ink/10'
                     }`}
                   >
                     {r.status}
@@ -133,7 +133,7 @@ export default function AdminReviews() {
                   <button
                     type="button"
                     onClick={() => handleUpdate(r._id, 'approved')}
-                    className="h-10 px-4 rounded-[54px] bg-[#000000] hover:bg-[#222222] text-[#ffffff] text-[11px] font-semibold uppercase tracking-[0.06em] transition-colors cursor-pointer"
+                    className="h-10 px-4 rounded-[54px] bg-ink hover:bg-ink text-bone text-xs font-semibold uppercase tracking-[0.06em] transition-colors cursor-pointer"
                   >
                     Approve (+₹150 Reward)
                   </button>
@@ -142,7 +142,7 @@ export default function AdminReviews() {
                   <button
                     type="button"
                     onClick={() => handleUpdate(r._id, 'rejected')}
-                    className="h-10 px-4 rounded-[54px] border border-[#000000]/20 bg-[#ffffff] hover:bg-[#fef2f2] hover:border-[#fecaca] hover:text-[#991b1b] text-[#000000] text-[11px] font-semibold uppercase tracking-[0.06em] transition-colors cursor-pointer"
+                    className="h-10 px-4 rounded-[54px] border border-ink/20 bg-paper hover:bg-red-50 hover:border-red-200 hover:text-red-800 text-ink text-xs font-semibold uppercase tracking-[0.06em] transition-colors cursor-pointer"
                   >
                     Reject
                   </button>
@@ -151,7 +151,7 @@ export default function AdminReviews() {
             </div>
           ))}
           {!filtered.length && (
-            <div className="p-12 text-center text-[13px] text-[#525252] rounded-2xl bg-[#ffffff] border border-[#000000]/10">
+            <div className="p-12 text-center text-[13px] text-ink-muted rounded-2xl bg-paper border border-ink/10">
               No reviews found.
             </div>
           )}

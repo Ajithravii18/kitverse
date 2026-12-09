@@ -26,7 +26,7 @@ const StackCard: React.FC<StackCardProps> = ({
   if (isLast) {
     return (
       <div
-        className="relative bg-[#ffffff] rounded-t-[20px] shadow-[0_-10px_32px_rgba(0,0,0,0.04)]"
+        className="relative bg-paper rounded-t-[20px] shadow-[0_-10px_32px_rgba(0,0,0,0.04)]"
         style={{ zIndex: 10 + index }}
       >
         {children}
@@ -44,7 +44,7 @@ const StackCard: React.FC<StackCardProps> = ({
     >
       <motion.div
         style={shouldReduceMotion ? undefined : { scale }}
-        className="origin-top bg-[#ffffff] rounded-t-[20px] shadow-[0_-10px_32px_rgba(0,0,0,0.04)] will-change-transform"
+        className="origin-top bg-paper rounded-t-[20px] shadow-[0_-10px_32px_rgba(0,0,0,0.04)] will-change-transform"
       >
         {children}
       </motion.div>
@@ -78,7 +78,7 @@ const SmoothScrollStack: React.FC<SmoothScrollStackProps> = ({
   return (
     <div
       ref={containerRef}
-      className={`relative z-30 bg-[#ffffff] overflow-x-clip ${className}`}
+      className={`relative z-30 bg-paper overflow-x-clip ${className}`}
     >
       {sections.map((section, index) => (
         <StackCard

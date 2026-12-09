@@ -29,30 +29,30 @@ function VerticalMarqueeCard({ item }: { item: VerticalTestimonialItem }) {
       .toUpperCase();
 
   return (
-    <article className="flex flex-col justify-between gap-4 p-5 sm:p-6 bg-[#ffffff] border border-[#e2e8f0] hover:border-[#090d16]/40 rounded-[14px] transition-colors">
+    <article className="flex flex-col justify-between gap-4 p-5 sm:p-6 bg-paper border border-border hover:border-ink/40 rounded-[14px] transition-colors">
       <div className="flex items-center justify-between gap-3">
-        <span className="font-condensed text-[26px] font-bold leading-none text-[#090d16] tabular-nums">
+        <span className="font-condensed text-[26px] font-bold leading-none text-ink tabular-nums">
           {item.rating || "5.0"}
         </span>
-        <span className="text-[10px] font-semibold tracking-[0.06em] uppercase px-2.5 py-1 rounded-[24px] bg-[#090d16] text-[#ffffff]">
+        <span className="text-xs font-semibold tracking-[0.06em] uppercase px-2.5 py-1 rounded-[24px] bg-ink text-bone">
           VERIFIED
         </span>
       </div>
 
-      <blockquote className="text-[#090d16] text-[14.5px] sm:text-[15px] leading-relaxed">
+      <blockquote className="text-ink text-[14.5px] sm:text-[15px] leading-relaxed">
         &ldquo;{item.quote}&rdquo;
       </blockquote>
 
-      <div className="flex items-center gap-3 pt-3 border-t border-[#e2e8f0]">
+      <div className="flex items-center gap-3 pt-3 border-t border-border">
         <div
           aria-hidden="true"
-          className="w-9 h-9 rounded-full bg-[#f8fafc] border border-[#e2e8f0] flex items-center justify-center font-condensed text-[13px] font-bold text-[#090d16] shrink-0"
+          className="w-9 h-9 rounded-full bg-stone border border-border flex items-center justify-center font-condensed text-[13px] font-bold text-ink shrink-0"
         >
           {initials}
         </div>
         <div className="min-w-0">
-          <h3 className="text-[13.5px] font-semibold text-[#090d16] truncate">{item.authorName}</h3>
-          <p className="text-[12px] text-[#475569] truncate">{item.authorTitle}</p>
+          <h3 className="text-[13.5px] font-semibold text-ink truncate">{item.authorName}</h3>
+          <p className="text-[12px] text-ink-muted truncate">{item.authorTitle}</p>
         </div>
       </div>
     </article>
@@ -109,19 +109,19 @@ export default function TestimonialsVerticalMarquee({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center">
         {/* Left Anchor: Heading + Summary Score */}
         <div className="lg:col-span-4 kv-section-header">
-          <div className="kv-kicker inline-flex items-center gap-2 text-[#475569] mb-1.5">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#0099ff]" aria-hidden="true" />
+          <div className="kv-kicker inline-flex items-center gap-2 text-ink-muted mb-1.5">
+            <span className="w-1.5 h-1.5 rounded-full bg-ink" aria-hidden="true" />
             <span>{kicker}</span>
           </div>
-          <h2 className="kv-heading text-[#090d16]">{title}</h2>
-          <p className="kv-body text-[#475569] mt-2 max-w-[36ch]">{subtitle}</p>
+          <h2 className="kv-heading text-ink">{title}</h2>
+          <p className="kv-body text-ink-muted mt-2 max-w-[36ch]">{subtitle}</p>
 
-          <div className="mt-6 pt-5 border-t border-[#e2e8f0] flex items-baseline gap-3">
-            <span className="font-condensed text-[52px] font-extrabold leading-none tracking-[-0.02em] text-[#090d16] tabular-nums">
+          <div className="mt-6 pt-5 border-t border-border flex items-baseline gap-3">
+            <span className="font-condensed text-[52px] font-extrabold leading-none tracking-[-0.02em] text-ink tabular-nums">
               5.0
             </span>
-            <div className="text-[13px] text-[#475569] leading-snug">
-              <span className="block font-semibold text-[#090d16]">Verified Dispatches</span>
+            <div className="text-[13px] text-ink-muted leading-snug">
+              <span className="block font-semibold text-ink">Verified Dispatches</span>
               <span>Crest, fabric &amp; fit rating</span>
             </div>
           </div>

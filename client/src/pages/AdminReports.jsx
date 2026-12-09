@@ -18,8 +18,8 @@ export default function AdminReports() {
 
   if (loading) {
     return (
-      <div className="flex items-center gap-3 p-6 text-[13px] text-[#525252]">
-        <div className="w-5 h-5 rounded-full border-2 border-[#000000] border-t-transparent animate-spin" />
+      <div className="flex items-center gap-3 p-6 text-[13px] text-ink-muted">
+        <div className="w-5 h-5 rounded-full border-2 border-ink border-t-transparent animate-spin" />
         <span>Calculating financial ledgers &amp; unit profitability…</span>
       </div>
     );
@@ -27,7 +27,7 @@ export default function AdminReports() {
 
   if (!report) {
     return (
-      <div className="p-6 rounded-2xl bg-[#fef2f2] border border-[#fecaca] text-[#991b1b] text-[13px]">
+      <div className="p-6 rounded-2xl bg-red-50 border border-red-200 text-red-800 text-[13px]">
         Failed to load report data (Requires Super Admin privileges).
       </div>
     );
@@ -35,73 +35,73 @@ export default function AdminReports() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b border-[#000000]/10">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b border-ink/10">
         <div>
-          <span className="text-[11px] uppercase tracking-[0.14em] text-[#737373] font-semibold">
+          <span className="text-xs uppercase tracking-[0.14em] text-ink-muted font-semibold">
             Financial Audit &amp; Ledger
           </span>
-          <h1 className="text-[32px] sm:text-[38px] font-semibold tracking-[-0.04em] text-[#000000] leading-none mt-1">
+          <h1 className="text-[32px] sm:text-[38px] font-semibold tracking-[-0.04em] text-ink leading-none mt-1">
             Sales &amp; Profitability
           </h1>
         </div>
-        <span className="text-[13px] text-[#525252] tabular-nums">
-          Gross Ledger: <strong className="text-[#000000]">{money(report.totals?.totalGross || 0)}</strong>
+        <span className="text-[13px] text-ink-muted tabular-nums">
+          Gross Ledger: <strong className="text-ink">{money(report.totals?.totalGross || 0)}</strong>
         </span>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-        <div className="rounded-2xl bg-[#ffffff] p-6 border border-[#000000]/10 flex flex-col justify-between">
-          <span className="text-[11px] uppercase tracking-[0.12em] text-[#737373] font-semibold">Gross Revenue</span>
-          <div className="text-[32px] font-semibold tracking-[-0.03em] text-[#000000] my-2 tabular-nums leading-none">
+        <div className="rounded-2xl bg-paper p-6 border border-ink/10 flex flex-col justify-between">
+          <span className="text-xs uppercase tracking-[0.12em] text-ink-muted font-semibold">Gross Revenue</span>
+          <div className="text-[32px] font-semibold tracking-[-0.03em] text-ink my-2 tabular-nums leading-none">
             {money(report.totals?.totalGross || 0)}
           </div>
-          <span className="text-[11px] text-[#525252]">Total Matchday Sales</span>
+          <span className="text-xs text-ink-muted">Total Matchday Sales</span>
         </div>
 
-        <div className="rounded-2xl bg-[#ffffff] p-6 border border-[#000000]/10 flex flex-col justify-between">
-          <span className="text-[11px] uppercase tracking-[0.12em] text-[#737373] font-semibold">Promo Discounts</span>
-          <div className="text-[32px] font-semibold tracking-[-0.03em] text-[#000000] my-2 tabular-nums leading-none">
+        <div className="rounded-2xl bg-paper p-6 border border-ink/10 flex flex-col justify-between">
+          <span className="text-xs uppercase tracking-[0.12em] text-ink-muted font-semibold">Promo Discounts</span>
+          <div className="text-[32px] font-semibold tracking-[-0.03em] text-ink my-2 tabular-nums leading-none">
             −{money(report.totals?.totalDiscounts || 0)}
           </div>
-          <span className="text-[11px] text-[#525252]">Vouchers Redeemed</span>
+          <span className="text-xs text-ink-muted">Vouchers Redeemed</span>
         </div>
 
-        <div className="rounded-2xl bg-[#ffffff] p-6 border border-[#000000]/10 flex flex-col justify-between">
-          <span className="text-[11px] uppercase tracking-[0.12em] text-[#737373] font-semibold">Refunds Issued</span>
-          <div className="text-[32px] font-semibold tracking-[-0.03em] text-[#b91c1c] my-2 tabular-nums leading-none">
+        <div className="rounded-2xl bg-paper p-6 border border-ink/10 flex flex-col justify-between">
+          <span className="text-xs uppercase tracking-[0.12em] text-ink-muted font-semibold">Refunds Issued</span>
+          <div className="text-[32px] font-semibold tracking-[-0.03em] text-red-700 my-2 tabular-nums leading-none">
             −{money(report.totals?.totalRefunds || 0)}
           </div>
-          <span className="text-[11px] text-[#525252]">Returned Orders</span>
+          <span className="text-xs text-ink-muted">Returned Orders</span>
         </div>
 
-        <div className="rounded-2xl bg-[#000000] text-[#ffffff] p-6 border border-[#000000] flex flex-col justify-between">
-          <span className="text-[11px] uppercase tracking-[0.12em] text-[#a3a3a3] font-semibold">
+        <div className="rounded-2xl bg-ink text-bone p-6 border border-ink flex flex-col justify-between">
+          <span className="text-xs uppercase tracking-[0.12em] text-ink-muted font-semibold">
             Net Profit (After COGS)
           </span>
-          <div className="text-[32px] font-semibold tracking-[-0.03em] text-[#ffffff] my-2 tabular-nums leading-none">
+          <div className="text-[32px] font-semibold tracking-[-0.03em] text-bone my-2 tabular-nums leading-none">
             {report.profit === null ? 'Unavailable' : money(report.profit || 0)}
           </div>
-          <span className="text-[11px] text-[#a3a3a3] tabular-nums">
+          <span className="text-xs text-ink-muted tabular-nums">
             COGS: {money(report.totals?.totalCost || 0)}
           </span>
         </div>
       </div>
 
-      <div className="rounded-2xl bg-[#ffffff] border border-[#000000]/10 overflow-hidden">
-        <div className="p-4 border-b border-[#000000]/10 bg-[#f4f4f2] flex flex-col sm:flex-row justify-between sm:items-center gap-3">
-          <span className="text-[15px] font-semibold tracking-[-0.02em] text-[#000000]">
+      <div className="rounded-2xl bg-paper border border-ink/10 overflow-hidden">
+        <div className="p-4 border-b border-ink/10 bg-stone flex flex-col sm:flex-row justify-between sm:items-center gap-3">
+          <span className="text-[15px] font-semibold tracking-[-0.02em] text-ink">
             Product Performance Breakdown
           </span>
           <div className="flex gap-2">
             <input
               type="text"
               placeholder="Search product slug..."
-              className="h-10 px-4 rounded-full bg-[#ffffff] border border-[#000000]/15 text-[13px] focus:border-[#000000] focus:outline-none w-56"
+              className="h-10 px-4 rounded-full bg-paper border border-ink/15 text-[13px] focus:border-ink focus:outline-none w-56"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
             />
             <select
-              className="h-10 px-3.5 rounded-full bg-[#ffffff] border border-[#000000]/15 text-[12px] focus:border-[#000000] focus:outline-none cursor-pointer"
+              className="h-10 px-3.5 rounded-full bg-paper border border-ink/15 text-[12px] focus:border-ink focus:outline-none cursor-pointer"
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value)}
             >
@@ -116,7 +116,7 @@ export default function AdminReports() {
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-[13px] min-w-[700px]">
             <thead>
-              <tr className="bg-[#000000] text-[#ffffff] text-[11px] uppercase tracking-[0.1em]">
+              <tr className="bg-ink text-bone text-xs uppercase tracking-[0.1em]">
                 <th className="py-3.5 px-5 font-semibold">Product SKU</th>
                 <th className="py-3.5 px-4 text-center font-semibold">Units Sold</th>
                 <th className="py-3.5 px-4 text-right font-semibold">Gross Revenue</th>
@@ -124,7 +124,7 @@ export default function AdminReports() {
                 <th className="py-3.5 px-5 text-right font-semibold">Gross Margin</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#000000]/[0.08]">
+            <tbody className="divide-y divide-ink/[0.08]">
               {report.sales
                 ?.filter((s) => (s._id?.slug || '').toLowerCase().includes(searchTerm.toLowerCase()))
                 .sort((a, b) => {
@@ -137,17 +137,17 @@ export default function AdminReports() {
                 .map((s, i) => {
                   const margin = s.grossLineRevenue - s.cost;
                   return (
-                    <tr key={i} className="hover:bg-[#f4f4f2] transition-colors">
+                    <tr key={i} className="hover:bg-stone transition-colors">
                       <td className="py-3.5 px-5">
-                        <strong className="font-semibold text-[#000000] block">{s._id.slug}</strong>
-                        <span className="text-[11px] text-[#737373] uppercase">{s._id.productType || 'Jersey'}</span>
+                        <strong className="font-semibold text-ink block">{s._id.slug}</strong>
+                        <span className="text-xs text-ink-muted uppercase">{s._id.productType || 'Jersey'}</span>
                       </td>
                       <td className="py-3.5 px-4 text-center font-medium tabular-nums">{s.qty} units</td>
-                      <td className="py-3.5 px-4 text-right font-semibold tabular-nums text-[#000000]">
+                      <td className="py-3.5 px-4 text-right font-semibold tabular-nums text-ink">
                         {money(s.grossLineRevenue)}
                       </td>
-                      <td className="py-3.5 px-4 text-right text-[#525252] tabular-nums">{money(s.cost)}</td>
-                      <td className="py-3.5 px-5 text-right font-semibold text-[#166534] tabular-nums">
+                      <td className="py-3.5 px-4 text-right text-ink-muted tabular-nums">{money(s.cost)}</td>
+                      <td className="py-3.5 px-5 text-right font-semibold text-green-800 tabular-nums">
                         {money(margin)}
                       </td>
                     </tr>

@@ -47,33 +47,33 @@ export default function OrderDetail({ selectedOrder, setSelectedOrder }) {
         <button
           type="button"
           onClick={() => setSelectedOrder(null)}
-          className="text-[12px] font-semibold uppercase tracking-[0.08em] text-[#525252] hover:text-[#000000] transition-colors inline-flex items-center gap-1.5 cursor-pointer"
+          className="text-[12px] font-semibold uppercase tracking-[0.08em] text-ink-muted hover:text-ink transition-colors inline-flex items-center gap-1.5 cursor-pointer"
         >
           <span>← Back to All Orders</span>
         </button>
       </div>
 
-      <div className="rounded-2xl bg-[#000000] p-6 text-[#ffffff] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="rounded-2xl bg-ink p-6 text-bone flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <span className="text-[10px] uppercase tracking-[0.14em] text-[#a3a3a3] font-semibold block mb-1">
+          <span className="text-xs uppercase tracking-[0.14em] text-ink-muted font-semibold block mb-1">
             Order Dossier
           </span>
-          <h2 className="text-[26px] sm:text-[32px] font-semibold tracking-[-0.03em] text-[#ffffff] leading-none tabular-nums">
+          <h2 className="text-[26px] sm:text-[32px] font-semibold tracking-[-0.03em] text-bone leading-none tabular-nums">
             Order #{selectedOrder.orderRef}
           </h2>
         </div>
 
-        <div className="px-3.5 py-1.5 rounded-full bg-[#ffffff]/15 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#ffffff] self-start sm:self-auto">
+        <div className="px-3.5 py-1.5 rounded-full bg-paper/15 text-xs font-semibold uppercase tracking-[0.08em] text-bone self-start sm:self-auto">
           {statusLabel}
         </div>
       </div>
 
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 p-5 rounded-2xl bg-[#f4f4f2] border border-[#000000]/[0.08]">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 p-5 rounded-2xl bg-stone border border-ink/[0.08]">
         <div>
-          <span className="text-[10px] uppercase tracking-[0.1em] text-[#737373] font-semibold block mb-1">
+          <span className="text-xs uppercase tracking-[0.1em] text-ink-muted font-semibold block mb-1">
             Date Placed
           </span>
-          <strong className="text-[13px] font-semibold text-[#000000] tabular-nums">
+          <strong className="text-[13px] font-semibold text-ink tabular-nums">
             {new Date(selectedOrder.createdAt).toLocaleDateString('en-IN', {
               day: 'numeric',
               month: 'short',
@@ -82,26 +82,26 @@ export default function OrderDetail({ selectedOrder, setSelectedOrder }) {
           </strong>
         </div>
         <div>
-          <span className="text-[10px] uppercase tracking-[0.1em] text-[#737373] font-semibold block mb-1">
+          <span className="text-xs uppercase tracking-[0.1em] text-ink-muted font-semibold block mb-1">
             Subtotal
           </span>
-          <strong className="text-[13px] font-semibold text-[#000000] tabular-nums">
+          <strong className="text-[13px] font-semibold text-ink tabular-nums">
             {money(selectedOrder.total)}
           </strong>
         </div>
         <div>
-          <span className="text-[10px] uppercase tracking-[0.1em] text-[#737373] font-semibold block mb-1">
+          <span className="text-xs uppercase tracking-[0.1em] text-ink-muted font-semibold block mb-1">
             Shipping
           </span>
-          <strong className="text-[13px] font-semibold text-[#000000] tabular-nums">
+          <strong className="text-[13px] font-semibold text-ink tabular-nums">
             {selectedOrder.shippingFee > 0 ? money(selectedOrder.shippingFee) : 'Free Delivery'}
           </strong>
         </div>
         <div>
-          <span className="text-[10px] uppercase tracking-[0.1em] text-[#737373] font-semibold block mb-1">
+          <span className="text-xs uppercase tracking-[0.1em] text-ink-muted font-semibold block mb-1">
             Total
           </span>
-          <strong className="text-[18px] font-semibold text-[#000000] tabular-nums">
+          <strong className="text-[18px] font-semibold text-ink tabular-nums">
             {money(selectedOrder.total)}
           </strong>
         </div>
@@ -109,12 +109,12 @@ export default function OrderDetail({ selectedOrder, setSelectedOrder }) {
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
         {selectedOrder.customer && (
-          <div className="p-5 rounded-2xl bg-[#ffffff] border border-[#000000]/10 flex flex-col gap-2">
-            <span className="text-[11px] uppercase tracking-[0.12em] text-[#737373] font-semibold">
+          <div className="p-5 rounded-2xl bg-paper border border-ink/10 flex flex-col gap-2">
+            <span className="text-xs uppercase tracking-[0.12em] text-ink-muted font-semibold">
               Delivery Address
             </span>
-            <div className="text-[13px] text-[#525252] leading-relaxed pt-1">
-              <div className="font-semibold text-[14px] text-[#000000]">
+            <div className="text-[13px] text-ink-muted leading-relaxed pt-1">
+              <div className="font-semibold text-[14px] text-ink">
                 {selectedOrder.customer.firstName} {selectedOrder.customer.lastName}
               </div>
               <div className="mt-1">
@@ -132,41 +132,41 @@ export default function OrderDetail({ selectedOrder, setSelectedOrder }) {
           </div>
         )}
 
-        <div className="p-5 rounded-2xl bg-[#ffffff] border border-[#000000]/10 flex flex-col gap-3">
+        <div className="p-5 rounded-2xl bg-paper border border-ink/10 flex flex-col gap-3">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[11px] uppercase tracking-[0.12em] text-[#737373] font-semibold">
+            <span className="text-xs uppercase tracking-[0.12em] text-ink-muted font-semibold">
               Live Tracking &amp; Dispatch
             </span>
             <button
               type="button"
               onClick={loadLiveTracking}
               disabled={loadingTracking}
-              className="text-[10px] font-semibold uppercase tracking-[0.1em] px-2.5 py-1 rounded-full border border-[#000000]/15 text-[#000000] hover:bg-[#f4f4f2] disabled:opacity-50 cursor-pointer"
+              className="text-xs font-semibold uppercase tracking-[0.1em] px-2.5 py-1 rounded-full border border-ink/15 text-ink hover:bg-stone disabled:opacity-50 cursor-pointer"
             >
               {loadingTracking ? 'Syncing…' : 'Refresh'}
             </button>
           </div>
 
           {shippingInfo?.trackingNumber && (
-            <div className="grid grid-cols-2 gap-3 p-3 rounded-xl bg-[#f4f4f2] text-[12px]">
+            <div className="grid grid-cols-2 gap-3 p-3 rounded-xl bg-stone text-[12px]">
               <div>
-                <span className="text-[10px] uppercase tracking-[0.1em] text-[#737373] font-semibold block">
+                <span className="text-xs uppercase tracking-[0.1em] text-ink-muted font-semibold block">
                   Courier
                 </span>
-                <strong className="text-[#000000]">{shippingInfo.courier || 'Courier'}</strong>
+                <strong className="text-ink">{shippingInfo.courier || 'Courier'}</strong>
               </div>
               <div>
-                <span className="text-[10px] uppercase tracking-[0.1em] text-[#737373] font-semibold block">
+                <span className="text-xs uppercase tracking-[0.1em] text-ink-muted font-semibold block">
                   AWB / Tracking ID
                 </span>
-                <strong className="text-[#000000] tabular-nums">{shippingInfo.trackingNumber}</strong>
+                <strong className="text-ink tabular-nums">{shippingInfo.trackingNumber}</strong>
               </div>
               {etd && (
                 <div className="col-span-2">
-                  <span className="text-[10px] uppercase tracking-[0.1em] text-[#737373] font-semibold block">
+                  <span className="text-xs uppercase tracking-[0.1em] text-ink-muted font-semibold block">
                     Estimated Delivery
                   </span>
-                  <strong className="text-[#000000]">{etd}</strong>
+                  <strong className="text-ink">{etd}</strong>
                 </div>
               )}
               {shippingInfo.trackingUrl && shippingInfo.trackingUrl.startsWith('http') && (
@@ -175,7 +175,7 @@ export default function OrderDetail({ selectedOrder, setSelectedOrder }) {
                     href={shippingInfo.trackingUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#000000] underline underline-offset-4"
+                    className="inline-flex items-center gap-1 text-xs font-semibold uppercase tracking-[0.08em] text-ink underline underline-offset-4"
                   >
                     Open Courier Tracking →
                   </a>
@@ -189,15 +189,15 @@ export default function OrderDetail({ selectedOrder, setSelectedOrder }) {
               {milestones.map((m) => (
                 <div
                   key={m.key}
-                  className={`p-2.5 rounded-xl border text-[11px] ${
+                  className={`p-2.5 rounded-xl border text-xs ${
                     m.done
-                      ? 'bg-[#000000] text-[#ffffff] border-[#000000]'
-                      : 'bg-[#f4f4f2] text-[#737373] border-[#000000]/[0.08]'
+                      ? 'bg-ink text-bone border-ink'
+                      : 'bg-stone text-ink-muted border-ink/[0.08]'
                   }`}
                 >
                   <span className="font-semibold block">{m.done ? '✓ ' : ''}{m.label}</span>
                   {m.at && (
-                    <span className="text-[10px] mt-0.5 block opacity-75 tabular-nums">
+                    <span className="text-xs mt-0.5 block opacity-75 tabular-nums">
                       {new Date(m.at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}
                     </span>
                   )}
@@ -208,13 +208,13 @@ export default function OrderDetail({ selectedOrder, setSelectedOrder }) {
 
           {scans.length > 0 && (
             <div className="flex flex-col gap-1.5 max-h-40 overflow-y-auto pr-1">
-              <span className="text-[10px] uppercase tracking-[0.1em] text-[#737373] font-semibold">
+              <span className="text-xs uppercase tracking-[0.1em] text-ink-muted font-semibold">
                 Courier Scan History
               </span>
               {scans.slice(0, 6).map((scan, idx) => (
-                <div key={idx} className="p-2.5 rounded-lg bg-[#f4f4f2] text-[12px] flex flex-col gap-0.5">
-                  <span className="font-medium text-[#000000]">{scan.activity}</span>
-                  <span className="text-[10px] text-[#737373]">
+                <div key={idx} className="p-2.5 rounded-lg bg-stone text-[12px] flex flex-col gap-0.5">
+                  <span className="font-medium text-ink">{scan.activity}</span>
+                  <span className="text-xs text-ink-muted">
                     {[scan.location, scan.date].filter(Boolean).join(' · ')}
                   </span>
                 </div>
@@ -223,12 +223,12 @@ export default function OrderDetail({ selectedOrder, setSelectedOrder }) {
           )}
 
           {trackingDetails ? (
-            <div className="p-3 rounded-xl bg-[#f4f4f2] text-[12px] text-[#000000] leading-relaxed">
+            <div className="p-3 rounded-xl bg-stone text-[12px] text-ink leading-relaxed">
               {trackingDetails}
             </div>
           ) : (
             !shippingInfo?.trackingNumber && (
-              <div className="p-3.5 rounded-xl bg-[#f4f4f2] text-[12px] text-[#525252] leading-relaxed">
+              <div className="p-3.5 rounded-xl bg-stone text-[12px] text-ink-muted leading-relaxed">
                 Your order is being quality checked and prepared for dispatch. Live courier details will appear here once shipped.
               </div>
             )
@@ -236,21 +236,21 @@ export default function OrderDetail({ selectedOrder, setSelectedOrder }) {
         </div>
       </div>
 
-      <div className="rounded-2xl bg-[#ffffff] border border-[#000000]/10 p-5 flex flex-col gap-3">
-        <span className="text-[11px] uppercase tracking-[0.12em] text-[#737373] font-semibold pb-2 border-b border-[#000000]/10">
+      <div className="rounded-2xl bg-paper border border-ink/10 p-5 flex flex-col gap-3">
+        <span className="text-xs uppercase tracking-[0.12em] text-ink-muted font-semibold pb-2 border-b border-ink/10">
           Items in This Order
         </span>
-        <div className="flex flex-col divide-y divide-[#000000]/[0.08]">
+        <div className="flex flex-col divide-y divide-ink/[0.08]">
           {selectedOrder.lines.map((item, idx) => (
             <div key={idx} className="py-3 flex justify-between items-center gap-4">
               <div>
-                <span className="text-[15px] font-semibold text-[#000000] block">{item.name}</span>
-                <span className="text-[12px] text-[#525252]">
-                  Size <strong className="text-[#000000]">{item.size}</strong> · Qty{' '}
-                  <strong className="text-[#000000] tabular-nums">{item.qty}</strong>
+                <span className="text-[15px] font-semibold text-ink block">{item.name}</span>
+                <span className="text-[12px] text-ink-muted">
+                  Size <strong className="text-ink">{item.size}</strong> · Qty{' '}
+                  <strong className="text-ink tabular-nums">{item.qty}</strong>
                 </span>
               </div>
-              <div className="font-semibold text-[14px] text-[#000000] tabular-nums">
+              <div className="font-semibold text-[14px] text-ink tabular-nums">
                 {money(item.price * item.qty)}
               </div>
             </div>

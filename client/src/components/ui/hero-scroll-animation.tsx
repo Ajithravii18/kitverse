@@ -21,7 +21,7 @@ export const HeroScrollSection1: React.FC<SectionProps> = ({
   return (
     <motion.div
       style={shouldReduceMotion ? undefined : { scale, rotate, opacity }}
-      className="sticky top-[64px] z-0 -mx-6 px-6 origin-center will-change-transform bg-[#ffffff] border-y border-[#ecece8]"
+      className="sticky top-[64px] z-0 -mx-6 px-6 origin-center will-change-transform bg-paper border-y border-[#ecece8]"
     >
       {children}
     </motion.div>
@@ -40,7 +40,7 @@ export const HeroScrollSection2: React.FC<SectionProps> = ({
   return (
     <motion.div
       style={shouldReduceMotion ? undefined : { scale, rotate, y }}
-      className="relative z-10 origin-center will-change-transform bg-[#ffffff] rounded-t-[20px] shadow-[0_-12px_36px_rgba(0,0,0,0.06)]"
+      className="relative z-10 origin-center will-change-transform bg-paper rounded-t-[20px] shadow-[0_-12px_36px_rgba(0,0,0,0.06)]"
     >
       {children}
     </motion.div>
@@ -65,7 +65,7 @@ const HeroScrollAnimation = forwardRef<HTMLDivElement, HeroScrollAnimationProps>
     return (
       <div
         ref={container}
-        className={`relative z-30 bg-[#f4f4f1] overflow-x-clip ${className}`}
+        className={`relative z-30 bg-stone overflow-x-clip ${className}`}
       >
         <div
           aria-hidden="true"

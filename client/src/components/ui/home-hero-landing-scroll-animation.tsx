@@ -383,7 +383,7 @@ const HomeHeroLandingScrollAnimation: React.FC<HomeHeroLandingScrollAnimationPro
       ref={heroSectionRef}
       id={id}
       data-purpose="shop-by-category"
-      className="relative z-20 w-full min-h-[calc(100dvh-64px)] lg:h-[calc(100dvh-64px)] flex flex-col justify-center py-6 lg:py-4 bg-[#ffffff] text-[#111111] scroll-mt-24 overflow-hidden kv-section"
+      className="relative z-20 w-full min-h-[calc(100dvh-64px)] lg:h-[calc(100dvh-64px)] flex flex-col justify-center py-6 lg:py-4 bg-paper text-ink scroll-mt-24 overflow-hidden"
     >
       {/* Editorial Crossfading Kit Backdrop + Architectural Grid */}
       <div
@@ -454,10 +454,10 @@ const HomeHeroLandingScrollAnimation: React.FC<HomeHeroLandingScrollAnimationPro
           }
           className="flex flex-col items-center will-change-transform"
         >
-        <span className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#000000]/15 bg-white/90 backdrop-blur-sm px-4 py-2 text-[14px] font-medium uppercase tracking-[0.14em] text-[#000000] shadow-sm">
+        <span className="mb-4 inline-flex items-center gap-2 rounded-full border border-ink/15 bg-white/90 backdrop-blur-sm px-4 py-2 text-[14px] font-medium uppercase tracking-[0.14em] text-ink shadow-sm">
           02 — 8 Match-Grade Silhouettes
         </span>
-        <h2 className="max-w-[92vw] md:max-w-[78vw] text-center text-[#000000] text-[clamp(1.35rem,4.2vw,3.85rem)] font-medium tracking-[-0.03em] leading-[1.35] md:leading-[1.24]">
+        <h2 className="max-w-[92vw] md:max-w-[78vw] text-center text-ink text-[clamp(1.35rem,4.2vw,3.85rem)] font-medium tracking-[-0.03em] leading-[1.35] md:leading-[1.24]">
           {KITVERSE_TEXT_SEGMENTS.map((seg, idx) => {
             const cat = categories[idx];
             return (
@@ -474,7 +474,7 @@ const HomeHeroLandingScrollAnimation: React.FC<HomeHeroLandingScrollAnimationPro
                   ref={(el) => {
                     placeholdersRef.current[idx] = el;
                   }}
-                  className="inline-block align-middle mx-1.5 -mt-1 w-9 h-9 md:w-14 md:h-14 rounded-lg overflow-hidden border border-black/15 bg-[#f3f3ef] shadow-sm will-change-transform"
+                  className="inline-block align-middle mx-1.5 -mt-1 w-9 h-9 md:w-14 md:h-14 rounded-lg overflow-hidden border border-black/15 bg-stone shadow-sm will-change-transform"
                 >
                   {cat && (
                     <img
@@ -500,7 +500,7 @@ const HomeHeroLandingScrollAnimation: React.FC<HomeHeroLandingScrollAnimationPro
             );
           })}
         </h2>
-        <p className="mt-6 text-[14px] font-semibold uppercase tracking-[0.14em] text-[#000000]">
+        <p className="mt-6 text-[14px] font-semibold uppercase tracking-[0.14em] text-ink">
           Explore your matchday silhouette
         </p>
         </motion.div>
@@ -515,7 +515,7 @@ const HomeHeroLandingScrollAnimation: React.FC<HomeHeroLandingScrollAnimationPro
               flyingTokensRef.current[idx] = el;
             }}
             style={{ opacity: 0, left: 0, top: 0 }}
-            className="absolute overflow-hidden bg-[#141414] shadow-[0_14px_34px_rgba(0,0,0,0.16)] will-change-transform"
+            className="absolute overflow-hidden bg-ink shadow-[0_14px_34px_rgba(0,0,0,0.16)] will-change-transform"
           >
             <img
               src={cat.image}
@@ -528,7 +528,7 @@ const HomeHeroLandingScrollAnimation: React.FC<HomeHeroLandingScrollAnimationPro
       </div>
 
       {/* Phase 3 Final Destination: Existing 8-Card Expanding Blades Vitrine */}
-      <div className="relative z-10 container py-16 lg:py-24">
+      <div className="relative z-10 container">
         <div ref={headerWrapRef} className="will-change-transform">
           {header}
         </div>

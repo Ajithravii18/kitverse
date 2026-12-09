@@ -14,17 +14,17 @@ export function ProductCard({ p, onOpen, pIdx = 0 }) {
     <article
       onClick={() => onOpen(p)}
       style={{ '--i': pIdx % 8 }}
-      className="group bg-[#ffffff] text-[#000000] border border-[#000000]/[0.08] hover:border-[#000000]/25 shadow-[0_1px_2px_rgba(0,0,0,0.03)] hover:shadow-[0_16px_36px_-14px_rgba(0,0,0,0.14)] rounded-2xl p-3.5 sm:p-4 h-full flex flex-col justify-between cursor-pointer relative select-none transition-all duration-300 hover:-translate-y-1"
+      className="group bg-paper text-ink border border-ink/[0.08] hover:border-ink/25 shadow-[0_1px_2px_rgba(0,0,0,0.03)] hover:shadow-[0_16px_36px_-14px_rgba(0,0,0,0.14)] rounded-2xl p-3.5 sm:p-4 h-full flex flex-col justify-between cursor-pointer relative select-none transition-all duration-300 hover:-translate-y-1"
     >
       {/* Studio Vitrine Media Frame */}
-      <div className="aspect-square w-full shrink-0 bg-gradient-to-b from-[#f7f7f5] to-[#efefec] flex items-center justify-center pt-10 pb-4 px-5 overflow-hidden mb-3.5 relative rounded-xl">
+      <div className="aspect-square w-full shrink-0 bg-gradient-to-b from-stone to-stone flex items-center justify-center pt-10 pb-4 px-5 overflow-hidden mb-3.5 relative rounded-xl">
         {badgeText && (
-          <span className="absolute top-3 left-3 z-10 px-2.5 py-1 rounded-full bg-[#ffffff]/90 backdrop-blur-md border border-[#000000]/[0.07] shadow-[0_1px_4px_rgba(0,0,0,0.04)] text-[#111111] text-[10px] font-semibold tracking-[0.1em] uppercase">
+          <span className="absolute top-3 left-3 z-10 px-2.5 py-1 rounded-full bg-paper/90 backdrop-blur-md border border-ink/[0.07] shadow-[0_1px_4px_rgba(0,0,0,0.04)] text-ink text-xs font-semibold tracking-[0.1em] uppercase">
             {badgeText}
           </span>
         )}
         {isSoldOut && (
-          <span className="absolute top-3 right-3 z-10 px-2.5 py-1 rounded-full bg-[#000000] text-[#ffffff] text-[10px] font-semibold tracking-[0.08em] uppercase">
+          <span className="absolute top-3 right-3 z-10 px-2.5 py-1 rounded-full bg-ink text-bone text-xs font-semibold tracking-[0.08em] uppercase">
             Sold Out
           </span>
         )}
@@ -50,28 +50,28 @@ export function ProductCard({ p, onOpen, pIdx = 0 }) {
       {/* Product Info */}
       <div className="flex flex-col gap-1 mb-3.5 px-0.5">
         <div className="flex items-baseline justify-between gap-2">
-          <h3 className="text-[15px] sm:text-[16px] font-semibold tracking-[-0.02em] leading-snug text-[#000000] truncate">
+          <h3 className="text-[15px] sm:text-[16px] font-semibold tracking-[-0.02em] leading-snug text-ink truncate">
             {p.name}
           </h3>
-          <span className="text-[15px] font-semibold tracking-[-0.01em] tabular-nums shrink-0 text-[#000000]">
+          <span className="text-[15px] font-semibold tracking-[-0.01em] tabular-nums shrink-0 text-ink">
             {money(p.price)}
           </span>
         </div>
-        <p className="text-[12.5px] tracking-[0.005em] leading-snug text-[#525252] truncate">
+        <p className="text-[12.5px] tracking-[0.005em] leading-snug text-ink-muted truncate">
           {p.team} · {p.quality || p.productType || 'Archive'}
         </p>
       </div>
 
       {/* Bottom Row */}
-      <div className="flex items-center justify-between gap-2 mt-auto pt-3 border-t border-[#000000]/[0.07]">
+      <div className="flex items-center justify-between gap-2 mt-auto pt-3 border-t border-ink/[0.07]">
         <div className="flex items-center gap-1 overflow-hidden">
           {sizes.slice(0, 4).map((s) => {
             const avail = stockFor(p, s) > 0;
             return (
               <span
                 key={s}
-                className={`text-[10px] font-medium px-1.5 py-0.5 rounded ${
-                  avail ? 'text-[#525252] bg-[#f4f4f2]' : 'text-[#a3a3a3] line-through opacity-50'
+                className={`text-xs font-medium px-1.5 py-0.5 rounded ${
+                  avail ? 'text-ink-muted bg-stone' : 'text-ink-muted line-through opacity-50'
                 }`}
               >
                 {s}
@@ -86,10 +86,10 @@ export function ProductCard({ p, onOpen, pIdx = 0 }) {
             onOpen(p);
           }}
           disabled={isSoldOut}
-          className={`px-3.5 py-1.5 rounded-full text-[11px] font-semibold tracking-[0.04em] uppercase transition-colors cursor-pointer shrink-0 ${
+          className={`px-3.5 py-1.5 rounded-full text-xs font-semibold tracking-[0.04em] uppercase transition-colors cursor-pointer shrink-0 ${
             isSoldOut
-              ? 'bg-[#e5e5e5] text-[#737373] cursor-not-allowed'
-              : 'bg-[#000000] text-[#ffffff] hover:bg-[#222222]'
+              ? 'bg-surface text-ink-muted cursor-not-allowed'
+              : 'bg-ink text-bone hover:bg-ink'
           }`}
         >
           {isSoldOut ? 'Sold Out' : 'Quick View'}

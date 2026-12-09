@@ -440,15 +440,15 @@ function SectionHeader({ kicker, title, description, action = null, compact = fa
     <div className={`kv-section-header ${compact ? 'mb-6' : 'mb-6 md:mb-8'} flex flex-col md:flex-row md:items-end md:justify-between gap-4 md:gap-6`}>
       <div className="min-w-0">
         {kicker && (
-          <div className="kv-kicker text-[#000000] mb-2">
+          <div className="kv-kicker text-ink mb-2">
             <span>{kicker}</span>
           </div>
         )}
-        <h2 className="kv-heading text-[#000000]">
+        <h2 className="kv-heading text-ink">
           {title}
         </h2>
         {description && (
-          <p className="kv-body text-[#000000] mt-2 max-w-[54ch]">
+          <p className="kv-body text-ink mt-2 max-w-[54ch]">
             {description}
           </p>
         )}
@@ -468,7 +468,7 @@ function SectionAction({ to, label, className = '' }) {
     <div className={className}>
       <Link
         to={to}
-        className="kv-btn kv-btn-label gap-2 rounded-full bg-[#1d1d1f] text-[#ffffff] shadow-[0_2px_10px_rgba(0,0,0,0.08)] hover:bg-[#000000] transition-all shrink-0 group"
+        className="kv-btn kv-btn-label gap-2 rounded-full bg-ink text-bone shadow-[0_2px_10px_rgba(0,0,0,0.08)] hover:bg-ink transition-all shrink-0 group"
       >
         <span>{label}</span>
         <span aria-hidden="true" className="transition-transform duration-300 group-hover:translate-x-0.5">→</span>
@@ -916,12 +916,12 @@ export default function Storefront() {
         key={item.slug}
         className={`kv-product-card group ${
           isDarkSection
-            ? 'bg-[#1d1d1f] text-[#ffffff] shadow-[0_6px_24px_rgba(0,0,0,0.2)]'
-            : 'bg-[#ffffff] text-[#000000] shadow-[0_2px_14px_rgba(0,0,0,0.04)] hover:shadow-[0_14px_34px_rgba(0,0,0,0.08)]'
+            ? 'bg-ink text-bone shadow-[0_6px_24px_rgba(0,0,0,0.2)]'
+            : 'bg-paper text-ink shadow-[0_2px_14px_rgba(0,0,0,0.04)] hover:shadow-[0_14px_34px_rgba(0,0,0,0.08)]'
         } rounded-[16px] p-4 h-full flex flex-col justify-between relative select-none transition-all duration-300 hover:-translate-y-0.5`}
       >
           {/* Studio Vitrine Media Frame */}
-          <div className="aspect-square w-full shrink-0 bg-[#f5f5f7] flex items-center justify-center overflow-hidden mb-4 relative rounded-[12px]">
+          <div className="aspect-square w-full shrink-0 bg-stone flex items-center justify-center overflow-hidden mb-4 relative rounded-[12px]">
             <button
               type="button"
               onClick={() => setSelectedProduct(item)}
@@ -943,22 +943,22 @@ export default function Storefront() {
 
               {/* Fallback Monogram */}
               <div className="hidden text-center p-4 w-full h-full items-center justify-center flex-col">
-                <div className="w-14 h-14 mx-auto mb-2 rounded-full flex items-center justify-center bg-[#ffffff] border border-[#e2e8f0] font-medium text-[18px] text-[#000000]">
+                <div className="w-14 h-14 mx-auto mb-2 rounded-full flex items-center justify-center bg-paper border border-border font-medium text-[18px] text-ink">
                   {item.monogram}
                 </div>
-                <span className="text-[14px] tracking-[-0.01em] text-[#475569]">{item.tagline}</span>
+                <span className="text-[14px] tracking-[-0.01em] text-ink-muted">{item.tagline}</span>
               </div>
             </button>
 
             {/* Top-Left Editorial Tag + Top-Right Code Reveal & Wishlist Heart */}
             {item.badge && (
-              <span className="pointer-events-none absolute top-3 left-3 z-10 px-3 py-1 rounded-full bg-[#ffffff]/90 backdrop-blur-sm text-[#000000] text-[14px] font-medium tracking-[0.02em] uppercase shadow-[0_1px_4px_rgba(0,0,0,0.06)]">
+              <span className="pointer-events-none absolute top-3 left-3 z-10 px-3 py-1 rounded-full bg-paper/90 backdrop-blur-sm text-ink text-[14px] font-medium tracking-[0.02em] uppercase shadow-[0_1px_4px_rgba(0,0,0,0.06)]">
                 {item.badge}
               </span>
             )}
             <div className="absolute top-3 right-3 z-10 flex items-center gap-2">
               {item.code && (
-                <span className="pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-200 px-3 py-1 rounded-full bg-[#1d1d1f] text-[#ffffff] text-[14px] font-medium tracking-[0.02em] uppercase tabular-nums">
+                <span className="pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-200 px-3 py-1 rounded-full bg-ink text-bone text-[14px] font-medium tracking-[0.02em] uppercase tabular-nums">
                   {item.code}
                 </span>
               )}
@@ -969,8 +969,8 @@ export default function Storefront() {
                 aria-pressed={isWishlisted}
                 className={`w-11 h-11 rounded-full flex items-center justify-center cursor-pointer transition-all ${
                   isWishlisted
-                    ? 'text-[#ffffff] bg-[#1d1d1f]'
-                    : 'bg-[#ffffff]/90 text-[#000000] hover:text-[#000000] shadow-[0_1px_4px_rgba(0,0,0,0.06)]'
+                    ? 'text-bone bg-ink'
+                    : 'bg-paper/90 text-ink hover:text-ink shadow-[0_1px_4px_rgba(0,0,0,0.06)]'
                 }`}
               >
                 <svg
@@ -998,19 +998,19 @@ export default function Storefront() {
                 type="button"
                 onClick={() => setSelectedProduct(item)}
                 className={`text-left text-[16px] font-medium tracking-[-0.01em] leading-snug truncate cursor-pointer hover:underline underline-offset-2 ${
-                  isDarkSection ? 'text-[#ffffff]' : 'text-[#000000]'
+                  isDarkSection ? 'text-bone' : 'text-ink'
                 }`}
               >
                 {item.name}
               </button>
               <span className={`text-[16px] font-medium tracking-[-0.01em] tabular-nums shrink-0 ${
-                isDarkSection ? 'text-[#ffffff]' : 'text-[#000000]'
+                isDarkSection ? 'text-bone' : 'text-ink'
               }`}>
                 {item.priceDisplay}
               </span>
             </div>
             <p className={`text-[14px] leading-5 line-clamp-2 min-h-[40px] ${
-              isDarkSection ? 'text-[#cecece]' : 'text-[#000000]'
+              isDarkSection ? 'text-border' : 'text-ink'
             }`}>
               {item.subtitle ? item.subtitle.split('//')[0].trim() : ''} · {item.quality || 'Authentic'}
             </p>
@@ -1022,7 +1022,7 @@ export default function Storefront() {
               type="button"
               onClick={() => setSelectedProduct(item)}
               className={`hidden md:inline-flex text-[14px] font-medium transition-colors cursor-pointer py-2 whitespace-nowrap ${
-                isDarkSection ? 'text-[#cecece] hover:text-[#ffffff]' : 'text-[#000000] hover:text-[#000000]'
+                isDarkSection ? 'text-border hover:text-bone' : 'text-ink hover:text-ink'
               }`}
             >
               Quick view
@@ -1035,8 +1035,8 @@ export default function Storefront() {
               }}
               className={`kv-btn w-full md:w-auto rounded-full cursor-pointer transition-colors ${
                 isDarkSection
-                  ? 'bg-[#ffffff] text-[#000000] hover:bg-[#f5f5f7]'
-                  : 'bg-[#1d1d1f] text-[#ffffff] hover:bg-[#000000]'
+                  ? 'bg-paper text-ink hover:bg-stone'
+                  : 'bg-ink text-bone hover:bg-ink'
               }`}
             >
               Add to bag
@@ -1186,7 +1186,7 @@ export default function Storefront() {
   }, []);
 
   return (
-    <div ref={pageRootRef} className="w-full max-w-full overflow-x-clip bg-[#ffffff] text-[#000000] selection:bg-[#111111] selection:text-[#ffffff] min-h-screen relative">
+    <div ref={pageRootRef} className="w-full max-w-full overflow-x-clip bg-paper text-ink selection:bg-ink selection:text-bone min-h-screen relative">
       <a href="#main-content" className="kv-skip-link">
         Skip to main content
       </a>
@@ -1201,9 +1201,9 @@ export default function Storefront() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 12, scale: 0.96 }}
             transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-            className="fixed bottom-6 right-6 z-50 bg-[#111111] text-[#ffffff] shadow-[0_12px_32px_rgba(0,0,0,0.22)] border border-[#ffffff]/15 px-5 py-3 rounded-full flex items-center gap-2.5 text-[14px] font-medium tracking-[-0.01em]"
+            className="fixed bottom-6 right-6 z-50 bg-ink text-bone shadow-[0_12px_32px_rgba(0,0,0,0.22)] border border-bone/15 px-5 py-3 rounded-full flex items-center gap-2.5 text-[14px] font-medium tracking-[-0.01em]"
           >
-            <svg className="w-4 h-4 text-[#ffffff] shrink-0" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg className="w-4 h-4 text-bone shrink-0" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.2" d="M5 13l4 4L19 7" />
             </svg>
             <span>{toastMessage}</span>
@@ -1230,19 +1230,19 @@ export default function Storefront() {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: -12, scale: 0.98 }}
               transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-              className="bg-[#0d0d0d] text-[#f8f8f6] p-6 md:p-8 rounded-[16px] w-full max-w-lg border border-[#e5e7eb]/15"
+              className="bg-ink text-bone p-6 md:p-8 rounded-[16px] w-full max-w-lg border border-border/15"
               onClick={e => e.stopPropagation()}
             >
               <div className="flex items-center justify-between mb-6">
-                <span className="text-[14px] tracking-[-0.01em] text-[#b3b3ae] font-medium">Archive Search</span>
-                <button type="button" onClick={() => setIsSearchOpen(false)} className="text-[#b3b3ae] hover:text-[#ffffff] transition-colors cursor-pointer p-2 rounded-full" aria-label="Close search">
+                <span className="text-[14px] tracking-[-0.01em] text-ink-muted font-medium">Archive Search</span>
+                <button type="button" onClick={() => setIsSearchOpen(false)} className="text-ink-muted hover:text-bone transition-colors cursor-pointer p-2 rounded-full" aria-label="Close search">
                   <svg className="w-5 h-5" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.75" d="M6 18L18 6M6 6l12 12" />
                   </svg>
                 </button>
               </div>
-              <form onSubmit={handleSearchSubmit} className="flex items-center gap-3 border-b border-[#e5e7eb]/20 pb-3 focus-within:border-[#ffffff]">
-                <svg className="w-5 h-5 text-[#b3b3ae] shrink-0" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <form onSubmit={handleSearchSubmit} className="flex items-center gap-3 border-b border-border/20 pb-3 focus-within:border-bone">
+                <svg className="w-5 h-5 text-ink-muted shrink-0" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.75" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                 </svg>
                 <input
@@ -1254,9 +1254,9 @@ export default function Storefront() {
                   value={searchQuery}
                   onChange={e => setSearchQuery(e.target.value)}
                   placeholder="Search jerseys, clubs, shorts, retro…"
-                  className="kv-input w-full bg-transparent text-[#ffffff] placeholder-[#8c8c8c] border-none outline-none font-normal tracking-[-0.01em] px-0"
+                  className="kv-input w-full bg-transparent text-bone placeholder-ink-muted border-none outline-none font-normal tracking-[-0.01em] px-0"
                 />
-                <button type="submit" className="kv-btn bg-[#ffffff] text-[#000000] font-semibold tracking-[-0.01em] rounded-full hover:bg-[#e5e7eb] transition-colors cursor-pointer shrink-0">
+                <button type="submit" className="kv-btn bg-paper text-ink font-semibold tracking-[-0.01em] rounded-full hover:bg-surface transition-colors cursor-pointer shrink-0">
                   Find
                 </button>
               </form>
@@ -1266,7 +1266,7 @@ export default function Storefront() {
       </AnimatePresence>
 
       {/* TOP ANNOUNCEMENT TICKER */}
-      <div className="hero-ticker-bar bg-[#000000] text-[#ababab] h-8 flex items-center overflow-hidden text-[14px] tracking-[0.01em] font-light select-none relative z-50 will-change-transform">
+      <div className="hero-ticker-bar bg-ink text-ink-muted h-8 flex items-center overflow-hidden text-[14px] tracking-[0.01em] font-light select-none relative z-50 will-change-transform">
         <div className="flex w-max animate-marquee whitespace-nowrap">
           <div className="flex items-center gap-8 px-4 font-normal">
             <span>Limited Features Available</span>
@@ -1292,22 +1292,22 @@ export default function Storefront() {
       </div>
 
       {/* BEGIN: MainHeader (Minimal Top Nav — Refero Monochrome Dossier) */}
-      <header className="hero-nav-bar sticky top-0 z-40 bg-[#ffffff]/95 backdrop-blur-md border-b border-[#cecece]/70 h-16 flex items-center will-change-transform">
+      <header className="hero-nav-bar sticky top-0 z-40 bg-paper/95 backdrop-blur-md border-b border-border/70 h-16 flex items-center will-change-transform">
         <div className="container flex items-center justify-between">
           
           {/* Left Cluster: Site Title + Text Links */}
           <div className="flex items-center gap-6">
-            <Link className="hero-nav-item shrink-0 font-condensed text-[18px] font-medium uppercase tracking-[0.02em] text-[#000000]" to="/">
+            <Link className="hero-nav-item shrink-0 font-condensed text-[18px] font-medium uppercase tracking-[0.02em] text-ink" to="/">
               KITVERSE
             </Link>
-            <nav aria-label="Primary" className="hidden lg:flex items-center gap-6 font-condensed text-[14px] font-normal uppercase tracking-[0.02em] text-[#000000]">
-              <Link className="hero-nav-item hover:text-[#000000] transition-colors py-1 whitespace-nowrap" to="/shop">Shop All</Link>
-              <a className="hero-nav-item hover:text-[#000000] transition-colors py-1 whitespace-nowrap" href="#about-kitverse">About</a>
-              <a className="hero-nav-item hover:text-[#000000] transition-colors py-1 whitespace-nowrap" href="#featured-kits">Featured</a>
-              <a className="hero-nav-item hover:text-[#000000] transition-colors py-1 whitespace-nowrap" href="#shop-by-category">Categories</a>
-              <a className="hero-nav-item hover:text-[#000000] transition-colors py-1 whitespace-nowrap" href="#choose-by-team">Clubs</a>
-              <a className="hero-nav-item hover:text-[#000000] transition-colors py-1 whitespace-nowrap" href="#quality-grades">Quality</a>
-              <a className="hero-nav-item hover:text-[#000000] transition-colors py-1 whitespace-nowrap" href="#reviews">Reviews</a>
+            <nav aria-label="Primary" className="hidden lg:flex items-center gap-6 font-condensed text-[14px] font-normal uppercase tracking-[0.02em] text-ink">
+              <Link className="hero-nav-item hover:text-ink transition-colors py-1 whitespace-nowrap" to="/shop">Shop All</Link>
+              <a className="hero-nav-item hover:text-ink transition-colors py-1 whitespace-nowrap" href="#about-kitverse">About</a>
+              <a className="hero-nav-item hover:text-ink transition-colors py-1 whitespace-nowrap" href="#featured-kits">Featured</a>
+              <a className="hero-nav-item hover:text-ink transition-colors py-1 whitespace-nowrap" href="#shop-by-category">Categories</a>
+              <a className="hero-nav-item hover:text-ink transition-colors py-1 whitespace-nowrap" href="#choose-by-team">Clubs</a>
+              <a className="hero-nav-item hover:text-ink transition-colors py-1 whitespace-nowrap" href="#quality-grades">Quality</a>
+              <a className="hero-nav-item hover:text-ink transition-colors py-1 whitespace-nowrap" href="#reviews">Reviews</a>
             </nav>
           </div>
 
@@ -1317,7 +1317,7 @@ export default function Storefront() {
               type="button"
               onClick={() => setIsSearchOpen(true)}
               aria-label="Search"
-              className="font-condensed text-[14px] font-normal uppercase tracking-[0.02em] text-[#000000] hover:text-[#000000] transition-colors cursor-pointer py-1"
+              className="font-condensed text-[14px] font-normal uppercase tracking-[0.02em] text-ink hover:text-ink transition-colors cursor-pointer py-1"
             >
               Search
             </button>
@@ -1325,7 +1325,7 @@ export default function Storefront() {
             <Link
               to="/profile"
               aria-label="User Profile"
-              className="hidden md:inline-block font-condensed text-[14px] font-normal uppercase tracking-[0.02em] text-[#000000] hover:text-[#000000] transition-colors py-1"
+              className="hidden md:inline-block font-condensed text-[14px] font-normal uppercase tracking-[0.02em] text-ink hover:text-ink transition-colors py-1"
             >
               Account
             </Link>
@@ -1334,7 +1334,7 @@ export default function Storefront() {
               type="button"
               onClick={() => setIsCartOpen(true)}
               aria-label={`Bag with ${cartCount} items`}
-              className="kv-btn rounded-full bg-[#0c0c0c] border border-[#0c0c0c] hover:bg-[#262626] text-[#ffffff] transition-colors gap-2 cursor-pointer"
+              className="kv-btn rounded-full bg-ink border border-ink hover:bg-ink text-bone transition-colors gap-2 cursor-pointer"
             >
               <span>Bag</span>
               <span className="tabular-nums">({cartCount})</span>
@@ -1344,7 +1344,7 @@ export default function Storefront() {
             <button
               type="button"
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              className="lg:hidden p-2 text-[#000000] cursor-pointer"
+              className="lg:hidden p-2 text-ink cursor-pointer"
               aria-label="Toggle menu"
               aria-expanded={isMobileMenuOpen}
               aria-controls="mobile-navigation"
@@ -1362,38 +1362,38 @@ export default function Storefront() {
 
         {/* Mobile / Tablet Navigation Dropdown */}
         {isMobileMenuOpen && (
-          <nav id="mobile-navigation" aria-label="Mobile navigation" className="hero-nav-mobile-panel lg:hidden bg-[#f8fafc] container py-4 flex flex-col gap-1">
-            <Link onClick={() => setIsMobileMenuOpen(false)} className="min-h-11 py-2 text-sm font-medium text-[#000000] flex items-center" to="/shop">Shop All</Link>
+          <nav id="mobile-navigation" aria-label="Mobile navigation" className="hero-nav-mobile-panel lg:hidden bg-stone container py-4 flex flex-col gap-1">
+            <Link onClick={() => setIsMobileMenuOpen(false)} className="min-h-11 py-2 text-sm font-medium text-ink flex items-center" to="/shop">Shop All</Link>
             <button
               type="button"
               onClick={() => {
                 setIsMobileMenuOpen(false);
                 setIsSearchOpen(true);
               }}
-              className="min-h-11 py-2 text-sm text-[#000000] text-left"
+              className="min-h-11 py-2 text-sm text-ink text-left"
             >
               Search
             </button>
-            <a onClick={() => setIsMobileMenuOpen(false)} className="min-h-11 py-2 text-sm text-[#000000] flex items-center" href="#about-kitverse">About</a>
-            <a onClick={() => setIsMobileMenuOpen(false)} className="min-h-11 py-2 text-sm text-[#000000] flex items-center" href="#featured-kits">Featured</a>
-            <a onClick={() => setIsMobileMenuOpen(false)} className="min-h-11 py-2 text-sm text-[#000000] flex items-center" href="#shop-by-category">Categories</a>
-            <a onClick={() => setIsMobileMenuOpen(false)} className="min-h-11 py-2 text-sm text-[#000000] flex items-center" href="#choose-by-team">Clubs</a>
-            <a onClick={() => setIsMobileMenuOpen(false)} className="min-h-11 py-2 text-sm text-[#000000] flex items-center" href="#quality-grades">Quality</a>
-            <a onClick={() => setIsMobileMenuOpen(false)} className="min-h-11 py-2 text-sm text-[#000000] flex items-center" href="#reviews">Reviews</a>
-            <Link onClick={() => setIsMobileMenuOpen(false)} className="min-h-11 py-2 text-sm font-medium text-[#000000] flex items-center justify-between" to="/profile">
+            <a onClick={() => setIsMobileMenuOpen(false)} className="min-h-11 py-2 text-sm text-ink flex items-center" href="#about-kitverse">About</a>
+            <a onClick={() => setIsMobileMenuOpen(false)} className="min-h-11 py-2 text-sm text-ink flex items-center" href="#featured-kits">Featured</a>
+            <a onClick={() => setIsMobileMenuOpen(false)} className="min-h-11 py-2 text-sm text-ink flex items-center" href="#shop-by-category">Categories</a>
+            <a onClick={() => setIsMobileMenuOpen(false)} className="min-h-11 py-2 text-sm text-ink flex items-center" href="#choose-by-team">Clubs</a>
+            <a onClick={() => setIsMobileMenuOpen(false)} className="min-h-11 py-2 text-sm text-ink flex items-center" href="#quality-grades">Quality</a>
+            <a onClick={() => setIsMobileMenuOpen(false)} className="min-h-11 py-2 text-sm text-ink flex items-center" href="#reviews">Reviews</a>
+            <Link onClick={() => setIsMobileMenuOpen(false)} className="min-h-11 py-2 text-sm font-medium text-ink flex items-center justify-between" to="/profile">
               <span>My Account</span>
-              <span className="text-xs text-[#6b7280]">→</span>
+              <span className="text-xs text-ink-muted">→</span>
             </Link>
           </nav>
         )}
       </header>
 
-      <main id="main-content" className="relative z-10 bg-[#ffffff] overflow-x-clip">
+      <main id="main-content" className="relative z-10 bg-paper overflow-x-clip">
       {/* BEGIN: ScrollZoomHero Section (Base Design Monochrome Paper) */}
-      <section ref={heroContainerRef} className="relative z-0 w-full h-[calc(100dvh-96px)] min-h-[540px] bg-[#ffffff] overflow-hidden" data-purpose="hero-editorial">
+      <section ref={heroContainerRef} className="relative z-0 w-full h-[calc(100dvh-96px)] min-h-[540px] bg-paper overflow-hidden" data-purpose="hero-editorial">
         <motion.div
           style={shouldReduceMotion ? undefined : { y: heroParallaxY }}
-          className="relative h-full w-full overflow-hidden select-none bg-[#ffffff] will-change-transform"
+          className="relative h-full w-full overflow-hidden select-none bg-paper will-change-transform"
         >
           {/* Editorial Top Marginalia Row */}
           <motion.div
@@ -1401,7 +1401,7 @@ export default function Storefront() {
             className="hero-editorial-meta absolute top-0 inset-x-0 z-30 pt-4 pb-2 pointer-events-auto"
           >
             <div className="container relative">
-              <div className="flex items-center justify-between pb-3 text-[14px] uppercase font-medium tracking-[0.14em] text-[#000000]">
+              <div className="flex items-center justify-between pb-3 text-[14px] uppercase font-medium tracking-[0.14em] text-ink">
                 <div className="overflow-hidden">
                   <div className="hero-top-item">
                     <span>Tokyo — Milan — Amsterdam</span>
@@ -1413,7 +1413,7 @@ export default function Storefront() {
                   </div>
                 </div>
                 <div className="overflow-hidden">
-                  <div className="hero-top-item text-[#000000] tabular-nums">
+                  <div className="hero-top-item text-ink tabular-nums">
                     <span>Edition 2026</span>
                   </div>
                 </div>
@@ -1423,7 +1423,7 @@ export default function Storefront() {
           </motion.div>
 
           {/* Center Stage: Background Model Subject Zoom + KITVERSE.IN Text */}
-          <div className="relative w-full h-full flex items-end justify-center overflow-hidden bg-[#ffffff]">
+          <div className="relative w-full h-full flex items-end justify-center overflow-hidden bg-paper">
             
             {/* Zooming Background / Model Layer */}
             <motion.div
@@ -1473,11 +1473,11 @@ export default function Storefront() {
                 <div className="w-full flex items-center justify-center" style={{ perspective: '1000px' }}>
                   <h1
                     aria-label="kitverse.in"
-                    className="giant-hero-title text-[#000000] text-center font-black select-none lowercase w-full whitespace-nowrap"
+                    className="giant-hero-title text-ink text-center font-black select-none lowercase w-full whitespace-nowrap"
                   >
                     {HERO_TITLE_CHARS.map((char, i) => (
                       <span key={`back-${i}`} className="inline-block overflow-y-clip px-[0.04em] -mx-[0.04em] align-bottom">
-                        <span className="hero-char hero-title-char-back inline-block text-[#000000]">
+                        <span className="hero-char hero-title-char-back inline-block text-ink">
                           {char}
                         </span>
                       </span>
@@ -1488,11 +1488,11 @@ export default function Storefront() {
             </div>
 
             <div className="hero-mobile-support hidden absolute inset-x-0 top-[86px] z-30 flex-col items-center gap-3 px-6 text-center">
-              <p className="max-w-[320px] text-[16px] leading-6 text-[#000000]">
+              <p className="max-w-[320px] text-[16px] leading-6 text-ink">
                 Curated football kits for your next matchday.
               </p>
               <a
-                className="hero-cta-pill kv-btn gap-2 rounded-full bg-[#000000] font-semibold uppercase tracking-[0.08em] text-[#ffffff]"
+                className="hero-cta-pill kv-btn gap-2 rounded-full bg-ink font-semibold uppercase tracking-[0.08em] text-bone"
                 href="#featured-kits"
               >
                 Shop collection
@@ -1536,16 +1536,16 @@ export default function Storefront() {
             className="hero-bottom-controls absolute bottom-6 md:bottom-8 inset-x-0 z-30 pointer-events-auto"
           >
             <div className="container">
-              <div className="hero-bottom-line h-px w-full bg-[#cecece] mb-3" />
+              <div className="hero-bottom-line h-px w-full bg-surface mb-3" />
               <div className="flex items-end justify-between gap-4">
                 {/* Bottom-left: Drop date */}
                 <div className="overflow-hidden">
-                  <div className="hero-bottom-item text-[#000000] leading-none whitespace-nowrap">
-                    <span className="block kv-kicker text-[#000000] mb-1">
+                  <div className="hero-bottom-item text-ink leading-none whitespace-nowrap">
+                    <span className="block kv-kicker text-ink mb-1">
                       Archive Release
                     </span>
                     <span className="font-condensed block text-[16px] md:text-[24px] font-normal tracking-[-0.01em] tabular-nums">
-                      Drop 01/02.07 <span className="text-[#000000]">2026</span>
+                      Drop 01/02.07 <span className="text-ink">2026</span>
                     </span>
                   </div>
                 </div>
@@ -1554,7 +1554,7 @@ export default function Storefront() {
                 <motion.a
                   whileHover={shouldReduceMotion ? undefined : { scale: 1.02 }}
                   whileTap={shouldReduceMotion ? undefined : { scale: 0.98 }}
-                  className="hero-cta-pill kv-btn rounded-full bg-[#090d16] hover:bg-[#007acc] text-[#ffffff] transition-colors gap-2 font-semibold cursor-pointer shrink-0"
+                  className="hero-cta-pill kv-btn rounded-full bg-ink hover:bg-ink-muted text-bone transition-colors gap-2 font-semibold cursor-pointer shrink-0"
                   href="#featured-kits"
                 >
                   <span>Shop Collection</span>
@@ -1571,13 +1571,13 @@ export default function Storefront() {
       {/* END: ScrollZoomHero Section */}
 
       {/* BEGIN: Video Curtain -> Featured Kits */}
-      <div className="relative bg-[#000000]">
+      <div className="relative bg-ink">
         {/* BEGIN: AboutKitverseSection (Sticky Curtain: Full-Bleed Heat-Press Video) */}
         <section
           ref={aboutSectionRef}
           id="about-kitverse"
           data-purpose="about-editorial-zoom"
-          className="sticky top-[64px] h-[calc(100dvh-64px)] bg-[#000000] text-[#ffffff] z-20 shadow-[0_14px_36px_rgba(0,0,0,0.28)] overflow-hidden kv-matchday"
+          className="sticky top-[64px] h-[calc(100dvh-64px)] bg-ink text-bone z-20 shadow-[0_14px_36px_rgba(0,0,0,0.28)] overflow-hidden kv-matchday"
         >
           <motion.div
             style={shouldReduceMotion ? undefined : { y: videoExitParallaxY }}
@@ -1611,7 +1611,7 @@ export default function Storefront() {
               >
                 <DepthFlipText
                   phrases={['Imported-fabric match kits', 'Authentic custom printing']}
-                  textColor="#ffffff"
+                  textColor="var(--kv-paper)"
                   backgroundColor="transparent"
                   className="!min-h-0 !h-auto py-0 md:py-2 [&>div]:!min-h-0"
                   triggerOnScroll
@@ -1621,7 +1621,7 @@ export default function Storefront() {
                   charStagger={0.006}
                   useOpacityTransition
                 />
-                <p className="text-[16px] md:text-[18px] font-normal leading-[1.6] tracking-[-0.01em] text-[#ffffff]/90 drop-shadow-[0_2px_12px_rgba(0,0,0,0.75)] mt-4 max-w-xl mx-auto">
+                <p className="text-[16px] md:text-[18px] font-normal leading-[1.6] tracking-[-0.01em] text-bone/90 drop-shadow-[0_2px_12px_rgba(0,0,0,0.75)] mt-4 max-w-xl mx-auto">
                   Imported-fabric matchday shirts, customisable with authentic-quality name &amp; number printing.
                 </p>
               </motion.div>
@@ -1633,7 +1633,7 @@ export default function Storefront() {
         {/* BEGIN: CuratedCollectionSection (FEATURED KITS — Glides over sticky Video) */}
         <section
           ref={featuredSectionRef}
-          className="relative z-30 py-16 lg:py-24 bg-[#ffffff] text-[#000000] rounded-none overflow-hidden scroll-mt-24 shadow-[0_-12px_32px_rgba(0,0,0,0.12)] kv-section"
+          className="relative z-30 py-16 md:py-24 bg-paper text-ink rounded-none overflow-hidden scroll-mt-24 shadow-[0_-12px_32px_rgba(0,0,0,0.12)] kv-section"
           id="featured-kits"
         >
           <div className="container">
@@ -1653,7 +1653,7 @@ export default function Storefront() {
       {/* END: Video Curtain -> Featured Kits */}
 
       {/* BEGIN: ShopByCategory -> 26/27 New Season Curtain */}
-      <div className="relative bg-[#ffffff]">
+      <div className="relative bg-paper">
       {/* BEGIN: ShopByCategorySection */}
       <HomeHeroLandingScrollAnimation
         id="shop-by-category"
@@ -1674,7 +1674,7 @@ export default function Storefront() {
         footer={
           <motion.div
             style={shouldReduceMotion ? undefined : { opacity: categoryMetaOpacity, y: categoryMetaY }}
-            className="mt-4 flex flex-wrap items-center justify-between gap-3 text-[#000000] text-[14px] tracking-[-0.01em] will-change-transform"
+            className="mt-4 flex flex-wrap items-center justify-between gap-3 text-ink text-[14px] tracking-[-0.01em] will-change-transform"
           >
             <span>Hover or tap to focus a category · 8 match-grade silhouettes</span>
           </motion.div>
@@ -1682,31 +1682,31 @@ export default function Storefront() {
       />
 
       {/* Editorial Interstitial Manifesto Strip */}
-      <div ref={newSeasonSectionRef} className="relative z-30 bg-[#ffffff] text-[#000000] py-4 overflow-hidden select-none">
-        <div className="flex w-max animate-marquee whitespace-nowrap font-condensed text-[14px] uppercase tracking-[0.12em] font-normal text-[#000000]">
+      <div ref={newSeasonSectionRef} className="relative z-30 bg-paper text-ink py-4 overflow-hidden select-none">
+        <div className="flex w-max animate-marquee whitespace-nowrap font-condensed text-[14px] uppercase tracking-[0.12em] font-normal text-ink">
           <div className="flex items-center gap-8 px-4">
             <span>Match-Issue Weave</span>
-            <span className="text-[#d2d2d7]" aria-hidden="true">·</span>
+            <span className="text-border" aria-hidden="true">·</span>
             <span>Heat-Pressed to Order</span>
-            <span className="text-[#d2d2d7]" aria-hidden="true">·</span>
+            <span className="text-border" aria-hidden="true">·</span>
             <span>Bonded Club Crests</span>
-            <span className="text-[#d2d2d7]" aria-hidden="true">·</span>
+            <span className="text-border" aria-hidden="true">·</span>
             <span>Limited Archive Drops</span>
-            <span className="text-[#d2d2d7]" aria-hidden="true">·</span>
+            <span className="text-border" aria-hidden="true">·</span>
             <span>Tokyo — Milan — Amsterdam</span>
-            <span className="text-[#d2d2d7]" aria-hidden="true">·</span>
+            <span className="text-border" aria-hidden="true">·</span>
           </div>
           <div className="flex items-center gap-8 px-4" aria-hidden="true">
             <span>Match-Issue Weave</span>
-            <span className="text-[#d2d2d7]">·</span>
+            <span className="text-border">·</span>
             <span>Heat-Pressed to Order</span>
-            <span className="text-[#d2d2d7]">·</span>
+            <span className="text-border">·</span>
             <span>Bonded Club Crests</span>
-            <span className="text-[#d2d2d7]">·</span>
+            <span className="text-border">·</span>
             <span>Limited Archive Drops</span>
-            <span className="text-[#d2d2d7]">·</span>
+            <span className="text-border">·</span>
             <span>Tokyo — Milan — Amsterdam</span>
-            <span className="text-[#d2d2d7]">·</span>
+            <span className="text-border">·</span>
           </div>
         </div>
       </div>
@@ -1716,7 +1716,7 @@ export default function Storefront() {
         shouldReduceMotion={Boolean(shouldReduceMotion)}
         sections={[
           /* Section 1: 26/27 NEW SEASON KITS */
-          <section key="new-season" className="py-16 lg:py-24 bg-[#ffffff] text-[#000000] rounded-none scroll-mt-24 kv-section" id="new-season-prototypes">
+          <section key="new-season" className="py-16 md:py-24 bg-paper text-ink rounded-none scroll-mt-24 kv-section" id="new-season-prototypes">
             <div className="container">
               <SectionHeader
                 kicker="03 — 26/27 Archive"
@@ -1732,7 +1732,7 @@ export default function Storefront() {
           </section>,
 
           /* Section 2: CHOOSE YOUR TEAM */
-          <section ref={chooseTeamRef} key="choose-team" className="py-16 lg:py-24 bg-[#ffffff] text-[#000000] kv-section" id="choose-by-team">
+          <section ref={chooseTeamRef} key="choose-team" className="py-16 md:py-24 bg-paper text-ink kv-section" id="choose-by-team">
             <div className="container">
               <SectionHeader
                 kicker="04 — Clubs & Nations"
@@ -1742,7 +1742,7 @@ export default function Storefront() {
                   <button
                     type="button"
                     onClick={handleToggleTeams}
-                    className="kv-btn kv-btn-label gap-2 rounded-full bg-[#1d1d1f] text-[#ffffff] shadow-[0_2px_10px_rgba(0,0,0,0.08)] hover:bg-[#000000] transition-colors shrink-0 cursor-pointer group"
+                    className="kv-btn kv-btn-label gap-2 rounded-full bg-ink text-bone shadow-[0_2px_10px_rgba(0,0,0,0.08)] hover:bg-ink transition-colors shrink-0 cursor-pointer group"
                     aria-label={hasMoreTeams ? 'Show more teams' : 'Show fewer teams'}
                   >
                     <span>{hasMoreTeams ? 'Show more teams' : 'Show fewer teams'}</span>
@@ -1766,13 +1766,13 @@ export default function Storefront() {
                     <button
                       type="button"
                       onClick={() => navigate(`/shop?q=${encodeURIComponent(team.name)}`)}
-                      className="card-105 group relative w-full h-full p-4 rounded-[16px] bg-[#ffffff] hover:bg-[#fbfbfd] shadow-[0_2px_12px_rgba(0,0,0,0.04)] hover:shadow-[0_10px_24px_rgba(0,0,0,0.08)] flex flex-col items-center justify-between text-left cursor-pointer transition-all duration-300"
+                      className="card-105 group relative w-full h-full p-4 rounded-[16px] bg-paper hover:bg-paper shadow-[0_2px_12px_rgba(0,0,0,0.04)] hover:shadow-[0_10px_24px_rgba(0,0,0,0.08)] flex flex-col items-center justify-between text-left cursor-pointer transition-all duration-300"
                     >
-                      <span className="card-105-reveal absolute top-3 right-3 w-6 h-6 rounded-full bg-[#1d1d1f] text-[#ffffff] flex items-center justify-center text-[14px] font-medium" aria-hidden="true">
+                      <span className="card-105-reveal absolute top-3 right-3 w-6 h-6 rounded-full bg-ink text-bone flex items-center justify-center text-[14px] font-medium" aria-hidden="true">
                         →
                       </span>
                       <div className={`w-12 h-12 md:w-14 md:h-14 rounded-full flex items-center justify-center mb-3 group-hover:scale-110 transition-transform duration-300 ${
-                        team.code === 'JUV' ? 'bg-[#1d1d1f]' : 'bg-[#f5f5f7]'
+                        team.code === 'JUV' ? 'bg-ink' : 'bg-stone'
                       }`}>
                         <img
                           src={team.image || team.crest}
@@ -1785,12 +1785,12 @@ export default function Storefront() {
                             }
                           }}
                         />
-                        <div className="hidden w-8 h-8 rounded-full bg-[#ffffff] text-[#000000] font-medium text-[14px] items-center justify-center">
+                        <div className="hidden w-8 h-8 rounded-full bg-paper text-ink font-medium text-[14px] items-center justify-center">
                           {team.code}
                         </div>
                       </div>
-                      <span className="text-[14px] font-medium tracking-[-0.02em] text-[#000000] text-center leading-tight truncate w-full">{team.name}</span>
-                      <span className="text-[14px] text-[#000000] text-center mt-1 truncate w-full">{team.league}</span>
+                      <span className="text-[14px] font-medium tracking-[-0.02em] text-ink text-center leading-tight truncate w-full">{team.name}</span>
+                      <span className="text-[14px] text-ink text-center mt-1 truncate w-full">{team.league}</span>
                     </button>
                   </div>
                 ))}
@@ -1799,17 +1799,17 @@ export default function Storefront() {
           </section>,
 
           /* Section 3: MATCH SHORTS */
-          <section key="match-shorts" className="py-16 lg:py-24 bg-[#ffffff] text-[#000000] rounded-none scroll-mt-24 kv-section" id="match-shorts">
+          <section key="match-shorts" className="py-16 md:py-24 bg-paper text-ink rounded-none scroll-mt-24 kv-section" id="match-shorts">
             <div className="container">
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
                 <div className="lg:col-span-4 lg:sticky lg:top-24 kv-section-header">
-                  <div className="kv-kicker text-[#000000] mb-2">
+                  <div className="kv-kicker text-ink mb-2">
                     <span>05 — Match Shorts</span>
                   </div>
-                  <h2 className="kv-heading text-[#000000]">
+                  <h2 className="kv-heading text-ink">
                     Match shorts
                   </h2>
-                  <p className="kv-body text-[#000000] mt-2 max-w-[38ch]">
+                  <p className="kv-body text-ink mt-2 max-w-[38ch]">
                     Complete the kit with shorts from the same club and season. Built to match-day specification.
                   </p>
                   <SectionAction to="/shop?q=shorts" label="Shop all shorts" className="mt-6" />
@@ -1829,38 +1829,38 @@ export default function Storefront() {
       {/* END: 3-Section SmoothScrollStack */}
 
       {/* BEGIN: TrackPantsSection (TRACK PANTS — Rises over Match Shorts Stack) */}
-      <section className="relative z-40 bg-[#ffffff] text-[#000000] rounded-t-[20px] shadow-[0_-10px_32px_rgba(0,0,0,0.05)] overflow-hidden kv-section" id="track-pants">
+      <section className="relative z-40 bg-paper text-ink rounded-t-[20px] shadow-[0_-10px_32px_rgba(0,0,0,0.05)] overflow-hidden kv-section" id="track-pants">
         {/* Minimal Seam Marquee Ribbon */}
-        <div className="bg-[#fbfbfd] text-[#000000] py-3 overflow-hidden select-none">
+        <div className="bg-paper text-ink py-3 overflow-hidden select-none">
           <div className="flex w-max animate-marquee whitespace-nowrap font-condensed text-[14px] uppercase tracking-[0.12em] font-normal">
             <div className="flex items-center gap-8 px-4">
-              <span className="text-[#000000] font-medium">Track Archive // 06</span>
-              <span className="text-[#d2d2d7]" aria-hidden="true">·</span>
+              <span className="text-ink font-medium">Track Archive // 06</span>
+              <span className="text-border" aria-hidden="true">·</span>
               <span>Tapered Ankle Zips</span>
-              <span className="text-[#d2d2d7]" aria-hidden="true">·</span>
+              <span className="text-border" aria-hidden="true">·</span>
               <span>Water-Repellent Woven Shell</span>
-              <span className="text-[#d2d2d7]" aria-hidden="true">·</span>
+              <span className="text-border" aria-hidden="true">·</span>
               <span>Travel &amp; Training Runners</span>
-              <span className="text-[#d2d2d7]" aria-hidden="true">·</span>
+              <span className="text-border" aria-hidden="true">·</span>
               <span>Matchday Specification</span>
-              <span className="text-[#d2d2d7]" aria-hidden="true">·</span>
+              <span className="text-border" aria-hidden="true">·</span>
             </div>
             <div className="flex items-center gap-8 px-4" aria-hidden="true">
-              <span className="text-[#000000] font-medium">Track Archive // 06</span>
-              <span className="text-[#d2d2d7]">·</span>
+              <span className="text-ink font-medium">Track Archive // 06</span>
+              <span className="text-border">·</span>
               <span>Tapered Ankle Zips</span>
-              <span className="text-[#d2d2d7]">·</span>
+              <span className="text-border">·</span>
               <span>Water-Repellent Woven Shell</span>
-              <span className="text-[#d2d2d7]">·</span>
+              <span className="text-border">·</span>
               <span>Travel &amp; Training Runners</span>
-              <span className="text-[#d2d2d7]">·</span>
+              <span className="text-border">·</span>
               <span>Matchday Specification</span>
-              <span className="text-[#d2d2d7]">·</span>
+              <span className="text-border">·</span>
             </div>
           </div>
         </div>
 
-        <div className="py-16 lg:py-24">
+        <div className="py-16 md:py-24">
           <div className="container">
           <SectionHeader
             kicker="06 — Track Archive"
@@ -1877,7 +1877,7 @@ export default function Storefront() {
       </section>
 
       {/* BEGIN: QualityGradesSection (ENGINEERING SPECS — Clean Architectural White) */}
-      <section className="py-16 lg:py-24 bg-[#ffffff] text-[#000000] rounded-none scroll-mt-24 kv-section" id="quality-grades">
+      <section className="py-16 md:py-24 bg-paper text-ink rounded-none scroll-mt-24 kv-section" id="quality-grades">
         <div className="container">
           <SectionHeader
             kicker="07 — Engineering Specs"
@@ -1893,32 +1893,32 @@ export default function Storefront() {
                   <span><strong>Original</strong><small>For fans</small></span>
                   <span className="kv-grade-accordion-indicator" aria-hidden="true">+</span>
                 </summary>
-              <div className="card-105 group relative h-full p-6 md:p-8 rounded-[16px] bg-[#ffffff] shadow-[0_4px_20px_rgba(0,0,0,0.04)] hover:shadow-[0_14px_34px_rgba(0,0,0,0.08)] text-[#000000] flex flex-col justify-between transition-all duration-300">
-                <span className="card-105-reveal absolute top-6 right-6 text-[14px] font-medium tracking-[0.04em] uppercase text-[#000000]">
+              <div className="card-105 group relative h-full p-6 md:p-8 rounded-[16px] bg-paper shadow-[0_4px_20px_rgba(0,0,0,0.04)] hover:shadow-[0_14px_34px_rgba(0,0,0,0.08)] text-ink flex flex-col justify-between transition-all duration-300">
+                <span className="card-105-reveal absolute top-6 right-6 text-[14px] font-medium tracking-[0.04em] uppercase text-ink">
                   GRADE 01
                 </span>
                 <div>
-                  <h3 className="kv-grade-title font-condensed text-[24px] font-medium tracking-[-0.02em] text-[#000000] leading-none mb-2">
+                  <h3 className="kv-grade-title font-condensed text-[24px] font-medium tracking-[-0.02em] text-ink leading-none mb-2">
                     Original
                   </h3>
-                  <span className="kv-grade-subtitle kv-kicker text-[#000000] block mb-6">
+                  <span className="kv-grade-subtitle kv-kicker text-ink block mb-6">
                     For fans
                   </span>
-                  <ul className="space-y-3 text-[16px] text-[#000000] my-4 leading-relaxed">
+                  <ul className="space-y-3 text-[16px] text-ink my-4 leading-relaxed">
                     <li className="flex items-start gap-2.5">
-                      <span className="text-[#000000]">—</span>
+                      <span className="text-ink">—</span>
                       <span>Embroidered club crest &amp; manufacturer badge</span>
                     </li>
                     <li className="flex items-start gap-2.5">
-                      <span className="text-[#000000]">—</span>
+                      <span className="text-ink">—</span>
                       <span>Club-standard breathable polyester fabric</span>
                     </li>
                     <li className="flex items-start gap-2.5">
-                      <span className="text-[#000000]">—</span>
+                      <span className="text-ink">—</span>
                       <span>Standard relaxed regular fit for everyday wear</span>
                     </li>
                     <li className="flex items-start gap-2.5">
-                      <span className="text-[#000000]">—</span>
+                      <span className="text-ink">—</span>
                       <span>Durable construction optimized for frequent machine wash</span>
                     </li>
                   </ul>
@@ -1927,7 +1927,7 @@ export default function Storefront() {
                   <button
                     type="button"
                     onClick={() => navigate('/shop?quality=fan')}
-                    className="kv-btn kv-btn-label w-full rounded-full bg-[#f5f5f7] text-[#000000] hover:bg-[#1d1d1f] hover:text-[#ffffff] transition-colors cursor-pointer"
+                    className="kv-btn kv-btn-label w-full rounded-full bg-stone text-ink hover:bg-ink hover:text-bone transition-colors cursor-pointer"
                   >
                     Choose original
                   </button>
@@ -1943,34 +1943,34 @@ export default function Storefront() {
                   <span><strong>Athletic</strong><small>Pro match issue</small></span>
                   <span className="kv-grade-accordion-indicator" aria-hidden="true">+</span>
                 </summary>
-              <div className="card-105 group h-full p-6 md:p-8 rounded-[16px] bg-[#1d1d1f] text-[#ffffff] shadow-[0_18px_40px_rgba(0,0,0,0.16)] flex flex-col justify-between relative">
+              <div className="card-105 group h-full p-6 md:p-8 rounded-[16px] bg-ink text-bone shadow-[0_18px_40px_rgba(0,0,0,0.16)] flex flex-col justify-between relative">
                 <div>
                   <div className="flex items-center justify-between gap-2 mb-2">
-                    <h3 className="kv-grade-title font-condensed text-[24px] font-medium tracking-[-0.02em] text-[#ffffff] leading-none">
+                    <h3 className="kv-grade-title font-condensed text-[24px] font-medium tracking-[-0.02em] text-bone leading-none">
                       Athletic
                     </h3>
-                    <span className="kv-grade-highlight inline-flex items-center gap-2 bg-[#ffffff]/12 text-[#ffffff] text-[14px] font-medium tracking-[0.02em] px-3 py-1 rounded-full">
+                    <span className="kv-grade-highlight inline-flex items-center gap-2 bg-paper/12 text-bone text-[14px] font-medium tracking-[0.02em] px-3 py-1 rounded-full">
                       Most chosen
                     </span>
                   </div>
-                  <span className="kv-grade-subtitle kv-kicker text-[#a1a1a6] block mb-6">
+                  <span className="kv-grade-subtitle kv-kicker text-ink-muted block mb-6">
                     Pro Match Issue
                   </span>
-                  <ul className="space-y-3 text-[16px] text-[#e5e5ea] my-4 leading-relaxed">
+                  <ul className="space-y-3 text-[16px] text-border my-4 leading-relaxed">
                     <li className="flex items-start gap-2.5">
-                      <span className="text-[#a1a1a6]">—</span>
+                      <span className="text-ink-muted">—</span>
                       <span>Heat-applied bonded crest &amp; sponsor logos (exact match spec)</span>
                     </li>
                     <li className="flex items-start gap-2.5">
-                      <span className="text-[#a1a1a6]">—</span>
+                      <span className="text-ink-muted">—</span>
                       <span>Laser-cut ventilation and ultra-lightweight matchday fabric</span>
                     </li>
                     <li className="flex items-start gap-2.5">
-                      <span className="text-[#a1a1a6]">—</span>
+                      <span className="text-ink-muted">—</span>
                       <span>Athletic aerodynamic slim cut (same cut as worn by pro athletes)</span>
                     </li>
                     <li className="flex items-start gap-2.5">
-                      <span className="text-[#a1a1a6]">—</span>
+                      <span className="text-ink-muted">—</span>
                       <span>Built for high-intensity match-day play &amp; tournament action</span>
                     </li>
                   </ul>
@@ -1979,7 +1979,7 @@ export default function Storefront() {
                   <button
                     type="button"
                     onClick={() => navigate('/shop?quality=player')}
-                    className="kv-btn kv-btn-label w-full rounded-full bg-[#ffffff] text-[#000000] hover:bg-[#f5f5f7] transition-colors cursor-pointer"
+                    className="kv-btn kv-btn-label w-full rounded-full bg-paper text-ink hover:bg-stone transition-colors cursor-pointer"
                   >
                     Choose athletic
                   </button>
@@ -1995,32 +1995,32 @@ export default function Storefront() {
                   <span><strong>Showroom</strong><small>For collectors</small></span>
                   <span className="kv-grade-accordion-indicator" aria-hidden="true">+</span>
                 </summary>
-              <div className="card-105 group relative h-full p-6 md:p-8 rounded-[16px] bg-[#ffffff] shadow-[0_4px_20px_rgba(0,0,0,0.04)] hover:shadow-[0_14px_34px_rgba(0,0,0,0.08)] text-[#000000] flex flex-col justify-between transition-all duration-300">
-                <span className="card-105-reveal absolute top-6 right-6 text-[14px] font-medium tracking-[0.04em] uppercase text-[#000000]">
+              <div className="card-105 group relative h-full p-6 md:p-8 rounded-[16px] bg-paper shadow-[0_4px_20px_rgba(0,0,0,0.04)] hover:shadow-[0_14px_34px_rgba(0,0,0,0.08)] text-ink flex flex-col justify-between transition-all duration-300">
+                <span className="card-105-reveal absolute top-6 right-6 text-[14px] font-medium tracking-[0.04em] uppercase text-ink">
                   GRADE 03
                 </span>
                 <div>
-                  <h3 className="kv-grade-title font-condensed text-[24px] font-medium tracking-[-0.02em] text-[#000000] leading-none mb-2">
+                  <h3 className="kv-grade-title font-condensed text-[24px] font-medium tracking-[-0.02em] text-ink leading-none mb-2">
                     Showroom
                   </h3>
-                  <span className="kv-grade-subtitle kv-kicker text-[#000000] block mb-6">
+                  <span className="kv-grade-subtitle kv-kicker text-ink block mb-6">
                     For collectors
                   </span>
-                  <ul className="space-y-3 text-[16px] text-[#000000] my-4 leading-relaxed">
+                  <ul className="space-y-3 text-[16px] text-ink my-4 leading-relaxed">
                     <li className="flex items-start gap-2.5">
-                      <span className="text-[#000000]">—</span>
+                      <span className="text-ink">—</span>
                       <span>1:1 Stadium showroom recreation with sharpest stitch density</span>
                     </li>
                     <li className="flex items-start gap-2.5">
-                      <span className="text-[#000000]">—</span>
+                      <span className="text-ink">—</span>
                       <span>Heavyweight premium textile with authentic woven club patches</span>
                     </li>
                     <li className="flex items-start gap-2.5">
-                      <span className="text-[#000000]">—</span>
+                      <span className="text-ink">—</span>
                       <span>Limited single production run with archival packaging</span>
                     </li>
                     <li className="flex items-start gap-2.5">
-                      <span className="text-[#000000]">—</span>
+                      <span className="text-ink">—</span>
                       <span>Flawless collector-grade finish, swing tags, and garment bag</span>
                     </li>
                   </ul>
@@ -2029,7 +2029,7 @@ export default function Storefront() {
                   <button
                     type="button"
                     onClick={() => navigate('/shop?quality=master')}
-                    className="kv-btn kv-btn-label w-full rounded-full bg-[#f5f5f7] text-[#000000] hover:bg-[#1d1d1f] hover:text-[#ffffff] transition-colors cursor-pointer"
+                    className="kv-btn kv-btn-label w-full rounded-full bg-stone text-ink hover:bg-ink hover:text-bone transition-colors cursor-pointer"
                   >
                     Choose showroom
                   </button>
@@ -2042,7 +2042,7 @@ export default function Storefront() {
       </section>
 
       {/* BEGIN: CommunityReviewsSection (COMMUNITY DISPATCH & REVIEWS — Horizontal Marquee) */}
-      <section className="py-16 lg:py-24 bg-[#ffffff] text-[#000000] scroll-mt-24 kv-section" id="reviews">
+      <section className="py-16 md:py-24 bg-paper text-ink scroll-mt-24 kv-section" id="reviews">
         <TestimonialsSection
           data={{
             kicker: '08 — Collector Dispatch',

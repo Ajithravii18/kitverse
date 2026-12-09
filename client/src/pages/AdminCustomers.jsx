@@ -91,36 +91,36 @@ export default function AdminCustomers() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b border-[#000000]/10">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b border-ink/10">
         <div>
-          <span className="text-[11px] uppercase tracking-[0.14em] text-[#737373] font-semibold">
+          <span className="text-xs uppercase tracking-[0.14em] text-ink-muted font-semibold">
             Client Directory &amp; CRM
           </span>
-          <h1 className="text-[32px] sm:text-[38px] font-semibold tracking-[-0.04em] text-[#000000] leading-none mt-1">
+          <h1 className="text-[32px] sm:text-[38px] font-semibold tracking-[-0.04em] text-ink leading-none mt-1">
             Customer Profiles
           </h1>
         </div>
-        <span className="text-[13px] text-[#525252] tabular-nums">
-          Total Members: <strong className="text-[#000000]">{total}</strong>
+        <span className="text-[13px] text-ink-muted tabular-nums">
+          Total Members: <strong className="text-ink">{total}</strong>
         </span>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Left List */}
-        <div className="lg:col-span-5 rounded-2xl bg-[#ffffff] border border-[#000000]/10 overflow-hidden flex flex-col">
-          <form onSubmit={handleSearch} className="p-4 border-b border-[#000000]/10 bg-[#f4f4f2] flex flex-col gap-2.5">
+        <div className="lg:col-span-5 rounded-2xl bg-paper border border-ink/10 overflow-hidden flex flex-col">
+          <form onSubmit={handleSearch} className="p-4 border-b border-ink/10 bg-stone flex flex-col gap-2.5">
             <input
               type="text"
               placeholder="Search by customer email..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full h-10 px-4 rounded-full bg-[#ffffff] border border-[#000000]/15 text-[13px] focus:border-[#000000] focus:outline-none"
+              className="w-full h-10 px-4 rounded-full bg-paper border border-ink/15 text-[13px] focus:border-ink focus:outline-none"
             />
             <div className="flex gap-2">
               <select
                 value={verifiedFilter}
                 onChange={(e) => setVerifiedFilter(e.target.value)}
-                className="h-9 px-3 rounded-full bg-[#ffffff] border border-[#000000]/15 text-[12px] focus:border-[#000000] focus:outline-none flex-1 cursor-pointer"
+                className="h-9 px-3 rounded-full bg-paper border border-ink/15 text-[12px] focus:border-ink focus:outline-none flex-1 cursor-pointer"
               >
                 <option value="">All Members</option>
                 <option value="true">Verified Only</option>
@@ -128,7 +128,7 @@ export default function AdminCustomers() {
               </select>
               <button
                 type="submit"
-                className="h-9 px-5 rounded-full bg-[#000000] hover:bg-[#222222] text-[#ffffff] text-[11px] font-semibold uppercase tracking-[0.08em] transition-colors cursor-pointer"
+                className="h-9 px-5 rounded-full bg-ink hover:bg-ink text-bone text-xs font-semibold uppercase tracking-[0.08em] transition-colors cursor-pointer"
               >
                 Filter
               </button>
@@ -136,14 +136,14 @@ export default function AdminCustomers() {
           </form>
 
           {error && (
-            <div className="p-3 bg-[#fef2f2] text-[#991b1b] text-[13px] border-b border-[#fecaca]">{error}</div>
+            <div className="p-3 bg-red-50 text-red-800 text-[13px] border-b border-red-200">{error}</div>
           )}
 
-          <div className="divide-y divide-[#000000]/[0.08] max-h-[calc(100vh-320px)] overflow-y-auto">
+          <div className="divide-y divide-ink/[0.08] max-h-[calc(100vh-320px)] overflow-y-auto">
             {loading ? (
-              <div className="p-8 text-center text-[13px] text-[#525252]">Loading customer records…</div>
+              <div className="p-8 text-center text-[13px] text-ink-muted">Loading customer records…</div>
             ) : customers.length === 0 ? (
-              <div className="p-8 text-center text-[13px] text-[#525252]">No customers found.</div>
+              <div className="p-8 text-center text-[13px] text-ink-muted">No customers found.</div>
             ) : (
               customers.map((c) => {
                 const isSelected = selectedCustomer?._id === c._id;
@@ -152,26 +152,26 @@ export default function AdminCustomers() {
                     key={c._id}
                     onClick={() => handleSelect(c)}
                     className={`p-4 cursor-pointer transition-colors flex flex-col gap-2 ${
-                      isSelected ? 'bg-[#000000] text-[#ffffff]' : 'bg-[#ffffff] hover:bg-[#f4f4f2] text-[#000000]'
+                      isSelected ? 'bg-ink text-bone' : 'bg-paper hover:bg-stone text-ink'
                     }`}
                   >
                     <div className="flex justify-between items-start gap-2">
                       <strong className="text-[13px] font-semibold truncate max-w-[230px]">{c.email}</strong>
                       <span
-                        className={`px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase ${
+                        className={`px-2 py-0.5 rounded-full text-xs font-semibold uppercase ${
                           isSelected
-                            ? 'bg-[#ffffff]/15 text-[#ffffff]'
+                            ? 'bg-paper/15 text-bone'
                             : c.isVerified
-                              ? 'bg-[#000000] text-[#ffffff]'
-                              : 'bg-[#f4f4f2] text-[#737373]'
+                              ? 'bg-ink text-bone'
+                              : 'bg-stone text-ink-muted'
                         }`}
                       >
                         {c.isVerified ? 'Verified' : 'Unverified'}
                       </span>
                     </div>
                     <div className="flex justify-between items-center text-[12px]">
-                      <span className={isSelected ? 'text-[#a3a3a3]' : 'text-[#525252]'}>
-                        Orders: <strong className={isSelected ? 'text-[#ffffff]' : 'text-[#000000]'}>{c.orderCount || 0}</strong>
+                      <span className={isSelected ? 'text-ink-muted' : 'text-ink-muted'}>
+                        Orders: <strong className={isSelected ? 'text-bone' : 'text-ink'}>{c.orderCount || 0}</strong>
                       </span>
                       <span className="font-semibold tabular-nums">Spend: {money(c.lifetimeSpend || 0)}</span>
                     </div>
@@ -182,12 +182,12 @@ export default function AdminCustomers() {
           </div>
 
           {totalPages > 1 && (
-            <div className="p-3 border-t border-[#000000]/10 bg-[#f4f4f2] flex justify-between items-center text-[12px] text-[#525252]">
+            <div className="p-3 border-t border-ink/10 bg-stone flex justify-between items-center text-[12px] text-ink-muted">
               <button
                 type="button"
                 disabled={page === 1}
                 onClick={() => setPage((p) => p - 1)}
-                className="px-3.5 py-1.5 rounded-full bg-[#ffffff] border border-[#000000]/15 text-[#000000] font-semibold disabled:opacity-40 cursor-pointer"
+                className="px-3.5 py-1.5 rounded-full bg-paper border border-ink/15 text-ink font-semibold disabled:opacity-40 cursor-pointer"
               >
                 Prev
               </button>
@@ -198,7 +198,7 @@ export default function AdminCustomers() {
                 type="button"
                 disabled={page === totalPages}
                 onClick={() => setPage((p) => p + 1)}
-                className="px-3.5 py-1.5 rounded-full bg-[#ffffff] border border-[#000000]/15 text-[#000000] font-semibold disabled:opacity-40 cursor-pointer"
+                className="px-3.5 py-1.5 rounded-full bg-paper border border-ink/15 text-ink font-semibold disabled:opacity-40 cursor-pointer"
               >
                 Next
               </button>
@@ -209,43 +209,43 @@ export default function AdminCustomers() {
         {/* Right Details */}
         <div className="lg:col-span-7">
           {selectedCustomer ? (
-            <div className="rounded-2xl bg-[#ffffff] border border-[#000000]/10 p-6 sm:p-8 flex flex-col gap-6">
-              <div className="pb-4 border-b border-[#000000]/10">
-                <span className="text-[11px] uppercase tracking-[0.14em] text-[#737373] font-semibold">
+            <div className="rounded-2xl bg-paper border border-ink/10 p-6 sm:p-8 flex flex-col gap-6">
+              <div className="pb-4 border-b border-ink/10">
+                <span className="text-xs uppercase tracking-[0.14em] text-ink-muted font-semibold">
                   Client Account Dossier
                 </span>
                 <div className="flex items-center justify-between gap-3">
-                  <h2 className="text-[24px] font-semibold tracking-[-0.03em] text-[#000000] mt-1">
+                  <h2 className="text-[24px] font-semibold tracking-[-0.03em] text-ink mt-1">
                     {selectedCustomer.username ? `${selectedCustomer.username} (${selectedCustomer.email})` : selectedCustomer.email}
                   </h2>
-                  <button type="button" onClick={handleStatus} className={`h-9 px-4 rounded-md border text-[12px] font-semibold ${selectedCustomer.isSuspended?'border-[#1d5fbf] text-[#1d5fbf]':'border-[#fecaca] text-[#991b1b]'}`}>
+                  <button type="button" onClick={handleStatus} className={`h-9 px-4 rounded-md border text-[12px] font-semibold ${selectedCustomer.isSuspended?'border-[#1d5fbf] text-[#1d5fbf]':'border-red-200 text-red-800'}`}>
                     {selectedCustomer.isSuspended?'Restore account':'Suspend account'}
                   </button>
                 </div>
-                <span className="text-[12px] text-[#737373]">Registered on {date(selectedCustomer.createdAt)}</span>
+                <span className="text-[12px] text-ink-muted">Registered on {date(selectedCustomer.createdAt)}</span>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="p-5 rounded-2xl bg-[#f4f4f2] border border-[#000000]/[0.08] flex flex-col gap-2 text-[13px]">
-                  <span className="text-[11px] uppercase tracking-[0.12em] text-[#737373] font-semibold">
+                <div className="p-5 rounded-2xl bg-stone border border-ink/[0.08] flex flex-col gap-2 text-[13px]">
+                  <span className="text-xs uppercase tracking-[0.12em] text-ink-muted font-semibold">
                     Account Summary
                   </span>
                   <div className="flex justify-between">
-                    <span className="text-[#525252]">Status</span>
-                    <strong className="text-[#000000]">
+                    <span className="text-ink-muted">Status</span>
+                    <strong className="text-ink">
                       {selectedCustomer.isVerified ? 'Verified Member' : 'Unconfirmed'}
                     </strong>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-[#525252]">Orders</span>
+                    <span className="text-ink-muted">Orders</span>
                     <strong className="tabular-nums">{orders.length}</strong>
                   </div>
                   {orders.length > 0 && orders[0].customer && (
-                    <div className="mt-2 pt-2 border-t border-[#000000]/10 flex flex-col gap-0.5 text-[12px] text-[#525252]">
-                      <span className="text-[10px] uppercase tracking-[0.1em] font-semibold text-[#737373]">
+                    <div className="mt-2 pt-2 border-t border-ink/10 flex flex-col gap-0.5 text-[12px] text-ink-muted">
+                      <span className="text-xs uppercase tracking-[0.1em] font-semibold text-ink-muted">
                         Primary Shipping
                       </span>
-                      <div className="text-[#000000] font-medium">
+                      <div className="text-ink font-medium">
                         {orders[0].customer.firstName} {orders[0].customer.lastName}
                       </div>
                       <div>
@@ -256,12 +256,12 @@ export default function AdminCustomers() {
                   )}
                 </div>
 
-                <div className="p-5 rounded-2xl bg-[#ffffff] border border-[#000000]/10 flex flex-col gap-2.5">
-                  <span className="text-[11px] uppercase tracking-[0.12em] text-[#737373] font-semibold">
+                <div className="p-5 rounded-2xl bg-paper border border-ink/10 flex flex-col gap-2.5">
+                  <span className="text-xs uppercase tracking-[0.12em] text-ink-muted font-semibold">
                     Private Support Notes
                   </span>
                   <textarea
-                    className="w-full h-28 p-3 rounded-xl border border-[#000000]/15 text-[13px] focus:border-[#000000] focus:outline-none resize-none"
+                    className="w-full h-28 p-3 rounded-xl border border-ink/15 text-[13px] focus:border-ink focus:outline-none resize-none"
                     placeholder="Add internal notes..."
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
@@ -270,33 +270,33 @@ export default function AdminCustomers() {
                     type="button"
                     onClick={handleSaveNotes}
                     disabled={savingNotes}
-                    className="h-9 px-5 rounded-[54px] bg-[#000000] hover:bg-[#222222] text-[#ffffff] text-[11px] font-semibold uppercase tracking-[0.08em] transition-colors self-end disabled:opacity-40 cursor-pointer"
+                    className="h-9 px-5 rounded-[54px] bg-ink hover:bg-ink text-bone text-xs font-semibold uppercase tracking-[0.08em] transition-colors self-end disabled:opacity-40 cursor-pointer"
                   >
                     {savingNotes ? 'Saving…' : 'Save Notes →'}
                   </button>
                 </div>
               </div>
 
-              <div className="rounded-2xl border border-[#000000]/10 overflow-hidden">
-                <div className="px-5 py-3 bg-[#000000] text-[#ffffff] text-[11px] uppercase tracking-[0.1em] font-semibold flex justify-between">
+              <div className="rounded-2xl border border-ink/10 overflow-hidden">
+                <div className="px-5 py-3 bg-ink text-bone text-xs uppercase tracking-[0.1em] font-semibold flex justify-between">
                   <span>Order History ({orders.length})</span>
                   <span>Status &amp; Amount</span>
                 </div>
-                <div className="divide-y divide-[#000000]/[0.08]">
+                <div className="divide-y divide-ink/[0.08]">
                   {orders.length === 0 ? (
-                    <div className="p-6 text-center text-[13px] text-[#525252]">No orders placed by this customer yet.</div>
+                    <div className="p-6 text-center text-[13px] text-ink-muted">No orders placed by this customer yet.</div>
                   ) : (
                     orders.map((o) => (
-                      <div key={o._id} className="px-5 py-3.5 flex justify-between items-center text-[13px] hover:bg-[#f4f4f2]">
+                      <div key={o._id} className="px-5 py-3.5 flex justify-between items-center text-[13px] hover:bg-stone">
                         <div>
-                          <strong className="font-semibold text-[#000000] block tabular-nums">{o.orderRef}</strong>
-                          <span className="text-[#737373] text-[12px]">{date(o.createdAt)}</span>
+                          <strong className="font-semibold text-ink block tabular-nums">{o.orderRef}</strong>
+                          <span className="text-ink-muted text-[12px]">{date(o.createdAt)}</span>
                         </div>
                         <div className="text-right flex items-center gap-3">
-                          <span className="px-2.5 py-0.5 rounded-full bg-[#f4f4f2] border border-[#000000]/10 text-[10px] font-semibold uppercase">
+                          <span className="px-2.5 py-0.5 rounded-full bg-stone border border-ink/10 text-xs font-semibold uppercase">
                             {o.fulfilmentStatus || o.paymentStatus}
                           </span>
-                          <span className="text-[15px] font-semibold text-[#000000] tabular-nums">
+                          <span className="text-[15px] font-semibold text-ink tabular-nums">
                             {money(o.total)}
                           </span>
                         </div>
@@ -307,7 +307,7 @@ export default function AdminCustomers() {
               </div>
             </div>
           ) : (
-            <div className="rounded-2xl bg-[#ffffff] border border-[#000000]/10 p-16 text-center text-[13px] text-[#525252]">
+            <div className="rounded-2xl bg-paper border border-ink/10 p-16 text-center text-[13px] text-ink-muted">
               ← Select a customer from the directory to view their profile and order history.
             </div>
           )}

@@ -139,36 +139,36 @@ export default function AdminContent() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b border-[#000000]/10">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b border-ink/10">
         <div>
-          <span className="text-[11px] uppercase tracking-[0.14em] text-[#737373] font-semibold">
+          <span className="text-xs uppercase tracking-[0.14em] text-ink-muted font-semibold">
             Storefront Copy &amp; Notices
           </span>
-          <h1 className="text-[32px] sm:text-[38px] font-semibold tracking-[-0.04em] text-[#000000] leading-none mt-1">
+          <h1 className="text-[32px] sm:text-[38px] font-semibold tracking-[-0.04em] text-ink leading-none mt-1">
             Content Management
           </h1>
         </div>
-        <span className="text-[13px] text-[#525252] tabular-nums">
-          Active Sections: <strong className="text-[#000000]">{allowlist.length}</strong>
+        <span className="text-[13px] text-ink-muted tabular-nums">
+          Active Sections: <strong className="text-ink">{allowlist.length}</strong>
         </span>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Left Keys */}
-        <div className="lg:col-span-5 rounded-2xl bg-[#ffffff] border border-[#000000]/10 overflow-hidden flex flex-col">
-          <div className="p-4 border-b border-[#000000]/10 bg-[#f4f4f2]">
+        <div className="lg:col-span-5 rounded-2xl bg-paper border border-ink/10 overflow-hidden flex flex-col">
+          <div className="p-4 border-b border-ink/10 bg-stone">
             <input
               type="text"
               placeholder="Filter content keys..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full h-10 px-4 rounded-full bg-[#ffffff] border border-[#000000]/15 text-[13px] focus:border-[#000000] focus:outline-none"
+              className="w-full h-10 px-4 rounded-full bg-paper border border-ink/15 text-[13px] focus:border-ink focus:outline-none"
             />
           </div>
 
-          <div className="divide-y divide-[#000000]/[0.08] max-h-[calc(100vh-280px)] overflow-y-auto">
+          <div className="divide-y divide-ink/[0.08] max-h-[calc(100vh-280px)] overflow-y-auto">
             {loading ? (
-              <div className="p-8 text-center text-[13px] text-[#525252]">Loading content keys…</div>
+              <div className="p-8 text-center text-[13px] text-ink-muted">Loading content keys…</div>
             ) : (
               allowlist
                 .filter((k) => k.toLowerCase().includes(searchTerm.toLowerCase()))
@@ -182,18 +182,18 @@ export default function AdminContent() {
                       key={k}
                       onClick={() => handleSelect(k)}
                       className={`p-4 cursor-pointer transition-colors flex justify-between items-center ${
-                        isSelected ? 'bg-[#000000] text-[#ffffff]' : 'bg-[#ffffff] hover:bg-[#f4f4f2] text-[#000000]'
+                        isSelected ? 'bg-ink text-bone' : 'bg-paper hover:bg-stone text-ink'
                       }`}
                     >
                       <div>
                         <strong className="text-[13px] font-semibold block">{k}</strong>
-                        <span className={`text-[11px] ${isSelected ? 'text-[#a3a3a3]' : 'text-[#737373]'}`}>
+                        <span className={`text-xs ${isSelected ? 'text-ink-muted' : 'text-ink-muted'}`}>
                           {item?.publishedValue ? 'Published on live site' : 'Unpublished template'}
                         </span>
                       </div>
                       <div className="flex items-center gap-2">
                         {hasDraft && (
-                          <span className="px-2 py-0.5 rounded-full bg-[#fffbeb] text-[#92400e] text-[10px] font-semibold uppercase">
+                          <span className="px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 text-xs font-semibold uppercase">
                             Draft
                           </span>
                         )}
@@ -209,13 +209,13 @@ export default function AdminContent() {
         {/* Right Editor */}
         <div className="lg:col-span-7">
           {selectedKey ? (
-            <div className="rounded-2xl bg-[#ffffff] border border-[#000000]/10 p-6 sm:p-8 flex flex-col gap-6">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#000000]/10">
+            <div className="rounded-2xl bg-paper border border-ink/10 p-6 sm:p-8 flex flex-col gap-6">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-ink/10">
                 <div>
-                  <span className="text-[11px] uppercase tracking-[0.14em] text-[#737373] font-semibold">
+                  <span className="text-xs uppercase tracking-[0.14em] text-ink-muted font-semibold">
                     Content Editing
                   </span>
-                  <h2 className="text-[24px] font-semibold tracking-[-0.03em] text-[#000000] mt-0.5">
+                  <h2 className="text-[24px] font-semibold tracking-[-0.03em] text-ink mt-0.5">
                     {selectedKey}
                   </h2>
                 </div>
@@ -225,7 +225,7 @@ export default function AdminContent() {
                     type="button"
                     disabled={isSaving}
                     onClick={handleSaveDraft}
-                    className="h-10 px-4 rounded-[54px] border border-[#000000]/20 bg-[#ffffff] text-[11px] font-semibold uppercase tracking-[0.08em] text-[#000000] hover:bg-[#f4f4f2] transition-colors cursor-pointer"
+                    className="h-10 px-4 rounded-[54px] border border-ink/20 bg-paper text-xs font-semibold uppercase tracking-[0.08em] text-ink hover:bg-stone transition-colors cursor-pointer"
                   >
                     {isSaving ? 'Saving…' : 'Save Draft'}
                   </button>
@@ -233,7 +233,7 @@ export default function AdminContent() {
                     type="button"
                     disabled={isSaving || !draftValue}
                     onClick={handlePublish}
-                    className="h-10 px-5 rounded-[54px] bg-[#000000] hover:bg-[#222222] text-[#ffffff] text-[11px] font-semibold uppercase tracking-[0.08em] transition-colors disabled:opacity-40 cursor-pointer"
+                    className="h-10 px-5 rounded-[54px] bg-ink hover:bg-ink text-bone text-xs font-semibold uppercase tracking-[0.08em] transition-colors disabled:opacity-40 cursor-pointer"
                   >
                     Publish Live →
                   </button>
@@ -241,7 +241,7 @@ export default function AdminContent() {
               </div>
 
               {error && (
-                <div className="p-3 rounded-xl bg-[#fef2f2] text-[#991b1b] text-[13px] border border-[#fecaca]">
+                <div className="p-3 rounded-xl bg-red-50 text-red-800 text-[13px] border border-red-200">
                   {error}
                 </div>
               )}
@@ -252,13 +252,13 @@ export default function AdminContent() {
                   if (typeof parsed === 'object' && parsed !== null) {
                     const isActive = parsed.isActive !== false;
                     return (
-                      <div className="rounded-2xl border border-[#000000]/10 overflow-hidden">
-                        <div className="p-4 bg-[#f4f4f2] border-b border-[#000000]/10 flex items-center justify-between gap-4">
+                      <div className="rounded-2xl border border-ink/10 overflow-hidden">
+                        <div className="p-4 bg-stone border-b border-ink/10 flex items-center justify-between gap-4">
                           <div>
-                            <strong className="text-[13px] font-semibold text-[#000000] block">
+                            <strong className="text-[13px] font-semibold text-ink block">
                               Storefront Visibility
                             </strong>
-                            <span className="text-[12px] text-[#525252]">
+                            <span className="text-[12px] text-ink-muted">
                               Control whether this section renders on the public storefront.
                             </span>
                           </div>
@@ -266,28 +266,28 @@ export default function AdminContent() {
                             type="button"
                             disabled={isSaving}
                             onClick={() => handleToggleVisibility(isActive)}
-                            className={`h-8 px-3.5 rounded-full text-[11px] font-semibold uppercase tracking-[0.06em] transition-colors cursor-pointer ${
+                            className={`h-8 px-3.5 rounded-full text-xs font-semibold uppercase tracking-[0.06em] transition-colors cursor-pointer ${
                               isActive
-                                ? 'bg-[#000000] text-[#ffffff]'
-                                : 'bg-[#ffffff] text-[#737373] border border-[#000000]/15'
+                                ? 'bg-ink text-bone'
+                                : 'bg-paper text-ink-muted border border-ink/15'
                             }`}
                           >
                             {isActive ? '✓ Live' : 'Hidden'}
                           </button>
                         </div>
 
-                        <div className="p-5 bg-[#ffffff] flex flex-col gap-4">
+                        <div className="p-5 bg-paper flex flex-col gap-4">
                           {Object.entries(parsed).map(([key, val]) => {
                             if (key === 'isActive') return null;
                             if (typeof val === 'string') {
                               return (
                                 <label key={key} className="flex flex-col gap-1.5">
-                                  <span className="text-[11px] uppercase tracking-[0.12em] font-semibold text-[#525252]">
+                                  <span className="text-xs uppercase tracking-[0.12em] font-semibold text-ink-muted">
                                     {key}
                                   </span>
                                   {val.length > 60 ? (
                                     <textarea
-                                      className="p-3.5 rounded-xl bg-[#ffffff] border border-[#000000]/15 text-[13px] focus:border-[#000000] focus:outline-none leading-relaxed"
+                                      className="p-3.5 rounded-xl bg-paper border border-ink/15 text-[13px] focus:border-ink focus:outline-none leading-relaxed"
                                       rows={3}
                                       value={val}
                                       onChange={(e) => {
@@ -298,7 +298,7 @@ export default function AdminContent() {
                                   ) : (
                                     <input
                                       type="text"
-                                      className="h-10 px-3.5 rounded-xl bg-[#ffffff] border border-[#000000]/15 text-[13px] focus:border-[#000000] focus:outline-none"
+                                      className="h-10 px-3.5 rounded-xl bg-paper border border-ink/15 text-[13px] focus:border-ink focus:outline-none"
                                       value={val}
                                       onChange={(e) => {
                                         const newParsed = { ...parsed, [key]: e.target.value };
@@ -319,23 +319,23 @@ export default function AdminContent() {
                 return null;
               })()}
 
-              <details className="rounded-2xl border border-[#000000]/10 p-4 bg-[#f4f4f2]">
-                <summary className="text-[12px] uppercase tracking-[0.1em] font-semibold text-[#000000] cursor-pointer">
+              <details className="rounded-2xl border border-ink/10 p-4 bg-stone">
+                <summary className="text-[12px] uppercase tracking-[0.1em] font-semibold text-ink cursor-pointer">
                   Advanced: Raw JSON Configuration
                 </summary>
                 <textarea
-                  className="w-full h-72 mt-3 p-3.5 rounded-xl font-mono text-[12px] bg-[#ffffff] border border-[#000000]/15 focus:border-[#000000] focus:outline-none"
+                  className="w-full h-72 mt-3 p-3.5 rounded-xl font-mono text-[12px] bg-paper border border-ink/15 focus:border-ink focus:outline-none"
                   value={draftValue}
                   onChange={(e) => setDraftValue(e.target.value)}
                 />
               </details>
 
               {currentItem?.history?.length > 0 && (
-                <div className="rounded-2xl border border-[#000000]/10 p-4 flex flex-col gap-2 bg-[#ffffff]">
-                  <span className="text-[11px] uppercase tracking-[0.12em] text-[#737373] font-semibold">
+                <div className="rounded-2xl border border-ink/10 p-4 flex flex-col gap-2 bg-paper">
+                  <span className="text-xs uppercase tracking-[0.12em] text-ink-muted font-semibold">
                     Revision History
                   </span>
-                  <div className="text-[12px] text-[#525252] divide-y divide-[#000000]/[0.08]">
+                  <div className="text-[12px] text-ink-muted divide-y divide-ink/[0.08]">
                     {currentItem.history
                       .slice()
                       .reverse()
@@ -343,7 +343,7 @@ export default function AdminContent() {
                       .map((h, i) => (
                         <div key={i} className="py-2 flex justify-between">
                           <span className="tabular-nums">{new Date(h.timestamp).toLocaleString('en-IN')}</span>
-                          <strong className="text-[#000000] uppercase">{h.action}</strong>
+                          <strong className="text-ink uppercase">{h.action}</strong>
                         </div>
                       ))}
                   </div>
@@ -351,7 +351,7 @@ export default function AdminContent() {
               )}
             </div>
           ) : (
-            <div className="rounded-2xl bg-[#ffffff] border border-[#000000]/10 p-16 text-center text-[13px] text-[#525252]">
+            <div className="rounded-2xl bg-paper border border-ink/10 p-16 text-center text-[13px] text-ink-muted">
               ← Select a section key from the left panel to edit storefront copy.
             </div>
           )}

@@ -88,8 +88,8 @@ export default function AdminInventory() {
 
   if (loading) {
     return (
-      <div className="flex items-center gap-3 p-6 text-[13px] text-[#525252]">
-        <div className="w-5 h-5 rounded-full border-2 border-[#000000] border-t-transparent animate-spin" />
+      <div className="flex items-center gap-3 p-6 text-[13px] text-ink-muted">
+        <div className="w-5 h-5 rounded-full border-2 border-ink border-t-transparent animate-spin" />
         <span>Loading inventory matrix…</span>
       </div>
     );
@@ -97,35 +97,35 @@ export default function AdminInventory() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b border-[#000000]/10">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b border-ink/10">
         <div>
-          <span className="text-[11px] uppercase tracking-[0.14em] text-[#737373] font-semibold">
+          <span className="text-xs uppercase tracking-[0.14em] text-ink-muted font-semibold">
             Warehouse SKU Run
           </span>
-          <h1 className="text-[32px] sm:text-[38px] font-semibold tracking-[-0.04em] text-[#000000] leading-none mt-1">
+          <h1 className="text-[32px] sm:text-[38px] font-semibold tracking-[-0.04em] text-ink leading-none mt-1">
             Inventory Management
           </h1>
         </div>
         <button
           type="button"
           onClick={fetchProducts}
-          className="h-10 px-5 rounded-[54px] bg-[#000000] hover:bg-[#222222] text-[#ffffff] text-[12px] font-semibold uppercase tracking-[0.08em] transition-colors cursor-pointer self-start sm:self-auto"
+          className="h-10 px-5 rounded-[54px] bg-ink hover:bg-ink text-bone text-[12px] font-semibold uppercase tracking-[0.08em] transition-colors cursor-pointer self-start sm:self-auto"
         >
           Refresh Counts ↺
         </button>
       </div>
 
       <div className="grid grid-cols-3 gap-3">
-        <button type="button" onClick={() => setStockFilter('all')} className={`h-[61px] px-3 text-left rounded-[8px] border bg-white ${stockFilter === 'all' ? 'border-[#171717]' : 'border-[#deded9]'}`}>
-          <span className="block text-[12px] text-[#71717a]">All units</span>
+        <button type="button" onClick={() => setStockFilter('all')} className={`h-[61px] px-3 text-left rounded-[8px] border bg-white ${stockFilter === 'all' ? 'border-ink' : 'border-border'}`}>
+          <span className="block text-[12px] text-ink-muted">All units</span>
           <strong className="block text-[16px] mt-1">{totalUnits}</strong>
         </button>
-        <button type="button" onClick={() => setStockFilter('low')} className={`h-[61px] px-3 text-left rounded-[8px] border bg-white ${stockFilter === 'low' ? 'border-[#171717]' : 'border-[#deded9]'}`}>
-          <span className="block text-[12px] text-[#71717a]">Low stock SKUs</span>
+        <button type="button" onClick={() => setStockFilter('low')} className={`h-[61px] px-3 text-left rounded-[8px] border bg-white ${stockFilter === 'low' ? 'border-ink' : 'border-border'}`}>
+          <span className="block text-[12px] text-ink-muted">Low stock SKUs</span>
           <strong className="block text-[16px] mt-1">{lowStockCount}</strong>
         </button>
-        <button type="button" onClick={() => setStockFilter('out')} className={`h-[61px] px-3 text-left rounded-[8px] border bg-white ${stockFilter === 'out' ? 'border-[#171717]' : 'border-[#deded9]'}`}>
-          <span className="block text-[12px] text-[#71717a]">Out of stock</span>
+        <button type="button" onClick={() => setStockFilter('out')} className={`h-[61px] px-3 text-left rounded-[8px] border bg-white ${stockFilter === 'out' ? 'border-ink' : 'border-border'}`}>
+          <span className="block text-[12px] text-ink-muted">Out of stock</span>
           <strong className="block text-[16px] mt-1">{outOfStockCount}</strong>
         </button>
       </div>
@@ -136,13 +136,13 @@ export default function AdminInventory() {
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
           placeholder="Search product, team or SKU"
-          className="h-9 w-full max-w-sm px-3 rounded-[6px] border border-[#deded9] bg-white text-[13px]"
+          className="h-9 w-full max-w-sm px-3 rounded-[6px] border border-border bg-white text-[13px]"
         />
-        <span className="text-[12px] text-[#71717a]">{filteredProducts.length} results</span>
+        <span className="text-[12px] text-ink-muted">{filteredProducts.length} results</span>
       </div>
 
       {error && !selectedProduct && (
-        <div role="alert" className="rounded-xl bg-[#fef2f2] text-[#991b1b] p-4 border border-[#fecaca] text-[13px] flex justify-between items-center">
+        <div role="alert" className="rounded-xl bg-red-50 text-red-800 p-4 border border-red-200 text-[13px] flex justify-between items-center">
           <span>{error}</span>
           <button type="button" onClick={fetchProducts} className="font-semibold underline cursor-pointer">
             Retry
@@ -150,10 +150,10 @@ export default function AdminInventory() {
         </div>
       )}
 
-      <div className="rounded-2xl bg-[#ffffff] border border-[#000000]/10 overflow-x-auto">
+      <div className="rounded-2xl bg-paper border border-ink/10 overflow-x-auto">
         <table className="w-full text-left border-collapse min-w-[700px]">
           <thead>
-            <tr className="bg-[#000000] text-[#ffffff] text-[11px] uppercase tracking-[0.1em]">
+            <tr className="bg-ink text-bone text-xs uppercase tracking-[0.1em]">
               <th className="py-3.5 px-5 font-semibold">Product</th>
               <th className="py-3.5 px-4 text-center font-semibold">S</th>
               <th className="py-3.5 px-4 text-center font-semibold">M</th>
@@ -164,14 +164,14 @@ export default function AdminInventory() {
               <th className="py-3.5 px-5 text-right font-semibold">Action</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-[#000000]/[0.08] text-[13px]">
+          <tbody className="divide-y divide-ink/[0.08] text-[13px]">
             {filteredProducts.map((p) => {
               const total = Object.values(p.stock || {}).reduce((s, q) => s + q, 0);
               return (
-                <tr key={p.slug} className="hover:bg-[#f4f4f2] transition-colors">
+                <tr key={p.slug} className="hover:bg-stone transition-colors">
                   <td className="py-3.5 px-5">
-                    <strong className="font-semibold text-[#000000] block">{p.name}</strong>
-                    <span className="text-[11px] text-[#737373]">
+                    <strong className="font-semibold text-ink block">{p.name}</strong>
+                    <span className="text-xs text-ink-muted">
                       {p.team} · {p.slug}
                     </span>
                   </td>
@@ -182,10 +182,10 @@ export default function AdminInventory() {
                         <span
                           className={`inline-block px-2 py-0.5 rounded-full text-[12px] font-semibold ${
                             count === 0
-                              ? 'bg-[#fef2f2] text-[#991b1b]'
+                              ? 'bg-red-50 text-red-800'
                               : count < 3
-                                ? 'bg-[#fffbeb] text-[#92400e]'
-                                : 'text-[#000000]'
+                                ? 'bg-amber-50 text-amber-800'
+                                : 'text-ink'
                           }`}
                         >
                           {count}
@@ -193,7 +193,7 @@ export default function AdminInventory() {
                       </td>
                     );
                   })}
-                  <td className="py-3.5 px-4 text-center font-semibold tabular-nums text-[#000000]">{total}</td>
+                  <td className="py-3.5 px-4 text-center font-semibold tabular-nums text-ink">{total}</td>
                   <td className="py-3.5 px-5 text-right">
                     <button
                       type="button"
@@ -201,7 +201,7 @@ export default function AdminInventory() {
                         setSelectedProduct(p);
                         setError(null);
                       }}
-                      className="h-8 px-4 rounded-full bg-[#000000] hover:bg-[#222222] text-[#ffffff] text-[11px] font-semibold uppercase tracking-[0.06em] transition-colors cursor-pointer"
+                      className="h-8 px-4 rounded-full bg-ink hover:bg-ink text-bone text-xs font-semibold uppercase tracking-[0.06em] transition-colors cursor-pointer"
                     >
                       Adjust →
                     </button>
@@ -213,22 +213,22 @@ export default function AdminInventory() {
         </table>
       </div>
 
-      <div className="rounded-[8px] bg-white border border-[#deded9] overflow-hidden">
-        <div className="px-5 py-3 border-b border-[#deded9]">
+      <div className="rounded-[8px] bg-white border border-border overflow-hidden">
+        <div className="px-5 py-3 border-b border-border">
           <strong className="text-[14px]">Adjustment history</strong>
         </div>
         {history.length===0 ? (
-          <div className="p-6 text-[13px] text-[#71717a]">No inventory adjustments recorded.</div>
+          <div className="p-6 text-[13px] text-ink-muted">No inventory adjustments recorded.</div>
         ) : (
-          <div className="divide-y divide-[#efefec]">
+          <div className="divide-y divide-stone">
             {history.slice(0,12).map((entry)=>(
               <div key={entry._id} className="px-5 py-3 flex flex-wrap justify-between gap-2 text-[12px]">
                 <div>
-                  <strong className="text-[#171717]">{entry.productSlug}</strong>
-                  <span className="text-[#71717a]"> · Size {entry.size} · {entry.quantityChange>0?'+' : ''}{entry.quantityChange}</span>
-                  <span className="block text-[#71717a] mt-0.5">{entry.reason}</span>
+                  <strong className="text-ink">{entry.productSlug}</strong>
+                  <span className="text-ink-muted"> · Size {entry.size} · {entry.quantityChange>0?'+' : ''}{entry.quantityChange}</span>
+                  <span className="block text-ink-muted mt-0.5">{entry.reason}</span>
                 </div>
-                <span className="text-[#71717a]">{new Date(entry.createdAt).toLocaleString('en-IN')}</span>
+                <span className="text-ink-muted">{new Date(entry.createdAt).toLocaleString('en-IN')}</span>
               </div>
             ))}
           </div>
@@ -237,36 +237,36 @@ export default function AdminInventory() {
 
       {selectedProduct && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-          <div className="bg-[#ffffff] rounded-2xl border border-[#000000]/15 p-6 sm:p-8 shadow-2xl max-w-md w-full flex flex-col gap-4">
-            <div className="flex items-center justify-between pb-3 border-b border-[#000000]/10">
+          <div className="bg-paper rounded-2xl border border-ink/15 p-6 sm:p-8 shadow-2xl max-w-md w-full flex flex-col gap-4">
+            <div className="flex items-center justify-between pb-3 border-b border-ink/10">
               <div>
-                <span className="text-[10px] uppercase tracking-[0.14em] text-[#737373] font-semibold">
+                <span className="text-xs uppercase tracking-[0.14em] text-ink-muted font-semibold">
                   Stock Adjustment
                 </span>
-                <h2 className="text-[22px] font-semibold tracking-[-0.02em] text-[#000000]">
+                <h2 className="text-[22px] font-semibold tracking-[-0.02em] text-ink">
                   {selectedProduct.name}
                 </h2>
               </div>
               <button
                 type="button"
                 onClick={() => setSelectedProduct(null)}
-                className="w-8 h-8 rounded-full flex items-center justify-center bg-[#f4f4f2] hover:bg-[#000000] hover:text-[#ffffff] text-xs font-semibold transition-colors cursor-pointer"
+                className="w-8 h-8 rounded-full flex items-center justify-center bg-stone hover:bg-ink hover:text-bone text-xs font-semibold transition-colors cursor-pointer"
               >
                 ✕
               </button>
             </div>
 
             {error && (
-              <div className="rounded-xl bg-[#fef2f2] text-[#991b1b] p-3 border border-[#fecaca] text-[13px]">
+              <div className="rounded-xl bg-red-50 text-red-800 p-3 border border-red-200 text-[13px]">
                 {error}
               </div>
             )}
 
             <form onSubmit={handleAdjust} className="flex flex-col gap-4">
               <label className="flex flex-col gap-1.5">
-                <span className="text-[11px] uppercase tracking-[0.12em] text-[#525252] font-semibold">Target Size</span>
+                <span className="text-xs uppercase tracking-[0.12em] text-ink-muted font-semibold">Target Size</span>
                 <select
-                  className="w-full h-11 px-3.5 rounded-xl bg-[#ffffff] border border-[#000000]/15 text-[14px] focus:border-[#000000] focus:outline-none"
+                  className="w-full h-11 px-3.5 rounded-xl bg-paper border border-ink/15 text-[14px] focus:border-ink focus:outline-none"
                   value={adjustData.size}
                   onChange={(e) => setAdjustData({ ...adjustData, size: e.target.value })}
                 >
@@ -279,45 +279,45 @@ export default function AdminInventory() {
               </label>
 
               <label className="flex flex-col gap-1.5">
-                <span className="text-[11px] uppercase tracking-[0.12em] text-[#525252] font-semibold">
+                <span className="text-xs uppercase tracking-[0.12em] text-ink-muted font-semibold">
                   Delta Quantity (+ to add, − to reduce)
                 </span>
                 <input
                   type="number"
                   required
                   placeholder="e.g. 10 or -2"
-                  className="w-full h-11 px-3.5 rounded-xl bg-[#ffffff] border border-[#000000]/15 text-[14px] tabular-nums focus:border-[#000000] focus:outline-none"
+                  className="w-full h-11 px-3.5 rounded-xl bg-paper border border-ink/15 text-[14px] tabular-nums focus:border-ink focus:outline-none"
                   value={adjustData.quantityChange}
                   onChange={(e) => setAdjustData({ ...adjustData, quantityChange: e.target.value })}
                 />
               </label>
 
               <label className="flex flex-col gap-1.5">
-                <span className="text-[11px] uppercase tracking-[0.12em] text-[#525252] font-semibold">
+                <span className="text-xs uppercase tracking-[0.12em] text-ink-muted font-semibold">
                   Audit Reason *
                 </span>
                 <input
                   type="text"
                   required
-                  className="w-full h-11 px-3.5 rounded-xl bg-[#ffffff] border border-[#000000]/15 text-[14px] focus:border-[#000000] focus:outline-none"
+                  className="w-full h-11 px-3.5 rounded-xl bg-paper border border-ink/15 text-[14px] focus:border-ink focus:outline-none"
                   placeholder="e.g. Warehouse batch restock"
                   value={adjustData.reason}
                   onChange={(e) => setAdjustData({ ...adjustData, reason: e.target.value })}
                 />
               </label>
 
-              <div className="flex justify-end gap-3 pt-3 border-t border-[#000000]/10">
+              <div className="flex justify-end gap-3 pt-3 border-t border-ink/10">
                 <button
                   type="button"
                   onClick={() => setSelectedProduct(null)}
-                  className="h-10 px-5 rounded-[54px] border border-[#000000]/20 text-[12px] font-semibold uppercase tracking-[0.06em] text-[#000000] cursor-pointer"
+                  className="h-10 px-5 rounded-[54px] border border-ink/20 text-[12px] font-semibold uppercase tracking-[0.06em] text-ink cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={adjusting}
-                  className="h-10 px-6 rounded-[54px] bg-[#000000] hover:bg-[#222222] text-[#ffffff] text-[12px] font-semibold uppercase tracking-[0.06em] transition-colors disabled:opacity-40 cursor-pointer"
+                  className="h-10 px-6 rounded-[54px] bg-ink hover:bg-ink text-bone text-[12px] font-semibold uppercase tracking-[0.06em] transition-colors disabled:opacity-40 cursor-pointer"
                 >
                   {adjusting ? 'Saving…' : 'Confirm →'}
                 </button>

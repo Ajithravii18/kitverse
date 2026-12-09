@@ -61,17 +61,17 @@ export default function ProductDetailModal({ product, products = [], onSelectRel
 
   return (
     <Modal label={product.name} className="w-[min(1040px,94vw)]" onClose={onClose}>
-      <div className="bg-[#ffffff] text-[#000000]">
+      <div className="bg-paper text-ink">
         {/* Top Utility Strip */}
-        <div className="flex items-center justify-between px-6 py-3.5 border-b border-[#000000]/10 text-[11px] uppercase tracking-[0.14em] text-[#525252] font-semibold pr-14">
+        <div className="flex items-center justify-between px-6 py-3.5 border-b border-ink/10 text-xs uppercase tracking-[0.14em] text-ink-muted font-semibold pr-14">
           <span>Kitverse · Product Dossier</span>
           <span>{demo ? 'Preview Edition' : 'Live Archive'}</span>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2">
           {/* Left: Studio Vitrine Image Stage */}
-          <div className="bg-[#f7f7f5] p-6 sm:p-8 flex flex-col justify-between border-b md:border-b-0 md:border-r border-[#000000]/10">
-            <div className="flex items-center justify-between text-[11px] uppercase tracking-[0.12em] text-[#737373] font-semibold mb-4">
+          <div className="bg-stone p-6 sm:p-8 flex flex-col justify-between border-b md:border-b-0 md:border-r border-ink/10">
+            <div className="flex items-center justify-between text-xs uppercase tracking-[0.12em] text-ink-muted font-semibold mb-4">
               <span>{productTypeLabels[productType] || 'Apparel'}</span>
               <span className="tabular-nums">
                 {String(activeIdx + 1).padStart(2, '0')} / {String(images.length).padStart(2, '0')}
@@ -80,7 +80,7 @@ export default function ProductDetailModal({ product, products = [], onSelectRel
 
             <button
               type="button"
-              className="relative aspect-square w-full rounded-2xl bg-gradient-to-b from-[#ffffff] to-[#efefec] border border-[#000000]/[0.06] overflow-hidden flex items-center justify-center p-6 cursor-zoom-in"
+              className="relative aspect-square w-full rounded-2xl bg-gradient-to-b from-paper to-stone border border-ink/[0.06] overflow-hidden flex items-center justify-center p-6 cursor-zoom-in"
               aria-label={zoomed ? 'Zoom out' : 'Zoom product photo'}
               aria-pressed={zoomed}
               style={{ touchAction: zoomed ? 'none' : 'auto' }}
@@ -101,7 +101,7 @@ export default function ProductDetailModal({ product, products = [], onSelectRel
                 className="w-full h-full object-contain mix-blend-multiply transition-transform duration-300"
                 style={{ transform: zoomed ? 'scale(2.2)' : 'scale(1)', transformOrigin: zoomOrigin }}
               />
-              <span className="absolute bottom-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-[#ffffff]/90 border border-[#000000]/10 text-[10px] uppercase tracking-[0.12em] font-semibold text-[#525252]">
+              <span className="absolute bottom-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-paper/90 border border-ink/10 text-xs uppercase tracking-[0.12em] font-semibold text-ink-muted">
                 {zoomed ? 'Tap to reset' : 'Tap to inspect'}
               </span>
             </button>
@@ -112,8 +112,8 @@ export default function ProductDetailModal({ product, products = [], onSelectRel
                   <button
                     type="button"
                     key={image.url + index}
-                    className={`w-16 h-16 rounded-xl p-1.5 bg-[#ffffff] border transition-all shrink-0 cursor-pointer ${
-                      activeIdx === index ? 'border-[#000000] ring-1 ring-[#000000]' : 'border-[#000000]/10 opacity-70 hover:opacity-100'
+                    className={`w-16 h-16 rounded-xl p-1.5 bg-paper border transition-all shrink-0 cursor-pointer ${
+                      activeIdx === index ? 'border-ink ring-1 ring-ink' : 'border-ink/10 opacity-70 hover:opacity-100'
                     }`}
                     aria-label={`View ${image.label}`}
                     aria-pressed={activeIdx === index}
@@ -132,43 +132,43 @@ export default function ProductDetailModal({ product, products = [], onSelectRel
           {/* Right: Details & Size Selector */}
           <div className="p-6 sm:p-8 md:p-10 flex flex-col">
             <div className="flex flex-wrap items-center gap-2 mb-3">
-              <span className="px-3 py-1 rounded-full bg-[#f4f4f2] border border-[#000000]/[0.08] text-[10px] uppercase tracking-[0.12em] font-semibold text-[#3f3f46]">
+              <span className="px-3 py-1 rounded-full bg-stone border border-ink/[0.08] text-xs uppercase tracking-[0.12em] font-semibold text-ink-muted">
                 {product.category === 'national' ? 'National Team' : product.category === 'club' ? 'Club Team' : productTypeLabels[productType] || 'Apparel'}
               </span>
-              <span className="px-3 py-1 rounded-full bg-[#ffffff] border border-[#000000]/[0.1] text-[10px] uppercase tracking-[0.12em] font-semibold text-[#525252]">
+              <span className="px-3 py-1 rounded-full bg-paper border border-ink/[0.1] text-xs uppercase tracking-[0.12em] font-semibold text-ink-muted">
                 {product.team || 'Kitverse Archive'}
               </span>
             </div>
 
-            <h2 className="text-[28px] sm:text-[36px] font-semibold tracking-[-0.04em] leading-[1.05] text-[#000000]">
+            <h2 className="text-[28px] sm:text-[36px] font-semibold tracking-[-0.04em] leading-[1.05] text-ink">
               {product.name}
             </h2>
 
-            <div className="flex items-baseline justify-between gap-4 mt-4 pb-5 border-b border-[#000000]/10">
-              <span className="text-[24px] font-semibold tracking-[-0.03em] text-[#000000] tabular-nums">
+            <div className="flex items-baseline justify-between gap-4 mt-4 pb-5 border-b border-ink/10">
+              <span className="text-[24px] font-semibold tracking-[-0.03em] text-ink tabular-nums">
                 {money(product.price)}
               </span>
-              <span className="text-[12px] text-[#737373]">
+              <span className="text-[12px] text-ink-muted">
                 {demo ? 'Sample preview inventory' : 'Incl. taxes · Express dispatch'}
               </span>
             </div>
 
-            <div className="grid grid-cols-3 gap-4 py-4 border-b border-[#000000]/10 text-[12px]">
+            <div className="grid grid-cols-3 gap-4 py-4 border-b border-ink/10 text-[12px]">
               <div>
-                <span className="block text-[10px] uppercase tracking-[0.12em] text-[#737373] font-semibold">Edition</span>
-                <strong className="text-[#000000] font-semibold mt-0.5 block">{product.season || 'Archive'}</strong>
+                <span className="block text-xs uppercase tracking-[0.12em] text-ink-muted font-semibold">Edition</span>
+                <strong className="text-ink font-semibold mt-0.5 block">{product.season || 'Archive'}</strong>
               </div>
               <div>
-                <span className="block text-[10px] uppercase tracking-[0.12em] text-[#737373] font-semibold">Quality</span>
-                <strong className="text-[#000000] font-semibold mt-0.5 block">{product.quality || productTypeLabels[productType] || 'Standard'}</strong>
+                <span className="block text-xs uppercase tracking-[0.12em] text-ink-muted font-semibold">Quality</span>
+                <strong className="text-ink font-semibold mt-0.5 block">{product.quality || productTypeLabels[productType] || 'Standard'}</strong>
               </div>
               <div>
-                <span className="block text-[10px] uppercase tracking-[0.12em] text-[#737373] font-semibold">In Stock</span>
-                <strong className="text-[#000000] font-semibold mt-0.5 block tabular-nums">{availableStock} units</strong>
+                <span className="block text-xs uppercase tracking-[0.12em] text-ink-muted font-semibold">In Stock</span>
+                <strong className="text-ink font-semibold mt-0.5 block tabular-nums">{availableStock} units</strong>
               </div>
             </div>
 
-            <p className="text-[14px] text-[#525252] leading-relaxed mt-4">
+            <p className="text-[14px] text-ink-muted leading-relaxed mt-4">
               {product.quality === 'First copy + shorts'
                 ? 'A coordinated jersey and shorts set.'
                 : productType === 'jersey'
@@ -195,12 +195,12 @@ export default function ProductDetailModal({ product, products = [], onSelectRel
             >
               <fieldset>
                 <div className="flex items-center justify-between mb-3">
-                  <legend className="text-[11px] uppercase tracking-[0.14em] text-[#525252] font-semibold">
+                  <legend className="text-xs uppercase tracking-[0.14em] text-ink-muted font-semibold">
                     Choose Size
                   </legend>
                   <button
                     type="button"
-                    className="text-[12px] font-medium text-[#000000] underline underline-offset-4 hover:text-[#525252] cursor-pointer"
+                    className="text-[12px] font-medium text-ink underline underline-offset-4 hover:text-ink-muted cursor-pointer"
                     onClick={() => setShowSizeGuide(true)}
                   >
                     Sizing Guide ↗
@@ -224,15 +224,15 @@ export default function ProductDetailModal({ product, products = [], onSelectRel
                         }}
                         className={`rounded-xl border py-2.5 px-1 flex flex-col items-center justify-center transition-all cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed ${
                           active
-                            ? 'bg-[#000000] text-[#ffffff] border-[#000000]'
-                            : 'bg-[#ffffff] text-[#000000] border-[#000000]/15 hover:border-[#000000]'
+                            ? 'bg-ink text-bone border-ink'
+                            : 'bg-paper text-ink border-ink/15 hover:border-ink'
                         }`}
                       >
                         <span className="text-[13px] font-semibold">{size}</span>
                         {left === 0 ? (
-                          <span className="text-[9px] uppercase tracking-wider opacity-70 mt-0.5">Out</span>
+                          <span className="text-xs uppercase tracking-wider opacity-70 mt-0.5">Out</span>
                         ) : (
-                          left < 5 && <span className="text-[9px] uppercase tracking-wider opacity-70 mt-0.5">{left} left</span>
+                          left < 5 && <span className="text-xs uppercase tracking-wider opacity-70 mt-0.5">{left} left</span>
                         )}
                       </button>
                     );
@@ -242,28 +242,28 @@ export default function ProductDetailModal({ product, products = [], onSelectRel
 
               <div className="mt-5 flex items-center justify-between gap-4">
                 <div>
-                  <span className="block text-[11px] uppercase tracking-[0.14em] text-[#525252] font-semibold">
+                  <span className="block text-xs uppercase tracking-[0.14em] text-ink-muted font-semibold">
                     Quantity
                   </span>
                   {selectedSize && maxQty > 0 && (
-                    <span className="text-[11px] text-[#737373] tabular-nums">
+                    <span className="text-xs text-ink-muted tabular-nums">
                       {maxQty} available in {selectedSize}
                     </span>
                   )}
                 </div>
 
-                <div className="inline-flex items-center rounded-xl border border-[#000000]/15 bg-[#ffffff] h-11">
+                <div className="inline-flex items-center rounded-xl border border-ink/15 bg-paper h-11">
                   <button
                     type="button"
                     aria-label="Decrease quantity"
                     disabled={!selectedSize || maxQty < 1 || quantity <= 1}
                     onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                    className="w-10 h-full flex items-center justify-center text-[16px] font-medium text-[#000000] hover:bg-[#f4f4f2] rounded-l-xl transition-colors disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
+                    className="w-10 h-full flex items-center justify-center text-[16px] font-medium text-ink hover:bg-stone rounded-l-xl transition-colors disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
                   >
                     −
                   </button>
                   <span
-                    className="w-10 text-center text-[13px] font-semibold text-[#000000] tabular-nums select-none"
+                    className="w-10 text-center text-[13px] font-semibold text-ink tabular-nums select-none"
                     aria-live="polite"
                   >
                     {selectedSize ? Math.min(quantity, Math.max(1, maxQty)) : 1}
@@ -273,7 +273,7 @@ export default function ProductDetailModal({ product, products = [], onSelectRel
                     aria-label="Increase quantity"
                     disabled={!selectedSize || maxQty < 1 || quantity >= maxQty}
                     onClick={() => setQuantity((q) => Math.min(maxQty, q + 1))}
-                    className="w-10 h-full flex items-center justify-center text-[16px] font-medium text-[#000000] hover:bg-[#f4f4f2] rounded-r-xl transition-colors disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
+                    className="w-10 h-full flex items-center justify-center text-[16px] font-medium text-ink hover:bg-stone rounded-r-xl transition-colors disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
                   >
                     +
                   </button>
@@ -281,18 +281,18 @@ export default function ProductDetailModal({ product, products = [], onSelectRel
               </div>
 
               {demo && (
-                <p className="mt-3 text-[12px] text-[#737373]">
+                <p className="mt-3 text-[12px] text-ink-muted">
                   Preview stock only. Orders are not enabled in preview mode.
                 </p>
               )}
               {error && (
-                <p className="mt-3 text-[13px] text-[#b91c1c] font-medium" role="alert">
+                <p className="mt-3 text-[13px] text-red-700 font-medium" role="alert">
                   {error}
                 </p>
               )}
 
               <button
-                className="w-full h-[50px] rounded-[54px] bg-[#000000] hover:bg-[#222222] text-[#ffffff] text-[13px] font-semibold uppercase tracking-[0.08em] mt-6 transition-all disabled:opacity-40 disabled:cursor-not-allowed active:scale-[0.98] cursor-pointer flex items-center justify-center gap-2"
+                className="w-full h-[50px] rounded-[54px] bg-ink hover:bg-ink text-bone text-[13px] font-semibold uppercase tracking-[0.08em] mt-6 transition-all disabled:opacity-40 disabled:cursor-not-allowed active:scale-[0.98] cursor-pointer flex items-center justify-center gap-2"
                 type="submit"
                 disabled={!selectedSize || maxQty < 1}
               >
@@ -301,24 +301,24 @@ export default function ProductDetailModal({ product, products = [], onSelectRel
               </button>
 
               {cms && (cms['shipping-info']?.isActive !== false || cms['returns-info']?.isActive !== false) && (
-                <div className="mt-6 flex flex-col gap-2 border-t border-[#000000]/10 pt-5">
+                <div className="mt-6 flex flex-col gap-2 border-t border-ink/10 pt-5">
                   {cms['shipping-info']?.isActive !== false && cms['shipping-info']?.title && (
-                    <details className="group border-b border-[#000000]/10 pb-3 cursor-pointer">
-                      <summary className="text-[12px] uppercase tracking-[0.1em] text-[#000000] font-semibold flex justify-between items-center list-none outline-none">
+                    <details className="group border-b border-ink/10 pb-3 cursor-pointer">
+                      <summary className="text-[12px] uppercase tracking-[0.1em] text-ink font-semibold flex justify-between items-center list-none outline-none">
                         <span>{cms['shipping-info'].title}</span>
-                        <span className="text-[#737373] group-open:rotate-45 transition-transform">+</span>
+                        <span className="text-ink-muted group-open:rotate-45 transition-transform">+</span>
                       </summary>
-                      <p className="mt-2 text-[13px] leading-relaxed text-[#525252]">{cms['shipping-info'].content}</p>
+                      <p className="mt-2 text-[13px] leading-relaxed text-ink-muted">{cms['shipping-info'].content}</p>
                     </details>
                   )}
 
                   {cms['returns-info']?.isActive !== false && cms['returns-info']?.title && (
-                    <details className="group border-b border-[#000000]/10 pb-3 cursor-pointer">
-                      <summary className="text-[12px] uppercase tracking-[0.1em] text-[#000000] font-semibold flex justify-between items-center list-none outline-none">
+                    <details className="group border-b border-ink/10 pb-3 cursor-pointer">
+                      <summary className="text-[12px] uppercase tracking-[0.1em] text-ink font-semibold flex justify-between items-center list-none outline-none">
                         <span>{cms['returns-info'].title}</span>
-                        <span className="text-[#737373] group-open:rotate-45 transition-transform">+</span>
+                        <span className="text-ink-muted group-open:rotate-45 transition-transform">+</span>
                       </summary>
-                      <p className="mt-2 text-[13px] leading-relaxed text-[#525252]">{cms['returns-info'].content}</p>
+                      <p className="mt-2 text-[13px] leading-relaxed text-ink-muted">{cms['returns-info'].content}</p>
                     </details>
                   )}
                 </div>
@@ -329,8 +329,8 @@ export default function ProductDetailModal({ product, products = [], onSelectRel
 
         {/* Related Products */}
         {related.length > 0 && (
-          <div className="p-6 sm:p-8 bg-[#f4f4f2] border-t border-[#000000]/10">
-            <h3 className="text-[11px] uppercase tracking-[0.14em] text-[#525252] font-semibold mb-4">
+          <div className="p-6 sm:p-8 bg-stone border-t border-ink/10">
+            <h3 className="text-xs uppercase tracking-[0.14em] text-ink-muted font-semibold mb-4">
               More From The Archive
             </h3>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
@@ -339,14 +339,14 @@ export default function ProductDetailModal({ product, products = [], onSelectRel
                   key={p.slug}
                   type="button"
                   onClick={() => onSelectRelated && onSelectRelated(p)}
-                  className="group text-left bg-[#ffffff] rounded-xl p-3 border border-[#000000]/[0.08] hover:border-[#000000]/30 transition-all cursor-pointer"
+                  className="group text-left bg-paper rounded-xl p-3 border border-ink/[0.08] hover:border-ink/30 transition-all cursor-pointer"
                 >
-                  <div className="aspect-square rounded-lg bg-[#f7f7f5] p-3 mb-2.5 flex items-center justify-center overflow-hidden">
+                  <div className="aspect-square rounded-lg bg-stone p-3 mb-2.5 flex items-center justify-center overflow-hidden">
                     <ProductImage src={p.image} alt={p.name} className="w-full h-full object-contain mix-blend-multiply group-hover:scale-105 transition-transform" />
                   </div>
-                  <span className="block text-[10px] uppercase tracking-[0.1em] text-[#737373] truncate">{p.team}</span>
-                  <strong className="block text-[13px] font-semibold text-[#000000] truncate mt-0.5">{p.name}</strong>
-                  <span className="block text-[13px] font-semibold text-[#000000] tabular-nums mt-1">{money(p.price)}</span>
+                  <span className="block text-xs uppercase tracking-[0.1em] text-ink-muted truncate">{p.team}</span>
+                  <strong className="block text-[13px] font-semibold text-ink truncate mt-0.5">{p.name}</strong>
+                  <span className="block text-[13px] font-semibold text-ink tabular-nums mt-1">{money(p.price)}</span>
                 </button>
               ))}
             </div>
@@ -356,11 +356,11 @@ export default function ProductDetailModal({ product, products = [], onSelectRel
 
       {showSizeGuide && (
         <Modal label="Sizing guide" className="w-[min(480px,92vw)] p-6 sm:p-8" onClose={() => setShowSizeGuide(false)}>
-          <h2 className="text-[24px] font-semibold tracking-[-0.03em] text-[#000000] mb-3 pr-8">Find your fit</h2>
-          <p className="text-[14px] text-[#525252] leading-relaxed mb-4">
+          <h2 className="text-[24px] font-semibold tracking-[-0.03em] text-ink mb-3 pr-8">Find your fit</h2>
+          <p className="text-[14px] text-ink-muted leading-relaxed mb-4">
             Size labels can vary slightly between player-issue and fan-grade cuts. Follow these steps to pick your fit:
           </p>
-          <ol className="list-decimal pl-5 space-y-2 text-[14px] text-[#3f3f46] mb-4">
+          <ol className="list-decimal pl-5 space-y-2 text-[14px] text-ink-muted mb-4">
             <li>Lay a well-fitting shirt flat and measure across the chest, from armpit to armpit.</li>
             <li>Measure its length from the highest shoulder point to the hem.</li>
             <li>Player version cuts are athletic/slim; size up one if you prefer a relaxed fit.</li>

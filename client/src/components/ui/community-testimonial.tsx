@@ -46,24 +46,24 @@ export const TestimonialCard: React.FC<TestimonialItem & { className?: string }>
   return (
     <article
       className={cn(
-        "testimonial-card flex flex-col justify-between gap-4 p-6 bg-[#ffffff] border border-[#e2e8f0] hover:border-[#090d16]/40 rounded-[16px] w-[320px] md:w-[380px] flex-shrink-0 transition-colors",
+        "testimonial-card flex flex-col justify-between gap-4 p-6 bg-paper border border-border hover:border-ink/40 rounded-[16px] w-[320px] md:w-[380px] flex-shrink-0 transition-colors",
         className
       )}
     >
       <div className="flex items-center justify-between gap-3">
-        <span className="font-condensed text-[24px] font-bold leading-none text-[#090d16] tabular-nums">
+        <span className="font-condensed text-[24px] font-bold leading-none text-ink tabular-nums">
           {rating}
         </span>
-        <span className="text-[14px] font-semibold tracking-[0.04em] uppercase px-3 py-1 rounded-full bg-[#090d16] text-[#ffffff]">
+        <span className="text-[14px] font-semibold tracking-[0.04em] uppercase px-3 py-1 rounded-full bg-ink text-bone">
           VERIFIED
         </span>
       </div>
 
-      <blockquote className="text-[#090d16] text-[16px] leading-relaxed">
+      <blockquote className="text-ink text-[16px] leading-relaxed">
         &ldquo;{quote}&rdquo;
       </blockquote>
 
-      <div className="flex items-center gap-3 pt-4 border-t border-[#e2e8f0]">
+      <div className="flex items-center gap-3 pt-4 border-t border-border">
         {avatarUrl ? (
           <img
             src={avatarUrl}
@@ -71,19 +71,19 @@ export const TestimonialCard: React.FC<TestimonialItem & { className?: string }>
             width={40}
             height={40}
             loading="lazy"
-            className="w-10 h-10 rounded-full bg-[#f8fafc] border border-[#e2e8f0] object-cover shrink-0"
+            className="w-10 h-10 rounded-full bg-stone border border-border object-cover shrink-0"
           />
         ) : (
           <div
             aria-hidden="true"
-            className="w-10 h-10 rounded-full bg-[#f8fafc] border border-[#e2e8f0] flex items-center justify-center font-condensed text-[14px] font-bold text-[#090d16] shrink-0"
+            className="w-10 h-10 rounded-full bg-stone border border-border flex items-center justify-center font-condensed text-[14px] font-bold text-ink shrink-0"
           >
             {fallbackInitials}
           </div>
         )}
         <div className="min-w-0">
-          <h3 className="text-[14px] font-semibold text-[#090d16] truncate">{authorName}</h3>
-          <p className="text-[14px] text-[#475569] truncate">{authorTitle}</p>
+          <h3 className="text-[14px] font-semibold text-ink truncate">{authorName}</h3>
+          <p className="text-[14px] text-ink-muted truncate">{authorTitle}</p>
         </div>
       </div>
     </article>
@@ -125,20 +125,20 @@ export default function TestimonialsSection({ data }: { data: TestimonialsData }
       <div className="kv-section-header flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div className="min-w-0">
           {data.kicker && (
-            <div className="kv-kicker inline-flex items-center gap-2 text-[#475569] mb-2">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#0099ff]" aria-hidden="true" />
+            <div className="kv-kicker inline-flex items-center gap-2 text-ink-muted mb-2">
+              <span className="w-1.5 h-1.5 rounded-full bg-ink" aria-hidden="true" />
               <span>{data.kicker}</span>
             </div>
           )}
-          <h2 className="kv-heading text-[#090d16]">{data.title}</h2>
-          <p className="kv-body text-[#475569] mt-2 max-w-[54ch]">{data.subtitle}</p>
+          <h2 className="kv-heading text-ink">{data.title}</h2>
+          <p className="kv-body text-ink-muted mt-2 max-w-[54ch]">{data.subtitle}</p>
         </div>
         <div className="flex items-baseline gap-3 shrink-0">
-          <span className="font-condensed text-[48px] font-extrabold leading-none tracking-[-0.02em] text-[#090d16] tabular-nums">
+          <span className="font-condensed text-[48px] font-extrabold leading-none tracking-[-0.02em] text-ink tabular-nums">
             5.0
           </span>
-          <div className="text-[14px] text-[#475569] leading-snug">
-            <span className="block font-semibold text-[#090d16]">Verified Dispatches</span>
+          <div className="text-[14px] text-ink-muted leading-snug">
+            <span className="block font-semibold text-ink">Verified Dispatches</span>
             <span>Crest, fabric &amp; fit rating</span>
           </div>
         </div>

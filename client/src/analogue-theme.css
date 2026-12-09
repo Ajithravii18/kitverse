@@ -34,7 +34,7 @@ html, body, button, input, select, textarea, p, a {
   padding-block: 64px;
 }
 
-@media (min-width: 1024px) {
+@media (min-width: 768px) {
   .kv-section {
     padding-block: 96px;
   }

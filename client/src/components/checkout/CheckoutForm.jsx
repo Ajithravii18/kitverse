@@ -11,8 +11,8 @@ const indianStates = [
 ];
 
 const inputClass =
-  'w-full h-9 px-3 rounded-lg bg-[#ffffff] border border-[#000000]/15 text-[13px] text-[#000000] placeholder-[#a3a3a3] focus:border-[#000000] focus:outline-none transition-colors';
-const labelClass = 'text-[10px] uppercase tracking-[0.1em] text-[#525252] font-semibold';
+  'w-full h-9 px-3 rounded-lg bg-paper border border-ink/15 text-[13px] text-ink placeholder-ink-muted focus:border-ink focus:outline-none transition-colors';
+const labelClass = 'text-xs uppercase tracking-[0.1em] text-ink-muted font-semibold';
 
 export default function CheckoutForm({
   authenticated,
@@ -28,28 +28,28 @@ export default function CheckoutForm({
 
   if (!authenticated) {
     return (
-      <div className="flex-1 w-full rounded-2xl bg-[#ffffff] border border-[#000000]/10 p-8 text-center flex flex-col items-center justify-center">
-        <span className="inline-flex items-center px-3 py-1 rounded-full bg-[#f4f4f2] border border-[#000000]/[0.08] text-[10px] uppercase tracking-[0.14em] text-[#3f3f46] font-semibold mb-3">
+      <div className="flex-1 w-full rounded-2xl bg-paper border border-ink/10 p-8 text-center flex flex-col items-center justify-center">
+        <span className="inline-flex items-center px-3 py-1 rounded-full bg-stone border border-ink/[0.08] text-xs uppercase tracking-[0.14em] text-ink-muted font-semibold mb-3">
           Secure Checkout
         </span>
-        <h2 className="text-[26px] sm:text-[30px] font-semibold tracking-[-0.04em] text-[#000000] leading-tight">
+        <h2 className="text-[26px] sm:text-[30px] font-semibold tracking-[-0.04em] text-ink leading-tight">
           Member sign in required
         </h2>
-        <p className="text-[13px] text-[#525252] max-w-md mt-1.5 mb-5 leading-relaxed">
+        <p className="text-[13px] text-ink-muted max-w-md mt-1.5 mb-5 leading-relaxed">
           Sign in to complete your order, apply saved delivery addresses, and track real-time dispatch updates.
         </p>
         <div className="flex flex-col sm:flex-row gap-3 w-full max-w-sm">
           <button
             type="button"
             onClick={requireLogin}
-            className="flex-1 h-11 rounded-[54px] bg-[#000000] hover:bg-[#222222] text-[#ffffff] text-[12px] font-semibold uppercase tracking-[0.08em] transition-colors cursor-pointer"
+            className="flex-1 h-11 rounded-[54px] bg-ink hover:bg-ink text-bone text-[12px] font-semibold uppercase tracking-[0.08em] transition-colors cursor-pointer"
           >
             Sign In →
           </button>
           <button
             type="button"
             onClick={() => navigate('/signup?redirect=/checkout')}
-            className="flex-1 h-11 rounded-[54px] border border-[#000000]/20 text-[#000000] hover:bg-[#000000] hover:text-[#ffffff] text-[12px] font-semibold uppercase tracking-[0.08em] transition-colors cursor-pointer"
+            className="flex-1 h-11 rounded-[54px] border border-ink/20 text-ink hover:bg-ink hover:text-bone text-[12px] font-semibold uppercase tracking-[0.08em] transition-colors cursor-pointer"
           >
             Create Account
           </button>
@@ -59,16 +59,16 @@ export default function CheckoutForm({
   }
 
   return (
-    <div className="flex-1 w-full rounded-2xl bg-[#ffffff] border border-[#000000]/10 overflow-hidden flex flex-col">
+    <div className="flex-1 w-full rounded-2xl bg-paper border border-ink/10 overflow-hidden flex flex-col">
       {/* Compact Header Strip */}
-      <div className="bg-[#000000] text-[#ffffff] px-5 py-3.5 flex items-center justify-between shrink-0">
+      <div className="bg-ink text-bone px-5 py-3.5 flex items-center justify-between shrink-0">
         <div className="flex items-center gap-3">
-          <h1 className="text-[18px] sm:text-[20px] font-semibold tracking-[-0.02em] text-[#ffffff] leading-none">
+          <h1 className="text-[18px] sm:text-[20px] font-semibold tracking-[-0.02em] text-bone leading-none">
             Shipping &amp; Billing
           </h1>
-          <span className="text-[11px] text-[#a3a3a3] hidden sm:inline">Step 1 of 2</span>
+          <span className="text-xs text-ink-muted hidden sm:inline">Step 1 of 2</span>
         </div>
-        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#ffffff]/10 text-[10px] uppercase tracking-[0.1em] text-[#d4d4d4]">
+        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-paper/10 text-xs uppercase tracking-[0.1em] text-border">
           <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
           SSL Encrypted
         </span>
@@ -76,15 +76,15 @@ export default function CheckoutForm({
 
       <div className="p-5 sm:p-6 flex-1 flex flex-col justify-between gap-4">
         {error && (
-          <div className="rounded-xl bg-[#fef2f2] text-[#991b1b] px-3.5 py-2.5 border border-[#fecaca] text-[12px] flex items-center gap-2" role="alert">
+          <div className="rounded-xl bg-red-50 text-red-800 px-3.5 py-2.5 border border-red-200 text-[12px] flex items-center gap-2" role="alert">
             <span className="font-semibold">!</span>
             <span>{error}</span>
           </div>
         )}
 
         {savedAddresses && savedAddresses.length > 0 && (
-          <div className="flex flex-wrap items-center gap-2 pb-3 border-b border-[#000000]/[0.08]">
-            <span className="text-[10px] uppercase tracking-[0.12em] text-[#737373] font-semibold mr-1">
+          <div className="flex flex-wrap items-center gap-2 pb-3 border-b border-ink/[0.08]">
+            <span className="text-xs uppercase tracking-[0.12em] text-ink-muted font-semibold mr-1">
               Saved:
             </span>
             {savedAddresses.map((addr, i) => (
@@ -92,7 +92,7 @@ export default function CheckoutForm({
                 key={i}
                 type="button"
                 onClick={() => setFormData((prev) => ({ ...prev, ...addr }))}
-                className="px-3 py-1.5 rounded-full border border-[#000000]/15 bg-[#f4f4f2] hover:border-[#000000] text-[12px] text-[#000000] font-medium transition-colors cursor-pointer"
+                className="px-3 py-1.5 rounded-full border border-ink/15 bg-stone hover:border-ink text-[12px] text-ink font-medium transition-colors cursor-pointer"
               >
                 {addr.firstName} · {addr.city} ({addr.postcode})
               </button>
@@ -113,7 +113,7 @@ export default function CheckoutForm({
                   altPhone: '',
                 }))
               }
-              className="px-3 py-1.5 rounded-full border border-dashed border-[#000000]/20 hover:border-[#000000] text-[11px] font-semibold text-[#525252] hover:text-[#000000] cursor-pointer"
+              className="px-3 py-1.5 rounded-full border border-dashed border-ink/20 hover:border-ink text-xs font-semibold text-ink-muted hover:text-ink cursor-pointer"
             >
               + New
             </button>
@@ -252,7 +252,7 @@ export default function CheckoutForm({
                 readOnly
                 type="text"
                 value={formData.country}
-                className="w-full h-9 px-3 rounded-lg bg-[#f4f4f2] border border-[#000000]/10 text-[13px] text-[#525252] cursor-not-allowed"
+                className="w-full h-9 px-3 rounded-lg bg-stone border border-ink/10 text-[13px] text-ink-muted cursor-not-allowed"
               />
             </label>
           </div>
@@ -270,7 +270,7 @@ export default function CheckoutForm({
             />
           </label>
 
-          <div className="pt-3 border-t border-[#000000]/[0.08] flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#737373]">
+          <div className="pt-3 border-t border-ink/[0.08] flex flex-wrap items-center justify-between gap-2 text-xs text-ink-muted">
             <span>Dispatched via Shiprocket · Real-time AWB tracking</span>
             <span>Razorpay Online or Cash on Delivery</span>
           </div>

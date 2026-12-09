@@ -38,7 +38,7 @@ export default function Navbar() {
   return (
     <>
       {/* TOP ANNOUNCEMENT TICKER */}
-      <div className="bg-[#000000] text-[#ababab] h-8 flex items-center overflow-hidden text-[13px] tracking-[0.01em] font-light select-none relative z-50">
+      <div className="bg-ink text-ink-muted h-8 flex items-center overflow-hidden text-[13px] tracking-[0.01em] font-light select-none relative z-50">
         <div className="flex w-max animate-marquee whitespace-nowrap">
           <div className="flex items-center gap-8 px-4 font-normal">
             <span>Limited Features Available</span>
@@ -64,18 +64,18 @@ export default function Navbar() {
       </div>
 
       {/* MINIMAL STICKY TOP NAV */}
-      <header className="sticky top-0 z-40 bg-[#ffffff]/95 backdrop-blur-md border-b border-[#000000]/[0.08] h-16 flex items-center">
+      <header className="sticky top-0 z-40 bg-paper/95 backdrop-blur-md border-b border-ink/[0.08] h-16 flex items-center">
         <div className="w-full px-6 md:px-10 flex items-center justify-between">
           <div className="flex items-center gap-[28px]">
-            <Link className="shrink-0 text-[16px] font-medium tracking-[0.01em] text-[#000000]" to="/">
+            <Link className="shrink-0 text-[16px] font-medium tracking-[0.01em] text-ink" to="/">
               KITVERSE
             </Link>
-            <nav className="hidden lg:flex items-center gap-[26px] text-[14px] font-normal tracking-[0.01em] text-[#000000]">
-              <Link className="hover:text-[#ababab] transition-colors py-1 whitespace-nowrap" to="/shop">Shop All</Link>
-              <Link className="hover:text-[#ababab] transition-colors py-1 whitespace-nowrap" to="/shop?category=club">Club Kits</Link>
-              <Link className="hover:text-[#ababab] transition-colors py-1 whitespace-nowrap" to="/shop?category=national">National</Link>
-              <Link className="hover:text-[#ababab] transition-colors py-1 whitespace-nowrap" to="/shop?retro=true">Retro Archive</Link>
-              <Link className="hover:text-[#ababab] transition-colors py-1 whitespace-nowrap" to="/#quality-grades">Quality</Link>
+            <nav className="hidden lg:flex items-center gap-[26px] text-[14px] font-normal tracking-[0.01em] text-ink">
+              <Link className="hover:text-ink-muted transition-colors py-1 whitespace-nowrap" to="/shop">Shop All</Link>
+              <Link className="hover:text-ink-muted transition-colors py-1 whitespace-nowrap" to="/shop?category=club">Club Kits</Link>
+              <Link className="hover:text-ink-muted transition-colors py-1 whitespace-nowrap" to="/shop?category=national">National</Link>
+              <Link className="hover:text-ink-muted transition-colors py-1 whitespace-nowrap" to="/shop?retro=true">Retro Archive</Link>
+              <Link className="hover:text-ink-muted transition-colors py-1 whitespace-nowrap" to="/#quality-grades">Quality</Link>
             </nav>
           </div>
 
@@ -84,7 +84,7 @@ export default function Navbar() {
               type="button"
               onClick={() => setIsSearchOpen(true)}
               aria-label="Search"
-              className="text-[14px] font-normal tracking-[0.01em] text-[#000000] hover:text-[#ababab] transition-colors cursor-pointer"
+              className="text-[14px] font-normal tracking-[0.01em] text-ink hover:text-ink-muted transition-colors cursor-pointer"
             >
               Search
             </button>
@@ -92,7 +92,7 @@ export default function Navbar() {
             <Link
               to="/profile"
               aria-label="User Profile"
-              className="hidden sm:inline-block text-[14px] font-normal tracking-[0.01em] text-[#000000] hover:text-[#ababab] transition-colors"
+              className="hidden sm:inline-block text-[14px] font-normal tracking-[0.01em] text-ink hover:text-ink-muted transition-colors"
             >
               Account
             </Link>
@@ -101,7 +101,7 @@ export default function Navbar() {
               type="button"
               onClick={() => setIsCartOpen(true)}
               aria-label={`Bag with ${cartItemCount} items`}
-              className="px-[22px] py-[8px] rounded-[54px] bg-[#000000] text-[#ffffff] hover:opacity-80 font-bold text-[14px] tracking-[0.01em] transition-opacity flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+              className="px-[22px] py-[8px] rounded-[54px] bg-ink text-bone hover:opacity-80 font-bold text-[14px] tracking-[0.01em] transition-opacity flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
             >
               <span>Bag</span>
               <span className="tabular-nums">({cartItemCount})</span>
@@ -110,7 +110,7 @@ export default function Navbar() {
             <button
               type="button"
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              className="lg:hidden p-2 text-[#000000] cursor-pointer"
+              className="lg:hidden p-2 text-ink cursor-pointer"
               aria-label="Toggle menu"
             >
               <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -125,14 +125,14 @@ export default function Navbar() {
         </div>
 
         {isMobileMenuOpen && (
-          <div className="lg:hidden absolute top-16 inset-x-0 bg-[#ffffff] border-b border-[#000000]/10 px-6 py-4 flex flex-col gap-3 shadow-lg z-40">
-            <Link onClick={() => setIsMobileMenuOpen(false)} className="py-2 text-sm font-medium text-[#000000]" to="/shop">Shop All</Link>
-            <Link onClick={() => setIsMobileMenuOpen(false)} className="py-2 text-sm text-[#525252]" to="/shop?category=club">Club Kits</Link>
-            <Link onClick={() => setIsMobileMenuOpen(false)} className="py-2 text-sm text-[#525252]" to="/shop?category=national">National</Link>
-            <Link onClick={() => setIsMobileMenuOpen(false)} className="py-2 text-sm text-[#525252]" to="/shop?retro=true">Retro Archive</Link>
-            <Link onClick={() => setIsMobileMenuOpen(false)} className="py-2 text-sm font-medium text-[#000000] flex items-center justify-between border-t border-[#000000]/10 pt-3" to="/profile">
+          <div className="lg:hidden absolute top-16 inset-x-0 bg-paper border-b border-ink/10 px-6 py-4 flex flex-col gap-3 shadow-lg z-40">
+            <Link onClick={() => setIsMobileMenuOpen(false)} className="py-2 text-sm font-medium text-ink" to="/shop">Shop All</Link>
+            <Link onClick={() => setIsMobileMenuOpen(false)} className="py-2 text-sm text-ink-muted" to="/shop?category=club">Club Kits</Link>
+            <Link onClick={() => setIsMobileMenuOpen(false)} className="py-2 text-sm text-ink-muted" to="/shop?category=national">National</Link>
+            <Link onClick={() => setIsMobileMenuOpen(false)} className="py-2 text-sm text-ink-muted" to="/shop?retro=true">Retro Archive</Link>
+            <Link onClick={() => setIsMobileMenuOpen(false)} className="py-2 text-sm font-medium text-ink flex items-center justify-between border-t border-ink/10 pt-3" to="/profile">
               <span>My Account</span>
-              <span className="text-xs text-[#737373]">→</span>
+              <span className="text-xs text-ink-muted">→</span>
             </Link>
           </div>
         )}
@@ -154,15 +154,15 @@ export default function Navbar() {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: -12, scale: 0.98 }}
               transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-              className="bg-[#0d0d0d] text-[#ffffff] p-6 sm:p-7 rounded-[17.6px] w-full max-w-lg border border-[#e5e7eb]/15"
+              className="bg-ink text-bone p-6 sm:p-7 rounded-[17.6px] w-full max-w-lg border border-border/15"
               onClick={(e) => e.stopPropagation()}
             >
               <div className="flex items-center justify-between mb-5">
-                <span className="text-[13px] tracking-[-0.02em] text-[#999999] font-medium">Archive Search</span>
+                <span className="text-[13px] tracking-[-0.02em] text-ink-muted font-medium">Archive Search</span>
                 <button
                   type="button"
                   onClick={() => setIsSearchOpen(false)}
-                  className="text-[#999999] hover:text-[#ffffff] transition-colors cursor-pointer p-1"
+                  className="text-ink-muted hover:text-bone transition-colors cursor-pointer p-1"
                   aria-label="Close search"
                 >
                   <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -170,8 +170,8 @@ export default function Navbar() {
                   </svg>
                 </button>
               </div>
-              <form onSubmit={handleSearchSubmit} className="flex items-center gap-3 border-b border-[#e5e7eb]/20 pb-3">
-                <svg className="w-5 h-5 text-[#999999] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <form onSubmit={handleSearchSubmit} className="flex items-center gap-3 border-b border-border/20 pb-3">
+                <svg className="w-5 h-5 text-ink-muted shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.75" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                 </svg>
                 <input
@@ -180,11 +180,11 @@ export default function Navbar() {
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search jerseys, clubs, shorts, retro..."
-                  className="w-full bg-transparent text-[15px] text-[#ffffff] placeholder-[#999999] border-none outline-none font-normal tracking-[-0.02em]"
+                  className="w-full bg-transparent text-[15px] text-bone placeholder-ink-muted border-none outline-none font-normal tracking-[-0.02em]"
                 />
                 <button
                   type="submit"
-                  className="px-5 py-2 bg-[#ffffff] text-[#000000] text-[13px] font-medium tracking-[-0.02em] rounded-full hover:bg-[#e5e7eb] transition-colors cursor-pointer"
+                  className="px-5 py-2 bg-paper text-ink text-[13px] font-medium tracking-[-0.02em] rounded-full hover:bg-surface transition-colors cursor-pointer"
                 >
                   Find
                 </button>

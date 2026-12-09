@@ -9,8 +9,8 @@ export default function ProfileSidebar({ activeTab, setActiveTab, setSelectedOrd
 
   return (
     <aside className="w-full md:w-[250px] shrink-0 flex flex-col gap-4">
-      <div className="rounded-2xl bg-[#ffffff] border border-[#000000]/10 p-4 flex flex-col gap-1.5">
-        <span className="text-[10px] uppercase tracking-[0.14em] text-[#737373] font-semibold px-2 py-1">
+      <div className="rounded-2xl bg-paper border border-ink/10 p-4 flex flex-col gap-1.5">
+        <span className="text-xs uppercase tracking-[0.14em] text-ink-muted font-semibold px-2 py-1">
           Navigation
         </span>
 
@@ -28,23 +28,23 @@ export default function ProfileSidebar({ activeTab, setActiveTab, setSelectedOrd
                 }}
                 className={`w-full h-11 px-4 rounded-xl text-left text-[13px] font-semibold transition-colors flex items-center justify-between cursor-pointer ${
                   isActive
-                    ? 'bg-[#000000] text-[#ffffff]'
-                    : 'bg-transparent text-[#525252] hover:bg-[#f4f4f2] hover:text-[#000000]'
+                    ? 'bg-ink text-bone'
+                    : 'bg-transparent text-ink-muted hover:bg-stone hover:text-ink'
                 }`}
               >
                 <span>{tab.label}</span>
-                <span className={isActive ? 'text-[#ffffff]' : 'text-transparent'}>→</span>
+                <span className={isActive ? 'text-bone' : 'text-transparent'}>→</span>
               </button>
             );
           })}
         </nav>
       </div>
 
-      <div className="rounded-2xl bg-[#ffffff] border border-[#000000]/10 p-4">
+      <div className="rounded-2xl bg-paper border border-ink/10 p-4">
         <button
           type="button"
           onClick={handleLogout}
-          className="w-full h-11 px-4 rounded-[54px] border border-[#000000]/20 hover:bg-[#000000] text-[#000000] hover:text-[#ffffff] text-[12px] font-semibold uppercase tracking-[0.08em] transition-colors flex items-center justify-between cursor-pointer"
+          className="w-full h-11 px-4 rounded-[54px] border border-ink/20 hover:bg-ink text-ink hover:text-bone text-[12px] font-semibold uppercase tracking-[0.08em] transition-colors flex items-center justify-between cursor-pointer"
         >
           <span>Log Out</span>
           <span>→</span>

@@ -180,21 +180,21 @@ export default function Profile() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#ffffff] text-[#000000] flex items-center justify-center">
+      <div className="min-h-screen bg-paper text-ink flex items-center justify-center">
         <div className="flex flex-col items-center gap-3">
-          <div className="w-7 h-7 rounded-full border-2 border-[#000000] border-t-transparent animate-spin" />
-          <span className="text-[13px] text-[#525252] font-medium">Loading member archive…</span>
+          <div className="w-7 h-7 rounded-full border-2 border-ink border-t-transparent animate-spin" />
+          <span className="text-[13px] text-ink-muted font-medium">Loading member archive…</span>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-[#f4f4f2] text-[#000000] flex flex-col selection:bg-[#000000] selection:text-[#ffffff]">
+    <div className="min-h-screen bg-stone text-ink flex flex-col selection:bg-ink selection:text-bone">
       <Navbar />
 
       {orders.some((o) => o.paymentStatus === 'review_required') && (
-        <div className="bg-[#fffbeb] border-b border-[#fde68a] px-6 py-3 text-center text-[13px] text-[#92400e]">
+        <div className="bg-amber-50 border-b border-amber-200 px-6 py-3 text-center text-[13px] text-amber-800">
           A payment was received after its stock reservation ended. Contact support with your order reference for fulfillment or refund review.
         </div>
       )}
@@ -210,29 +210,29 @@ export default function Profile() {
           handleLogout={handleLogout}
         />
 
-        <main className="flex-1 w-full rounded-2xl bg-[#ffffff] border border-[#000000]/10 p-6 sm:p-8 min-h-[480px]">
+        <main className="flex-1 w-full rounded-2xl bg-paper border border-ink/10 p-6 sm:p-8 min-h-[480px]">
           {activeTab === 'orders' ? (
             <div>
               {error && (
-                <div className="p-4 rounded-xl bg-[#fef2f2] text-[#991b1b] text-[13px] border border-[#fecaca] mb-6">
+                <div className="p-4 rounded-xl bg-red-50 text-red-800 text-[13px] border border-red-200 mb-6">
                   {error}
                 </div>
               )}
 
               {orders.length === 0 ? (
-                <div className="p-12 text-center rounded-2xl bg-[#f4f4f2] border border-dashed border-[#000000]/15 flex flex-col items-center justify-center gap-3">
-                  <div className="w-12 h-12 rounded-full bg-[#ffffff] border border-[#000000]/10 flex items-center justify-center text-lg font-semibold text-[#000000]">
+                <div className="p-12 text-center rounded-2xl bg-stone border border-dashed border-ink/15 flex flex-col items-center justify-center gap-3">
+                  <div className="w-12 h-12 rounded-full bg-paper border border-ink/10 flex items-center justify-center text-lg font-semibold text-ink">
                     0
                   </div>
-                  <h3 className="text-[22px] font-semibold tracking-[-0.02em] text-[#000000]">
+                  <h3 className="text-[22px] font-semibold tracking-[-0.02em] text-ink">
                     No orders placed yet
                   </h3>
-                  <p className="text-[13px] text-[#525252] max-w-sm">
+                  <p className="text-[13px] text-ink-muted max-w-sm">
                     Explore our current kit releases to find your club or national team match shirt.
                   </p>
                   <Link
                     to="/shop"
-                    className="mt-2 h-11 px-7 rounded-[54px] bg-[#000000] hover:bg-[#222222] text-[#ffffff] inline-flex items-center justify-center text-[12px] font-semibold uppercase tracking-[0.08em] transition-colors"
+                    className="mt-2 h-11 px-7 rounded-[54px] bg-ink hover:bg-ink text-bone inline-flex items-center justify-center text-[12px] font-semibold uppercase tracking-[0.08em] transition-colors"
                   >
                     Explore Kits →
                   </Link>
@@ -287,17 +287,17 @@ export default function Profile() {
             if (!loggingOut) setLogoutConfirmOpen(false);
           }}
         >
-          <span className="text-[11px] uppercase tracking-[0.14em] text-[#737373] font-semibold">
+          <span className="text-xs uppercase tracking-[0.14em] text-ink-muted font-semibold">
             Member Session
           </span>
-          <h2 className="text-[24px] font-semibold tracking-[-0.03em] text-[#000000] mt-1">
+          <h2 className="text-[24px] font-semibold tracking-[-0.03em] text-ink mt-1">
             Sign out of Kitverse?
           </h2>
-          <p className="text-[13px] text-[#525252] leading-relaxed mt-2 mb-5">
+          <p className="text-[13px] text-ink-muted leading-relaxed mt-2 mb-5">
             Your orders and saved addresses remain preserved for your next visit.
           </p>
           {logoutError && (
-            <div className="p-3 mb-4 rounded-xl bg-[#fef2f2] text-[#991b1b] text-[13px] border border-[#fecaca]">
+            <div className="p-3 mb-4 rounded-xl bg-red-50 text-red-800 text-[13px] border border-red-200">
               {logoutError}
             </div>
           )}
@@ -306,7 +306,7 @@ export default function Profile() {
               type="button"
               disabled={loggingOut}
               onClick={() => setLogoutConfirmOpen(false)}
-              className="flex-1 h-11 rounded-[54px] border border-[#000000]/20 text-[12px] font-semibold uppercase tracking-[0.06em] text-[#000000] hover:bg-[#f4f4f2] transition-colors cursor-pointer"
+              className="flex-1 h-11 rounded-[54px] border border-ink/20 text-[12px] font-semibold uppercase tracking-[0.06em] text-ink hover:bg-stone transition-colors cursor-pointer"
             >
               Stay Signed In
             </button>
@@ -314,7 +314,7 @@ export default function Profile() {
               type="button"
               disabled={loggingOut}
               onClick={confirmLogout}
-              className="flex-1 h-11 rounded-[54px] bg-[#000000] hover:bg-[#222222] text-[#ffffff] text-[12px] font-semibold uppercase tracking-[0.06em] transition-colors disabled:opacity-40 cursor-pointer"
+              className="flex-1 h-11 rounded-[54px] bg-ink hover:bg-ink text-bone text-[12px] font-semibold uppercase tracking-[0.06em] transition-colors disabled:opacity-40 cursor-pointer"
             >
               {loggingOut ? 'Signing Out…' : 'Log Out'}
             </button>

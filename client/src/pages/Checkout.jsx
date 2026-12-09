@@ -250,7 +250,7 @@ export default function Checkout() {
       },
       modal: { ondismiss: () => setSubmitting(false) },
       prefill: { name: formData.firstName + ' ' + formData.lastName, email: formData.email, contact: formData.phone },
-      theme: { color: '#000000' },
+      theme: { color: 'var(--kv-ink)' },
     });
     razorpay.on('payment.failed', (event) => {
       setError(event.error?.description || 'Payment failed. You can retry the same order.');
@@ -410,10 +410,10 @@ export default function Checkout() {
 
   if (initializing) {
     return (
-      <div className="min-h-screen bg-[#ffffff] text-[#000000] flex flex-col items-center justify-center">
+      <div className="min-h-screen bg-paper text-ink flex flex-col items-center justify-center">
         <div className="flex flex-col items-center gap-3">
-          <div className="w-7 h-7 rounded-full border-2 border-[#000000] border-t-transparent animate-spin" />
-          <span className="text-[13px] text-[#525252] font-medium">Initializing secure checkout…</span>
+          <div className="w-7 h-7 rounded-full border-2 border-ink border-t-transparent animate-spin" />
+          <span className="text-[13px] text-ink-muted font-medium">Initializing secure checkout…</span>
         </div>
       </div>
     );
@@ -431,21 +431,21 @@ export default function Checkout() {
 
   if (loadError) {
     return (
-      <div className="min-h-screen bg-[#f4f4f2] text-[#000000] flex flex-col">
+      <div className="min-h-screen bg-stone text-ink flex flex-col">
         <Navbar />
         <main className="flex-1 flex items-center justify-center p-6">
-          <div className="max-w-md w-full bg-[#ffffff] rounded-2xl border border-[#000000]/10 p-8 text-center flex flex-col items-center gap-4">
-            <div className="w-12 h-12 rounded-full bg-[#fef2f2] text-[#991b1b] font-semibold text-lg flex items-center justify-center">
+          <div className="max-w-md w-full bg-paper rounded-2xl border border-ink/10 p-8 text-center flex flex-col items-center gap-4">
+            <div className="w-12 h-12 rounded-full bg-red-50 text-red-800 font-semibold text-lg flex items-center justify-center">
               !
             </div>
-            <h2 className="text-[24px] font-semibold tracking-[-0.03em] text-[#000000]">Checkout Unavailable</h2>
-            <p className="text-[14px] text-[#525252]" role="alert">
+            <h2 className="text-[24px] font-semibold tracking-[-0.03em] text-ink">Checkout Unavailable</h2>
+            <p className="text-[14px] text-ink-muted" role="alert">
               {error || 'Failed to load checkout data.'}
             </p>
             <button
               type="button"
               onClick={() => setRetry((n) => n + 1)}
-              className="h-11 px-6 rounded-[54px] bg-[#000000] hover:bg-[#222222] text-[#ffffff] text-[12px] font-semibold uppercase tracking-[0.08em] cursor-pointer"
+              className="h-11 px-6 rounded-[54px] bg-ink hover:bg-ink text-bone text-[12px] font-semibold uppercase tracking-[0.08em] cursor-pointer"
             >
               Retry Checkout ↗
             </button>
@@ -458,27 +458,27 @@ export default function Checkout() {
 
   if (pendingOrder) {
     return (
-      <div className="min-h-screen bg-[#f4f4f2] text-[#000000] flex flex-col">
+      <div className="min-h-screen bg-stone text-ink flex flex-col">
         <Navbar />
         <main className="flex-1 flex items-center justify-center p-6">
-          <div className="max-w-lg w-full bg-[#ffffff] rounded-2xl border border-[#000000]/10 p-8 flex flex-col gap-5 shadow-sm">
-            <span className="inline-flex self-start items-center px-3 py-1 rounded-full bg-[#f4f4f2] border border-[#000000]/[0.08] text-[11px] uppercase tracking-[0.14em] text-[#3f3f46] font-semibold">
+          <div className="max-w-lg w-full bg-paper rounded-2xl border border-ink/10 p-8 flex flex-col gap-5 shadow-sm">
+            <span className="inline-flex self-start items-center px-3 py-1 rounded-full bg-stone border border-ink/[0.08] text-xs uppercase tracking-[0.14em] text-ink-muted font-semibold">
               Pending Reservation
             </span>
-            <h1 className="text-[28px] font-semibold tracking-[-0.03em] text-[#000000] leading-tight">
+            <h1 className="text-[28px] font-semibold tracking-[-0.03em] text-ink leading-tight">
               Resume your order
             </h1>
-            <div className="bg-[#f4f4f2] rounded-xl p-4 border border-[#000000]/[0.08] flex justify-between items-center text-[14px]">
+            <div className="bg-stone rounded-xl p-4 border border-ink/[0.08] flex justify-between items-center text-[14px]">
               <span>
                 Order: <strong className="font-semibold tabular-nums">{pendingOrder.orderRef}</strong>
               </span>
               <span className="font-semibold tabular-nums">{money(pendingOrder.total)}</span>
             </div>
-            <p className="text-[13px] text-[#525252] leading-relaxed">
+            <p className="text-[13px] text-ink-muted leading-relaxed">
               Your order reservation is waiting. Complete your payment without re-adding items to your bag.
             </p>
             {error && (
-              <div className="p-3 rounded-xl bg-[#fef2f2] text-[#991b1b] text-[13px] border border-[#fecaca]" role="alert">
+              <div className="p-3 rounded-xl bg-red-50 text-red-800 text-[13px] border border-red-200" role="alert">
                 {error}
               </div>
             )}
@@ -487,7 +487,7 @@ export default function Checkout() {
                 type="button"
                 disabled={submitting}
                 onClick={resumePayment}
-                className="flex-1 h-12 rounded-[54px] bg-[#000000] hover:bg-[#222222] text-[#ffffff] text-[12px] font-semibold uppercase tracking-[0.08em] transition-colors disabled:opacity-40 cursor-pointer"
+                className="flex-1 h-12 rounded-[54px] bg-ink hover:bg-ink text-bone text-[12px] font-semibold uppercase tracking-[0.08em] transition-colors disabled:opacity-40 cursor-pointer"
               >
                 {submitting ? 'Processing…' : 'Resume Payment →'}
               </button>
@@ -495,12 +495,12 @@ export default function Checkout() {
                 type="button"
                 disabled={submitting}
                 onClick={cancelPending}
-                className="h-12 px-5 rounded-[54px] border border-[#000000]/20 text-[12px] font-semibold uppercase tracking-[0.06em] text-[#000000] hover:bg-[#f4f4f2] transition-colors cursor-pointer"
+                className="h-12 px-5 rounded-[54px] border border-ink/20 text-[12px] font-semibold uppercase tracking-[0.06em] text-ink hover:bg-stone transition-colors cursor-pointer"
               >
                 Cancel Order
               </button>
             </div>
-            <Link to="/profile" className="text-[13px] text-center text-[#525252] hover:text-[#000000] underline underline-offset-4">
+            <Link to="/profile" className="text-[13px] text-center text-ink-muted hover:text-ink underline underline-offset-4">
               View order history in account →
             </Link>
           </div>
@@ -512,21 +512,21 @@ export default function Checkout() {
 
   if (cart.length === 0) {
     return (
-      <div className="min-h-screen bg-[#f4f4f2] text-[#000000] flex flex-col">
+      <div className="min-h-screen bg-stone text-ink flex flex-col">
         <Navbar />
         <main className="flex-1 flex flex-col items-center justify-center p-8 text-center max-w-md mx-auto">
-          <div className="w-16 h-16 rounded-full bg-[#ffffff] border border-[#000000]/10 flex items-center justify-center text-[#000000] mb-5 text-xl font-semibold">
+          <div className="w-16 h-16 rounded-full bg-paper border border-ink/10 flex items-center justify-center text-ink mb-5 text-xl font-semibold">
             0
           </div>
-          <h2 className="text-[32px] font-semibold tracking-[-0.04em] text-[#000000] mb-2 leading-tight">
+          <h2 className="text-[32px] font-semibold tracking-[-0.04em] text-ink mb-2 leading-tight">
             Your bag is empty
           </h2>
-          <p className="text-[14px] text-[#525252] mb-6 leading-relaxed">
+          <p className="text-[14px] text-ink-muted mb-6 leading-relaxed">
             Browse the live archive to select your matchday kit, shorts, or retro piece before checking out.
           </p>
           <Link
             to="/shop"
-            className="h-12 px-8 rounded-[54px] bg-[#000000] hover:bg-[#222222] text-[#ffffff] inline-flex items-center justify-center text-[13px] font-semibold uppercase tracking-[0.08em] transition-colors"
+            className="h-12 px-8 rounded-[54px] bg-ink hover:bg-ink text-bone inline-flex items-center justify-center text-[13px] font-semibold uppercase tracking-[0.08em] transition-colors"
           >
             Explore the Archive →
           </Link>
@@ -537,7 +537,7 @@ export default function Checkout() {
   }
 
   return (
-    <div className="min-h-screen bg-[#f4f4f2] text-[#000000] flex flex-col selection:bg-[#000000] selection:text-[#ffffff]">
+    <div className="min-h-screen bg-stone text-ink flex flex-col selection:bg-ink selection:text-bone">
       <Navbar />
 
       <main className="flex-1 max-w-[1280px] w-full mx-auto px-6 py-5 lg:py-6 flex flex-col lg:flex-row gap-5 items-stretch">

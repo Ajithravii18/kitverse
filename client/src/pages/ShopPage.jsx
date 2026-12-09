@@ -260,14 +260,14 @@ export default function ShopPage() {
           value={query}
           onChange={(e) => updateParam('search', e.target.value)}
           placeholder="Search kits, clubs..."
-          className="w-full h-9 pl-3.5 pr-8 rounded-[54px] bg-[#ffffff] border border-[#000000]/15 text-[12.5px] text-[#000000] placeholder-[#737373] focus:border-[#000000] focus:outline-none transition-colors"
+          className="w-full h-9 pl-3.5 pr-8 rounded-[54px] bg-paper border border-ink/15 text-[12.5px] text-ink placeholder-ink-muted focus:border-ink focus:outline-none transition-colors"
         />
         {query && (
           <button
             type="button"
             aria-label="Clear search"
             onClick={() => updateParam('search', '')}
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-[#525252] hover:text-[#000000] text-base cursor-pointer"
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-muted hover:text-ink text-base cursor-pointer"
           >
             ×
           </button>
@@ -276,7 +276,7 @@ export default function ShopPage() {
 
       {/* Item Categories (SaaS Vertical Nav) */}
       <div className="flex flex-col gap-0.5" role="group" aria-label="Item categories">
-        <span className="text-[10px] uppercase tracking-[0.14em] text-[#737373] font-semibold px-2 mb-1">
+        <span className="text-xs uppercase tracking-[0.14em] text-ink-muted font-semibold px-2 mb-1">
           Item Category
         </span>
         <button
@@ -285,12 +285,12 @@ export default function ShopPage() {
           onClick={() => updateParam('type', 'all')}
           className={`w-full px-3 py-1.5 rounded-lg text-[12.5px] font-medium flex items-center justify-between transition-colors cursor-pointer ${
             productType === 'all'
-              ? 'bg-[#000000] text-[#ffffff]'
-              : 'text-[#000000] hover:bg-[#ffffff]/80'
+              ? 'bg-ink text-bone'
+              : 'text-ink hover:bg-paper/80'
           }`}
         >
           <span>All Items</span>
-          <span className={`text-[11px] tabular-nums ${productType === 'all' ? 'text-[#a3a3a3]' : 'text-[#737373]'}`}>
+          <span className={`text-xs tabular-nums ${productType === 'all' ? 'text-ink-muted' : 'text-ink-muted'}`}>
             {baseFiltered.length}
           </span>
         </button>
@@ -303,11 +303,11 @@ export default function ShopPage() {
               aria-pressed={active}
               onClick={() => updateParam('type', typeKey)}
               className={`w-full px-3 py-1.5 rounded-lg text-[12.5px] font-medium flex items-center justify-between transition-colors cursor-pointer ${
-                active ? 'bg-[#000000] text-[#ffffff]' : 'text-[#000000] hover:bg-[#ffffff]/80'
+                active ? 'bg-ink text-bone' : 'text-ink hover:bg-paper/80'
               }`}
             >
               <span>{typeLabels[typeKey]}</span>
-              <span className={`text-[11px] tabular-nums ${active ? 'text-[#a3a3a3]' : 'text-[#737373]'}`}>
+              <span className={`text-xs tabular-nums ${active ? 'text-ink-muted' : 'text-ink-muted'}`}>
                 {typeCounts[typeKey] || 0}
               </span>
             </button>
@@ -316,8 +316,8 @@ export default function ShopPage() {
       </div>
 
       {/* Team Type */}
-      <div className="flex flex-col gap-1.5 pt-2.5 border-t border-[#000000]/10" role="group" aria-label="Team category">
-        <span className="text-[10px] uppercase tracking-[0.14em] text-[#737373] font-semibold px-1">
+      <div className="flex flex-col gap-1.5 pt-2.5 border-t border-ink/10" role="group" aria-label="Team category">
+        <span className="text-xs uppercase tracking-[0.14em] text-ink-muted font-semibold px-1">
           Team Type
         </span>
         <div className="grid grid-cols-3 gap-1.5">
@@ -329,8 +329,8 @@ export default function ShopPage() {
               onClick={() => updateParam('category', val)}
               className={`h-8 rounded-lg text-[11.5px] font-semibold transition-colors cursor-pointer border ${
                 category === val
-                  ? 'bg-[#000000] text-[#ffffff] border-[#000000]'
-                  : 'bg-[#ffffff] text-[#000000] border-[#000000]/12 hover:border-[#000000]'
+                  ? 'bg-ink text-bone border-ink'
+                  : 'bg-paper text-ink border-ink/12 hover:border-ink'
               }`}
             >
               {val === 'all' ? 'All' : val === 'club' ? 'Clubs' : 'National'}
@@ -340,16 +340,16 @@ export default function ShopPage() {
       </div>
 
       {/* Attributes */}
-      <div className="flex flex-col gap-2.5 pt-2.5 border-t border-[#000000]/10">
+      <div className="flex flex-col gap-2.5 pt-2.5 border-t border-ink/10">
         <label className="flex flex-col gap-1">
-          <span className="text-[10px] uppercase tracking-[0.12em] text-[#737373] font-semibold px-1">
+          <span className="text-xs uppercase tracking-[0.12em] text-ink-muted font-semibold px-1">
             Club / Nation
           </span>
           <select
             value={team}
             onChange={(e) => updateParam('team', e.target.value)}
             aria-label="Filter by team"
-            className="h-8 px-2.5 rounded-lg bg-[#ffffff] border border-[#000000]/15 text-[12.5px] text-[#000000] focus:border-[#000000] focus:outline-none cursor-pointer"
+            className="h-8 px-2.5 rounded-lg bg-paper border border-ink/15 text-[12.5px] text-ink focus:border-ink focus:outline-none cursor-pointer"
           >
             <option value="all">All Teams</option>
             {teams.map((value) => (
@@ -362,14 +362,14 @@ export default function ShopPage() {
 
         <div className="grid grid-cols-2 gap-2">
           <label className="flex flex-col gap-1 min-w-0">
-            <span className="text-[10px] uppercase tracking-[0.12em] text-[#737373] font-semibold px-1">
+            <span className="text-xs uppercase tracking-[0.12em] text-ink-muted font-semibold px-1">
               Quality
             </span>
             <select
               value={quality}
               onChange={(e) => updateParam('quality', e.target.value)}
               aria-label="Filter by quality"
-              className="h-8 px-2 rounded-lg bg-[#ffffff] border border-[#000000]/15 text-[12px] text-[#000000] focus:border-[#000000] focus:outline-none cursor-pointer w-full"
+              className="h-8 px-2 rounded-lg bg-paper border border-ink/15 text-[12px] text-ink focus:border-ink focus:outline-none cursor-pointer w-full"
             >
               <option value="all">All</option>
               {qualities.map((value) => (
@@ -381,12 +381,12 @@ export default function ShopPage() {
           </label>
 
           <label className="flex flex-col gap-1 min-w-0">
-            <span className="text-[10px] uppercase tracking-[0.12em] text-[#737373] font-semibold px-1">Size</span>
+            <span className="text-xs uppercase tracking-[0.12em] text-ink-muted font-semibold px-1">Size</span>
             <select
               value={size}
               onChange={(e) => updateParam('size', e.target.value)}
               aria-label="Filter by available size"
-              className="h-8 px-2 rounded-lg bg-[#ffffff] border border-[#000000]/15 text-[12px] text-[#000000] focus:border-[#000000] focus:outline-none cursor-pointer w-full"
+              className="h-8 px-2 rounded-lg bg-paper border border-ink/15 text-[12px] text-ink focus:border-ink focus:outline-none cursor-pointer w-full"
             >
               <option value="all">Any</option>
               {sizes.map((value) => (
@@ -398,13 +398,13 @@ export default function ShopPage() {
           </label>
         </div>
 
-        <label className="flex items-center justify-between px-3 py-2 rounded-lg bg-[#ffffff] border border-[#000000]/12 cursor-pointer hover:border-[#000000]/30 transition-colors">
-          <span className="text-[12.5px] font-medium text-[#000000]">Retro Archive Only</span>
+        <label className="flex items-center justify-between px-3 py-2 rounded-lg bg-paper border border-ink/12 cursor-pointer hover:border-ink/30 transition-colors">
+          <span className="text-[12.5px] font-medium text-ink">Retro Archive Only</span>
           <input
             type="checkbox"
             checked={retroOnly}
             onChange={(e) => updateParam('retro', String(e.target.checked))}
-            className="w-3.5 h-3.5 accent-[#000000] cursor-pointer"
+            className="w-3.5 h-3.5 accent-ink cursor-pointer"
           />
         </label>
       </div>
@@ -413,7 +413,7 @@ export default function ShopPage() {
         <button
           type="button"
           onClick={clearFilters}
-          className="w-full h-9 rounded-[54px] bg-[#000000] hover:bg-[#222222] text-[#ffffff] text-[11.5px] font-semibold uppercase tracking-[0.08em] transition-colors cursor-pointer"
+          className="w-full h-9 rounded-[54px] bg-ink hover:bg-ink text-bone text-[11.5px] font-semibold uppercase tracking-[0.08em] transition-colors cursor-pointer"
         >
           Reset Filters ({activeFilterCount})
         </button>
@@ -422,13 +422,13 @@ export default function ShopPage() {
   );
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#ffffff] text-[#000000] selection:bg-[#000000] selection:text-[#ffffff]">
+    <div className="min-h-screen flex flex-col bg-paper text-ink selection:bg-ink selection:text-bone">
       <Navbar />
 
       {notice && (
         <div
           role="status"
-          className="fixed bottom-6 right-6 z-50 bg-[#000000] text-[#ffffff] px-6 py-3.5 rounded-full shadow-lg flex items-center gap-2.5 text-[14px] font-medium"
+          className="fixed bottom-6 right-6 z-50 bg-ink text-bone px-6 py-3.5 rounded-full shadow-lg flex items-center gap-2.5 text-[14px] font-medium"
         >
           <span>✓</span>
           <span>{notice}</span>
@@ -440,14 +440,14 @@ export default function ShopPage() {
         {/* LEFT SAAS SIDEBAR (Desktop) */}
         <aside
           aria-label="Catalogue filters"
-          className="hidden lg:block w-[264px] shrink-0 bg-[#f4f4f2] border-r border-[#000000]/10"
+          className="hidden lg:block w-[264px] shrink-0 bg-stone border-r border-ink/10"
         >
           <div className="sticky top-16 h-[calc(100dvh-64px)] overflow-y-auto px-4 py-3.5 flex flex-col">
-            <div className="mb-3 pb-2.5 border-b border-[#000000]/10 shrink-0">
-              <span className="text-[10px] uppercase tracking-[0.14em] text-[#737373] font-semibold block">
+            <div className="mb-3 pb-2.5 border-b border-ink/10 shrink-0">
+              <span className="text-xs uppercase tracking-[0.14em] text-ink-muted font-semibold block">
                 Archive Index
               </span>
-              <span className="text-[14px] font-semibold text-[#000000]">Filter &amp; Surf</span>
+              <span className="text-[14px] font-semibold text-ink">Filter &amp; Surf</span>
             </div>
             {sidebarContent}
           </div>
@@ -457,19 +457,19 @@ export default function ShopPage() {
         {isMobile && (
           <dialog
             ref={filterDialog}
-            className="fixed inset-0 m-0 w-full h-full max-w-none max-h-none bg-[#f4f4f2] text-[#000000] z-50 p-6 overflow-y-auto"
+            className="fixed inset-0 m-0 w-full h-full max-w-none max-h-none bg-stone text-ink z-50 p-6 overflow-y-auto"
             aria-label="Catalogue filters"
             onCancel={(event) => {
               event.preventDefault();
               setMobileFiltersOpen(false);
             }}
           >
-            <div className="flex items-center justify-between mb-6 pb-3 border-b border-[#000000]/10">
-              <span className="text-[16px] font-semibold text-[#000000]">Filter Archive</span>
+            <div className="flex items-center justify-between mb-6 pb-3 border-b border-ink/10">
+              <span className="text-[16px] font-semibold text-ink">Filter Archive</span>
               <button
                 type="button"
                 onClick={() => setMobileFiltersOpen(false)}
-                className="h-9 px-4 rounded-[54px] bg-[#000000] text-[#ffffff] text-[12px] font-semibold uppercase tracking-[0.06em] cursor-pointer"
+                className="h-9 px-4 rounded-[54px] bg-ink text-bone text-[12px] font-semibold uppercase tracking-[0.06em] cursor-pointer"
               >
                 Done ({sortedProducts.length})
               </button>
@@ -482,7 +482,7 @@ export default function ShopPage() {
         <main className="flex-1 min-w-0 px-6 md:px-10 py-5 lg:py-6 flex flex-col gap-6">
           {/* Compact Top Toolbar */}
           <div className="flex items-center justify-between gap-3">
-            <span className="text-[12px] text-[#737373] font-medium tabular-nums">
+            <span className="text-[12px] text-ink-muted font-medium tabular-nums">
               {sortedProducts.length} {sortedProducts.length === 1 ? 'item' : 'items'}
             </span>
 
@@ -491,18 +491,18 @@ export default function ShopPage() {
                 <button
                   type="button"
                   onClick={() => setMobileFiltersOpen(true)}
-                  className="h-9 px-4 rounded-[54px] bg-[#000000] text-[#ffffff] text-[12px] font-semibold uppercase tracking-[0.06em] cursor-pointer"
+                  className="h-9 px-4 rounded-[54px] bg-ink text-bone text-[12px] font-semibold uppercase tracking-[0.06em] cursor-pointer"
                 >
                   Filters {activeFilterCount > 0 && `(${activeFilterCount})`}
                 </button>
               )}
-              <label className="flex items-center gap-2 bg-[#f4f4f2] border border-[#000000]/12 rounded-[54px] px-3.5 h-9">
-                <span className="text-[11px] uppercase tracking-[0.1em] text-[#737373] font-semibold">Sort</span>
+              <label className="flex items-center gap-2 bg-stone border border-ink/12 rounded-[54px] px-3.5 h-9">
+                <span className="text-xs uppercase tracking-[0.1em] text-ink-muted font-semibold">Sort</span>
                 <select
                   value={sort}
                   onChange={(e) => updateParam('sort', e.target.value)}
                   aria-label="Sort products"
-                  className="bg-transparent text-[12.5px] font-medium text-[#000000] focus:outline-none cursor-pointer"
+                  className="bg-transparent text-[12.5px] font-medium text-ink focus:outline-none cursor-pointer"
                 >
                   <option value="featured">Featured</option>
                   <option value="newest">Season</option>
@@ -515,35 +515,35 @@ export default function ShopPage() {
           </div>
 
           {storageWarning && (
-            <p className="px-4 py-2.5 rounded-xl bg-[#fef2f2] text-[#991b1b] text-[13px]" role="status">
+            <p className="px-4 py-2.5 rounded-xl bg-red-50 text-red-800 text-[13px]" role="status">
               {storageWarning}
             </p>
           )}
 
           {loading ? (
             <div className="py-24 flex flex-col items-center justify-center gap-3" role="status">
-              <div className="w-7 h-7 rounded-full border-2 border-[#000000] border-t-transparent animate-spin" />
-              <p className="text-[14px] text-[#525252]">Syncing archive…</p>
+              <div className="w-7 h-7 rounded-full border-2 border-ink border-t-transparent animate-spin" />
+              <p className="text-[14px] text-ink-muted">Syncing archive…</p>
             </div>
           ) : error ? (
             <div className="py-24 flex flex-col items-center justify-center gap-4 text-center" role="alert">
-              <p className="text-[16px] font-semibold text-[#000000]">{error}</p>
+              <p className="text-[16px] font-semibold text-ink">{error}</p>
               <button
                 type="button"
                 onClick={() => setRetryKey((v) => v + 1)}
-                className="px-6 py-2.5 rounded-[54px] bg-[#000000] text-[#ffffff] text-[12px] font-semibold uppercase tracking-[0.08em] cursor-pointer"
+                className="px-6 py-2.5 rounded-[54px] bg-ink text-bone text-[12px] font-semibold uppercase tracking-[0.08em] cursor-pointer"
               >
                 Retry Connection ↗
               </button>
             </div>
           ) : sortedProducts.length === 0 ? (
-            <div className="py-24 flex flex-col items-center justify-center gap-4 text-center rounded-2xl bg-[#f4f4f2] border border-[#000000]/[0.08] p-8">
-              <p className="text-[18px] font-semibold text-[#000000]">No matches in this edition</p>
-              <p className="text-[14px] text-[#525252]">Try adjusting or clearing your active filters.</p>
+            <div className="py-24 flex flex-col items-center justify-center gap-4 text-center rounded-2xl bg-stone border border-ink/[0.08] p-8">
+              <p className="text-[18px] font-semibold text-ink">No matches in this edition</p>
+              <p className="text-[14px] text-ink-muted">Try adjusting or clearing your active filters.</p>
               <button
                 type="button"
                 onClick={clearFilters}
-                className="px-6 py-2.5 rounded-[54px] bg-[#000000] text-[#ffffff] text-[12px] font-semibold uppercase tracking-[0.08em] cursor-pointer"
+                className="px-6 py-2.5 rounded-[54px] bg-ink text-bone text-[12px] font-semibold uppercase tracking-[0.08em] cursor-pointer"
               >
                 Reset Filters
               </button>
@@ -552,16 +552,16 @@ export default function ShopPage() {
             <div className="flex flex-col gap-12">
               {categorySections.map((section, sIdx) => (
                 <section key={section.type} aria-label={section.label} className="flex flex-col gap-5">
-                  <div className="flex items-end justify-between pb-3 border-b border-[#000000]/10">
+                  <div className="flex items-end justify-between pb-3 border-b border-ink/10">
                     <div>
-                      <span className="text-[11px] uppercase tracking-[0.14em] text-[#737373] font-semibold block mb-1">
+                      <span className="text-xs uppercase tracking-[0.14em] text-ink-muted font-semibold block mb-1">
                         {String(sIdx + 1).padStart(2, '0')} — Category
                       </span>
-                      <h2 className="text-[24px] sm:text-[28px] font-semibold tracking-[-0.03em] text-[#000000] leading-none">
+                      <h2 className="text-[24px] sm:text-[28px] font-semibold tracking-[-0.03em] text-ink leading-none">
                         {section.label}
                       </h2>
                     </div>
-                    <span className="text-[13px] font-medium text-[#525252] tabular-nums">
+                    <span className="text-[13px] font-medium text-ink-muted tabular-nums">
                       {section.items.length} {section.items.length === 1 ? 'piece' : 'pieces'}
                     </span>
                   </div>

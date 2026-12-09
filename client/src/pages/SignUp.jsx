@@ -113,49 +113,49 @@ export default function SignUp() {
   };
 
   return (
-    <div className="min-h-screen bg-[#f4f4f2] text-[#000000] flex flex-col selection:bg-[#000000] selection:text-[#ffffff]">
+    <div className="min-h-screen bg-stone text-ink flex flex-col selection:bg-ink selection:text-bone">
       <Navbar />
 
-      <main className="min-h-[calc(100dvh-96px)] relative flex items-center justify-center py-6 px-4 sm:px-6 overflow-hidden bg-[#000000]">
+      <main className="min-h-[calc(100dvh-96px)] relative flex items-center justify-center py-6 px-4 sm:px-6 overflow-hidden bg-ink">
         <img
           src="/images/hero/liverpool-launch.jpg"
           alt=""
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 w-full h-full object-cover opacity-55 grayscale contrast-115 scale-105"
         />
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#000000]/75 via-[#000000]/55 to-[#000000]/85" />
-        <div className="relative z-10 w-full max-w-[900px] mx-auto grid grid-cols-1 lg:grid-cols-12 rounded-[22px] border border-[#ffffff]/15 bg-[#ffffff] shadow-[0_32px_80px_-16px_rgba(0,0,0,0.65)] overflow-hidden">
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-ink/75 via-ink/55 to-ink/85" />
+        <div className="relative z-10 w-full max-w-[900px] mx-auto grid grid-cols-1 lg:grid-cols-12 rounded-[22px] border border-bone/15 bg-paper shadow-[0_32px_80px_-16px_rgba(0,0,0,0.65)] overflow-hidden">
           {/* Editorial Black Panel */}
-          <div className="hidden lg:flex lg:col-span-5 bg-[#0a0a0a] text-[#ffffff] flex-col justify-between p-9 border-r border-[#000000]/10">
+          <div className="hidden lg:flex lg:col-span-5 bg-ink text-bone flex-col justify-between p-9 border-r border-ink/10">
 
             <div className="relative z-10">
-              <span className="inline-flex items-center px-3 py-1 rounded-full bg-[#ffffff]/10 backdrop-blur-sm border border-[#ffffff]/15 text-[10px] uppercase tracking-[0.14em] text-[#d4d4d4] font-semibold">
+              <span className="inline-flex items-center px-3 py-1 rounded-full bg-paper/10 backdrop-blur-sm border border-bone/15 text-xs uppercase tracking-[0.14em] text-border font-semibold">
                 Member Registration
               </span>
-              <h2 className="text-[32px] font-semibold tracking-[-0.04em] leading-[1.06] text-[#ffffff] mt-5">
+              <h2 className="text-[32px] font-semibold tracking-[-0.04em] leading-[1.06] text-bone mt-5">
                 Join the archive community.
               </h2>
-              <p className="text-[13.5px] text-[#d4d4d4] leading-relaxed mt-3">
+              <p className="text-[13.5px] text-border leading-relaxed mt-3">
                 Create a member profile for express checkout, automated order tracking, and priority access to seasonal drops.
               </p>
             </div>
 
-            <div className="relative z-10 py-6 border-y border-[#ffffff]/15 flex flex-col gap-3 text-[13px] text-[#d4d4d4]">
+            <div className="relative z-10 py-6 border-y border-bone/15 flex flex-col gap-3 text-[13px] text-border">
               <div className="flex items-center justify-between">
-                <span className="text-[#a3a3a3]">01</span>
-                <span className="font-medium text-[#ffffff]">Express Razorpay Checkout</span>
+                <span className="text-ink-muted">01</span>
+                <span className="font-medium text-bone">Express Razorpay Checkout</span>
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-[#a3a3a3]">02</span>
-                <span className="font-medium text-[#ffffff]">Live Courier Tracking</span>
+                <span className="text-ink-muted">02</span>
+                <span className="font-medium text-bone">Live Courier Tracking</span>
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-[#a3a3a3]">03</span>
-                <span className="font-medium text-[#ffffff]">Archive Drop Alerts</span>
+                <span className="text-ink-muted">03</span>
+                <span className="font-medium text-bone">Archive Drop Alerts</span>
               </div>
             </div>
 
-            <div className="relative z-10 flex items-center justify-between text-[11px] uppercase tracking-[0.12em] text-[#a3a3a3]">
+            <div className="relative z-10 flex items-center justify-between text-xs uppercase tracking-[0.12em] text-ink-muted">
               <span>Worldwide Dispatch</span>
               <span>Est. 2026</span>
             </div>
@@ -164,27 +164,27 @@ export default function SignUp() {
           {/* Form Area */}
           <div className="lg:col-span-7 p-7 sm:p-10 flex flex-col justify-center">
             <div className="mb-6">
-              <span className="text-[11px] uppercase tracking-[0.14em] text-[#737373] font-semibold">
+              <span className="text-xs uppercase tracking-[0.14em] text-ink-muted font-semibold">
                 {step === 'register' ? 'Step 01 · Profile' : 'Step 02 · Verification'}
               </span>
-              <h1 className="text-[28px] sm:text-[32px] font-semibold tracking-[-0.04em] text-[#000000] mt-1">
+              <h1 className="text-[28px] sm:text-[32px] font-semibold tracking-[-0.04em] text-ink mt-1">
                 {step === 'register' ? 'Create an account' : 'Verify your email'}
               </h1>
               {step === 'verify' && (
-                <p className="text-[13px] text-[#525252] mt-1.5">
-                  Enter the 6-digit code sent to <strong className="text-[#000000]">{email}</strong>.
+                <p className="text-[13px] text-ink-muted mt-1.5">
+                  Enter the 6-digit code sent to <strong className="text-ink">{email}</strong>.
                 </p>
               )}
             </div>
 
             {error && (
-              <div role="alert" className="mb-5 px-4 py-3 rounded-xl bg-[#fef2f2] border border-[#fecaca] text-[#991b1b] text-[13px]">
+              <div role="alert" className="mb-5 px-4 py-3 rounded-xl bg-red-50 border border-red-200 text-red-800 text-[13px]">
                 {error}
               </div>
             )}
 
             {resendNotice && (
-              <div role="status" className="mb-5 px-4 py-3 rounded-xl bg-[#f4f4f2] border border-[#000000]/10 text-[#000000] text-[13px]">
+              <div role="status" className="mb-5 px-4 py-3 rounded-xl bg-stone border border-ink/10 text-ink text-[13px]">
                 {resendNotice}
               </div>
             )}
@@ -192,31 +192,31 @@ export default function SignUp() {
             {step === 'register' ? (
               <form onSubmit={handleRegister} className="flex flex-col gap-4">
                 <label className="flex flex-col gap-1.5">
-                  <span className="text-[11px] uppercase tracking-[0.12em] text-[#525252] font-semibold">Full Name</span>
+                  <span className="text-xs uppercase tracking-[0.12em] text-ink-muted font-semibold">Full Name</span>
                   <input
                     type="text"
                     required
                     value={username}
                     onChange={(e) => setUsername(e.target.value)}
                     placeholder="Alex Mercer"
-                    className="h-11 px-4 rounded-xl bg-[#ffffff] border border-[#000000]/15 text-[14px] text-[#000000] placeholder-[#a3a3a3] focus:outline-none focus:border-[#000000] transition-colors"
+                    className="h-11 px-4 rounded-xl bg-paper border border-ink/15 text-[14px] text-ink placeholder-ink-muted focus:outline-none focus:border-ink transition-colors"
                   />
                 </label>
 
                 <label className="flex flex-col gap-1.5">
-                  <span className="text-[11px] uppercase tracking-[0.12em] text-[#525252] font-semibold">Email</span>
+                  <span className="text-xs uppercase tracking-[0.12em] text-ink-muted font-semibold">Email</span>
                   <input
                     type="email"
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="you@example.com"
-                    className="h-11 px-4 rounded-xl bg-[#ffffff] border border-[#000000]/15 text-[14px] text-[#000000] placeholder-[#a3a3a3] focus:outline-none focus:border-[#000000] transition-colors"
+                    className="h-11 px-4 rounded-xl bg-paper border border-ink/15 text-[14px] text-ink placeholder-ink-muted focus:outline-none focus:border-ink transition-colors"
                   />
                 </label>
 
                 <label className="flex flex-col gap-1.5">
-                  <span className="text-[11px] uppercase tracking-[0.12em] text-[#525252] font-semibold">Password</span>
+                  <span className="text-xs uppercase tracking-[0.12em] text-ink-muted font-semibold">Password</span>
                   <div className="relative">
                     <input
                       type={showPassword ? 'text' : 'password'}
@@ -225,12 +225,12 @@ export default function SignUp() {
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       placeholder="Minimum 6 characters"
-                      className="w-full h-11 pl-4 pr-16 rounded-xl bg-[#ffffff] border border-[#000000]/15 text-[14px] text-[#000000] placeholder-[#a3a3a3] focus:outline-none focus:border-[#000000] transition-colors"
+                      className="w-full h-11 pl-4 pr-16 rounded-xl bg-paper border border-ink/15 text-[14px] text-ink placeholder-ink-muted focus:outline-none focus:border-ink transition-colors"
                     />
                     <button
                       type="button"
                       onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-[11px] uppercase tracking-wider font-semibold text-[#525252] hover:text-[#000000] cursor-pointer px-2 py-1"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-xs uppercase tracking-wider font-semibold text-ink-muted hover:text-ink cursor-pointer px-2 py-1"
                     >
                       {showPassword ? 'Hide' : 'Show'}
                     </button>
@@ -240,7 +240,7 @@ export default function SignUp() {
                 <button
                   type="submit"
                   disabled={isLoading}
-                  className="w-full h-11 mt-1 rounded-[54px] bg-[#000000] hover:bg-[#222222] text-[#ffffff] text-[13px] font-semibold uppercase tracking-[0.08em] transition-all disabled:opacity-40 cursor-pointer"
+                  className="w-full h-11 mt-1 rounded-[54px] bg-ink hover:bg-ink text-bone text-[13px] font-semibold uppercase tracking-[0.08em] transition-all disabled:opacity-40 cursor-pointer"
                 >
                   {isLoading ? 'Creating account…' : 'Create Account →'}
                 </button>
@@ -259,7 +259,7 @@ export default function SignUp() {
                       onChange={(e) => handleOtpChange(idx, e.target.value)}
                       onKeyDown={(e) => handleOtpKeyDown(idx, e)}
                       aria-label={`Digit ${idx + 1}`}
-                      className="h-13 rounded-xl border border-[#000000]/20 bg-[#f4f4f2] text-center text-[20px] font-semibold tabular-nums text-[#000000] focus:bg-[#ffffff] focus:border-[#000000] focus:outline-none transition-colors"
+                      className="h-13 rounded-xl border border-ink/20 bg-stone text-center text-[20px] font-semibold tabular-nums text-ink focus:bg-paper focus:border-ink focus:outline-none transition-colors"
                     />
                   ))}
                 </div>
@@ -267,24 +267,24 @@ export default function SignUp() {
                 <button
                   type="submit"
                   disabled={isLoading || otp.length < 6}
-                  className="w-full h-11 rounded-[54px] bg-[#000000] hover:bg-[#222222] text-[#ffffff] text-[13px] font-semibold uppercase tracking-[0.08em] transition-all disabled:opacity-40 cursor-pointer"
+                  className="w-full h-11 rounded-[54px] bg-ink hover:bg-ink text-bone text-[13px] font-semibold uppercase tracking-[0.08em] transition-all disabled:opacity-40 cursor-pointer"
                 >
                   {isLoading ? 'Verifying…' : 'Verify & Continue →'}
                 </button>
 
-                <div className="flex items-center justify-between text-[13px] text-[#525252]">
+                <div className="flex items-center justify-between text-[13px] text-ink-muted">
                   <button
                     type="button"
                     onClick={handleResendOtp}
                     disabled={isLoading}
-                    className="font-semibold text-[#000000] underline underline-offset-4 hover:text-[#525252] cursor-pointer"
+                    className="font-semibold text-ink underline underline-offset-4 hover:text-ink-muted cursor-pointer"
                   >
                     Resend code
                   </button>
                   <button
                     type="button"
                     onClick={() => setStep('register')}
-                    className="hover:text-[#000000] cursor-pointer"
+                    className="hover:text-ink cursor-pointer"
                   >
                     Change email
                   </button>
@@ -292,11 +292,11 @@ export default function SignUp() {
               </form>
             )}
 
-            <div className="mt-6 pt-5 border-t border-[#000000]/10 flex flex-col sm:flex-row items-center justify-between gap-3 text-[13px] text-[#525252]">
+            <div className="mt-6 pt-5 border-t border-ink/10 flex flex-col sm:flex-row items-center justify-between gap-3 text-[13px] text-ink-muted">
               <span>Already a member?</span>
               <Link
                 to={`/login${authQuery}`}
-                className="font-semibold text-[#000000] underline underline-offset-4 hover:text-[#525252]"
+                className="font-semibold text-ink underline underline-offset-4 hover:text-ink-muted"
               >
                 Sign in →
               </Link>
@@ -313,17 +313,17 @@ export default function SignUp() {
           className="w-[min(420px,92vw)] p-8 text-center"
           onClose={() => navigate(returnToCheckout ? '/checkout' : '/')}
         >
-          <div className="w-12 h-12 rounded-full bg-[#000000] text-[#ffffff] flex items-center justify-center mx-auto mb-4 text-lg">
+          <div className="w-12 h-12 rounded-full bg-ink text-bone flex items-center justify-center mx-auto mb-4 text-lg">
             ✓
           </div>
-          <h2 className="text-[24px] font-semibold tracking-[-0.03em] text-[#000000]">Account Verified</h2>
-          <p className="text-[14px] text-[#525252] mt-2 mb-6">
+          <h2 className="text-[24px] font-semibold tracking-[-0.03em] text-ink">Account Verified</h2>
+          <p className="text-[14px] text-ink-muted mt-2 mb-6">
             Your Kitverse member profile is active. You can now sign in and complete orders.
           </p>
           <button
             type="button"
             onClick={() => navigate(`/login${authQuery}`)}
-            className="w-full h-11 rounded-[54px] bg-[#000000] text-[#ffffff] text-[12px] font-semibold uppercase tracking-[0.08em] cursor-pointer"
+            className="w-full h-11 rounded-[54px] bg-ink text-bone text-[12px] font-semibold uppercase tracking-[0.08em] cursor-pointer"
           >
             Continue to Sign In →
           </button>

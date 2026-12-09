@@ -19,7 +19,7 @@ export default function Modal({ children, onClose, label, className = '' }) {
   return (
     <dialog
       ref={ref}
-      className={`fixed inset-0 m-auto p-0 bg-[#ffffff] text-[#000000] rounded-2xl border border-[#000000]/15 shadow-2xl max-w-[94vw] max-h-[90dvh] overflow-y-auto backdrop:bg-black/75 backdrop:backdrop-blur-sm ${className}`}
+      className={`fixed inset-0 m-auto p-0 bg-paper text-ink rounded-2xl border border-ink/15 shadow-2xl max-w-[94vw] max-h-[90dvh] overflow-y-auto backdrop:bg-black/75 backdrop:backdrop-blur-sm ${className}`}
       aria-label={label}
       onCancel={(event) => {
         event.preventDefault();
@@ -41,7 +41,7 @@ export default function Modal({ children, onClose, label, className = '' }) {
     >
       <button
         type="button"
-        className="absolute top-3.5 right-3.5 z-30 w-9 h-9 rounded-full bg-[#f4f4f2] hover:bg-[#000000] text-[#000000] hover:text-[#ffffff] border border-[#000000]/10 flex items-center justify-center text-lg leading-none transition-colors cursor-pointer"
+        className="absolute top-3.5 right-3.5 z-30 w-9 h-9 rounded-full bg-stone hover:bg-ink text-ink hover:text-bone border border-ink/10 flex items-center justify-center text-lg leading-none transition-colors cursor-pointer"
         aria-label={`Close ${label}`}
         onClick={onClose}
       >
