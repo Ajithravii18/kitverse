@@ -156,7 +156,7 @@ export function CinematicFooter({ onSubscribe }: CinematicFooterProps) {
     >
       <footer
         data-purpose="site-footer"
-        className="lg:fixed lg:bottom-0 lg:left-0 flex lg:h-[460px] w-full flex-col justify-between overflow-hidden bg-[#000000] text-[#a3a3a3] pt-12 sm:pt-16 pb-8 sm:pb-10 rounded-t-[22px] md:rounded-t-[36px] kv-footer kv-dark-surface"
+        className="lg:fixed lg:bottom-0 lg:left-0 flex lg:h-[460px] w-full flex-col justify-between overflow-hidden bg-[#000000] text-[#a3a3a3] py-16 lg:py-24 rounded-t-[22px] md:rounded-t-[36px] kv-footer kv-dark-surface"
       >
         {/* Subtle Giant KITVERSE Parallax Wordmark */}
         <div
@@ -167,19 +167,19 @@ export function CinematicFooter({ onSubscribe }: CinematicFooterProps) {
           KITVERSE
         </div>
 
-        <div className="relative z-10 max-w-[1200px] w-full mx-auto px-6 flex-1 flex flex-col justify-between">
+        <div className="relative z-10 container flex-1 flex flex-col justify-between">
           <div
             ref={gridRef}
-            className="kv-footer-grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-[1.35fr_1.75fr_1fr_1fr_1fr_1fr] gap-8 lg:gap-6 pb-10 sm:pb-12 border-b border-[#ffffff]/12"
+            className="kv-footer-grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-[1.35fr_1.75fr_1fr_1fr_1fr_1fr] gap-8 lg:gap-6 pb-8 md:pb-12 border-b border-[#ffffff]/12"
           >
             <div className="kv-footer-brand pr-2">
-              <Link className="font-condensed text-[26px] font-extrabold uppercase tracking-[-0.02em] text-[#ffffff] block mb-3 sm:mb-4" to="/">
+              <Link className="font-condensed text-[24px] font-extrabold uppercase tracking-[-0.02em] text-[#ffffff] block mb-4" to="/">
                 KITVERSE
               </Link>
-              <p className="text-[14px] text-[#a3a3a3] leading-relaxed mb-4 sm:mb-6 max-w-xs">
+              <p className="text-[16px] text-[#a3a3a3] leading-relaxed mb-4 md:mb-6 max-w-xs">
                 Authentic and fan-grade football kits, released in limited drops from the clubs you follow.
               </p>
-              <div className="flex items-center gap-2.5 text-[12px] uppercase tracking-[0.1em] text-[#a3a3a3] whitespace-nowrap">
+              <div className="flex items-center gap-3 text-[14px] uppercase tracking-[0.08em] text-[#a3a3a3] whitespace-nowrap">
                 <span>Est. 2026</span>
                 <span>·</span>
                 <span>Matchday Archive</span>
@@ -187,10 +187,10 @@ export function CinematicFooter({ onSubscribe }: CinematicFooterProps) {
             </div>
 
             <div className="kv-footer-newsletter pr-2">
-              <span className="text-[12px] uppercase tracking-[0.1em] text-[#ffffff] font-semibold block mb-2.5">
+              <span className="text-[14px] uppercase tracking-[0.08em] text-[#ffffff] font-semibold block mb-3">
                 Join the Archive
               </span>
-              <p className="text-[14px] text-[#a3a3a3] leading-relaxed mb-3 sm:mb-4">
+              <p className="text-[16px] text-[#a3a3a3] leading-relaxed mb-4">
                 First-look alerts for limited drops, matchday codes, and prototype restocks.
               </p>
               <form
@@ -208,12 +208,12 @@ export function CinematicFooter({ onSubscribe }: CinematicFooterProps) {
                   autoComplete="email"
                   required
                   placeholder="Enter email…"
-                  className="w-full bg-transparent border-0 border-b border-[#ffffff]/35 px-0 h-[44px] rounded-none text-[14px] text-[#ffffff] placeholder-[#8c8c8c] focus:border-[#ffffff] transition-colors"
+                  className="kv-input w-full bg-transparent border-0 border-b border-[#ffffff]/35 px-0 rounded-none text-[#ffffff] placeholder-[#8c8c8c] focus:border-[#ffffff] transition-colors"
                 />
                 <MagneticButton
                   as="button"
                   type="submit"
-                  className="h-[40px] px-6 bg-[#ffffff] text-[#090d16] text-[13px] font-medium rounded-[24px] hover:bg-[#e5e5e5] transition-colors whitespace-nowrap"
+                  className="kv-btn bg-[#ffffff] text-[#090d16] rounded-full hover:bg-[#e5e5e5] transition-colors shrink-0"
                 >
                   Join
                 </MagneticButton>
@@ -273,10 +273,10 @@ export function CinematicFooter({ onSubscribe }: CinematicFooterProps) {
 
           <div
             ref={bottomRef}
-            className="kv-footer-bottom pt-5 sm:pt-7 flex flex-col sm:flex-row items-center justify-between text-[13px] text-[#a3a3a3]"
+            className="kv-footer-bottom pt-6 md:pt-8 flex flex-col md:flex-row items-center justify-between text-[14px] text-[#a3a3a3]"
           >
             <p>© 2026 KITVERSE. All rights reserved.</p>
-            <div className="flex gap-5 sm:gap-8 mt-3 sm:mt-0 text-[13px]">
+            <div className="flex gap-6 md:gap-8 mt-3 md:mt-0 text-[14px]">
               <Link className="hover:text-[#ffffff] transition-colors" to="/shop">Privacy</Link>
               <Link className="hover:text-[#ffffff] transition-colors" to="/shop">Terms</Link>
               <Link className="hover:text-[#ffffff] transition-colors" to="/profile">Shipping</Link>

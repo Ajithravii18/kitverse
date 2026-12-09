@@ -454,7 +454,7 @@ const HomeHeroLandingScrollAnimation: React.FC<HomeHeroLandingScrollAnimationPro
           }
           className="flex flex-col items-center will-change-transform"
         >
-        <span className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#000000]/15 bg-white/90 backdrop-blur-sm px-3.5 py-1 text-[11px] font-medium uppercase tracking-[0.18em] text-[#000000] shadow-sm">
+        <span className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#000000]/15 bg-white/90 backdrop-blur-sm px-4 py-2 text-[14px] font-medium uppercase tracking-[0.14em] text-[#000000] shadow-sm">
           02 — 8 Match-Grade Silhouettes
         </span>
         <h2 className="max-w-[92vw] md:max-w-[78vw] text-center text-[#000000] text-[clamp(1.35rem,4.2vw,3.85rem)] font-medium tracking-[-0.03em] leading-[1.35] md:leading-[1.24]">
@@ -500,7 +500,7 @@ const HomeHeroLandingScrollAnimation: React.FC<HomeHeroLandingScrollAnimationPro
             );
           })}
         </h2>
-        <p className="mt-5 text-[12px] font-semibold uppercase tracking-[0.16em] text-[#000000]">
+        <p className="mt-6 text-[14px] font-semibold uppercase tracking-[0.14em] text-[#000000]">
           Explore your matchday silhouette
         </p>
         </motion.div>
@@ -528,7 +528,7 @@ const HomeHeroLandingScrollAnimation: React.FC<HomeHeroLandingScrollAnimationPro
       </div>
 
       {/* Phase 3 Final Destination: Existing 8-Card Expanding Blades Vitrine */}
-      <div className="relative z-10 w-full max-w-[1200px] mx-auto px-6">
+      <div className="relative z-10 container py-16 lg:py-24">
         <div ref={headerWrapRef} className="will-change-transform">
           {header}
         </div>

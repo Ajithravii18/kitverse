@@ -46,20 +46,20 @@ export const TestimonialCard: React.FC<TestimonialItem & { className?: string }>
   return (
     <article
       className={cn(
-        "testimonial-card flex flex-col justify-between gap-5 p-6 bg-[#ffffff] border border-[#e2e8f0] hover:border-[#090d16]/40 rounded-[14px] w-[320px] sm:w-[380px] flex-shrink-0 transition-colors",
+        "testimonial-card flex flex-col justify-between gap-4 p-6 bg-[#ffffff] border border-[#e2e8f0] hover:border-[#090d16]/40 rounded-[16px] w-[320px] md:w-[380px] flex-shrink-0 transition-colors",
         className
       )}
     >
       <div className="flex items-center justify-between gap-3">
-        <span className="font-condensed text-[28px] font-bold leading-none text-[#090d16] tabular-nums">
+        <span className="font-condensed text-[24px] font-bold leading-none text-[#090d16] tabular-nums">
           {rating}
         </span>
-        <span className="text-[11px] font-semibold tracking-[0.06em] uppercase px-3 py-1 rounded-[24px] bg-[#090d16] text-[#ffffff]">
+        <span className="text-[14px] font-semibold tracking-[0.04em] uppercase px-3 py-1 rounded-full bg-[#090d16] text-[#ffffff]">
           VERIFIED
         </span>
       </div>
 
-      <blockquote className="text-[#090d16] text-[15px] sm:text-[16px] leading-relaxed">
+      <blockquote className="text-[#090d16] text-[16px] leading-relaxed">
         &ldquo;{quote}&rdquo;
       </blockquote>
 
@@ -83,7 +83,7 @@ export const TestimonialCard: React.FC<TestimonialItem & { className?: string }>
         )}
         <div className="min-w-0">
           <h3 className="text-[14px] font-semibold text-[#090d16] truncate">{authorName}</h3>
-          <p className="text-[12.5px] text-[#475569] truncate">{authorTitle}</p>
+          <p className="text-[14px] text-[#475569] truncate">{authorTitle}</p>
         </div>
       </div>
     </article>
@@ -121,23 +121,23 @@ export const HorizontalScroller: React.FC<HorizontalScrollerProps> = ({
 
 export default function TestimonialsSection({ data }: { data: TestimonialsData }) {
   return (
-    <div className="testimonials-section relative flex flex-col gap-6 w-full max-w-[1200px] mx-auto px-6">
+    <div className="testimonials-section relative flex flex-col gap-6 container">
       <div className="kv-section-header flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div className="min-w-0">
           {data.kicker && (
-            <div className="kv-kicker inline-flex items-center gap-2 text-[#475569] mb-1.5">
+            <div className="kv-kicker inline-flex items-center gap-2 text-[#475569] mb-2">
               <span className="w-1.5 h-1.5 rounded-full bg-[#0099ff]" aria-hidden="true" />
               <span>{data.kicker}</span>
             </div>
           )}
           <h2 className="kv-heading text-[#090d16]">{data.title}</h2>
-          <p className="kv-body text-[#475569] mt-1.5 max-w-[54ch]">{data.subtitle}</p>
+          <p className="kv-body text-[#475569] mt-2 max-w-[54ch]">{data.subtitle}</p>
         </div>
         <div className="flex items-baseline gap-3 shrink-0">
-          <span className="font-condensed text-[44px] font-extrabold leading-none tracking-[-0.02em] text-[#090d16] tabular-nums">
+          <span className="font-condensed text-[48px] font-extrabold leading-none tracking-[-0.02em] text-[#090d16] tabular-nums">
             5.0
           </span>
-          <div className="text-[13px] text-[#475569] leading-snug">
+          <div className="text-[14px] text-[#475569] leading-snug">
             <span className="block font-semibold text-[#090d16]">Verified Dispatches</span>
             <span>Crest, fabric &amp; fit rating</span>
           </div>

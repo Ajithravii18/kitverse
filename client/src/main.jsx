@@ -1,6 +1,5 @@
 import './style.css';
 import './animations.css';
-import './brand-colors.css';
 import './loading.css';
 import React, { Suspense } from 'react';
 import { createRoot } from 'react-dom/client';

@@ -5,7 +5,14 @@ export default {
     './client/src/**/*.{js,ts,jsx,tsx}',
   ],
   darkMode: 'class',
+  corePlugins: {
+    container: false,
+  },
   theme: {
+    screens: {
+      md: '768px',
+      lg: '1024px',
+    },
     extend: {
       colors: {
         void: '#090d16',
@@ -14,7 +21,7 @@ export default {
         'figure-black': '#090d16',
         'machine-gray': '#475569',
         'calibration-gray': '#e2e8f0',
-        'cobalt': '#0099ff',
+        cobalt: '#0099ff',
         surface: {
           DEFAULT: '#ffffff',
           elevated: '#f8fafc',
@@ -28,16 +35,10 @@ export default {
         border: '#e2e8f0',
       },
       fontFamily: {
-        sans: ['Space Grotesk', 'ui-sans-serif', 'system-ui', '-apple-system', 'sans-serif'],
-        display: ['Barlow Condensed', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-        condensed: ['Barlow Condensed', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-        mono: ['Space Grotesk', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-        hardbop: ['Barlow Condensed', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-        'heading-now': ['Barlow Condensed', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-        'headline-md': ['Barlow Condensed', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-        'headline-sm': ['Barlow Condensed', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-        'headline-lg': ['Barlow Condensed', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-        'title-editorial': ['Barlow Condensed', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        sans: ['IBM Plex Sans', 'ui-sans-serif', 'system-ui', '-apple-system', 'sans-serif'],
+        display: ['IBM Plex Sans', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        condensed: ['IBM Plex Sans', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        mono: ['IBM Plex Sans', 'ui-sans-serif', 'system-ui', 'sans-serif'],
       },
       borderRadius: {
         vitrine: '17.6px',
