@@ -276,7 +276,7 @@ export default function ShopPage() {
 
       {/* Item Categories (SaaS Vertical Nav) */}
       <div className="flex flex-col gap-0.5" role="group" aria-label="Item categories">
-        <span className="text-xs uppercase tracking-[0.14em] text-ink-muted font-semibold px-2 mb-1">
+        <span className="text-xs uppercase tracking-[0.14em] text-ink-muted font-semibold px-2 mb-1 font-mono">
           Item Category
         </span>
         <button
@@ -290,11 +290,11 @@ export default function ShopPage() {
           }`}
         >
           <span>All Items</span>
-          <span className={`text-xs tabular-nums ${productType === 'all' ? 'text-ink-muted' : 'text-ink-muted'}`}>
+          <span className={`text-xs tabular-nums ${productType === 'all' ? 'text-bone/60' : 'text-ink-muted'}`}>
             {baseFiltered.length}
           </span>
         </button>
-        {productTypes.map((typeKey) => {
+        {productTypes.filter((typeKey) => (typeCounts[typeKey] || 0) > 0).map((typeKey) => {
           const active = productType === typeKey;
           return (
             <button
@@ -307,7 +307,7 @@ export default function ShopPage() {
               }`}
             >
               <span>{typeLabels[typeKey]}</span>
-              <span className={`text-xs tabular-nums ${active ? 'text-ink-muted' : 'text-ink-muted'}`}>
+              <span className={`text-xs tabular-nums ${active ? 'text-bone/60' : 'text-ink-muted'}`}>
                 {typeCounts[typeKey] || 0}
               </span>
             </button>
@@ -317,7 +317,7 @@ export default function ShopPage() {
 
       {/* Team Type */}
       <div className="flex flex-col gap-1.5 pt-2.5 border-t border-ink/10" role="group" aria-label="Team category">
-        <span className="text-xs uppercase tracking-[0.14em] text-ink-muted font-semibold px-1">
+        <span className="text-xs uppercase tracking-[0.14em] text-ink-muted font-semibold px-1 font-mono">
           Team Type
         </span>
         <div className="grid grid-cols-3 gap-1.5">
@@ -440,11 +440,11 @@ export default function ShopPage() {
         {/* LEFT SAAS SIDEBAR (Desktop) */}
         <aside
           aria-label="Catalogue filters"
-          className="hidden lg:block w-[264px] shrink-0 bg-stone border-r border-ink/10"
+          className="hidden lg:block w-[248px] xl:w-[264px] shrink-0 bg-stone border-r border-ink/10"
         >
-          <div className="sticky top-16 h-[calc(100dvh-64px)] overflow-y-auto px-4 py-3.5 flex flex-col">
+          <div className="sticky top-16 h-[calc(100dvh-64px)] overflow-y-auto px-4 py-5 flex flex-col">
             <div className="mb-3 pb-2.5 border-b border-ink/10 shrink-0">
-              <span className="text-xs uppercase tracking-[0.14em] text-ink-muted font-semibold block">
+              <span className="text-xs uppercase tracking-[0.14em] text-ink-muted font-semibold block font-mono">
                 Archive Index
               </span>
               <span className="text-[14px] font-semibold text-ink">Filter &amp; Surf</span>
@@ -479,43 +479,70 @@ export default function ShopPage() {
         )}
 
         {/* RIGHT MAIN CATALOGUE */}
-        <main className="flex-1 min-w-0 px-6 md:px-10 py-5 lg:py-6 flex flex-col gap-6">
+        <main className="flex-1 min-w-0 px-4 sm:px-6 lg:px-8 py-6 lg:py-8 flex flex-col gap-6">
+          {/* Editorial masthead */}
+          <header className="flex flex-col gap-2 border-b border-ink/10 pb-5">
+            <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-ink-muted">
+              Archive Index — Edition 2026
+            </span>
+            <div className="flex flex-wrap items-end justify-between gap-3">
+              <h1 className="font-display text-[32px] font-medium leading-none tracking-[-0.03em] text-ink md:text-[40px]">
+                {productType === 'all' ? 'The full collection' : typeLabels[productType]}
+              </h1>
+              <span className="font-mono text-[11px] uppercase tracking-[0.12em] tabular-nums text-ink-muted">
+                {sortedProducts.length} {sortedProducts.length === 1 ? 'item' : 'items'}
+              </span>
+            </div>
+            <p className="max-w-[56ch] text-[13px] leading-relaxed text-ink-muted">
+              Match-issue jerseys, shorts and track pieces from the current archive. Filter by silhouette, club or grade.
+            </p>
+          </header>
+
           {/* Compact Top Toolbar */}
           <div className="flex items-center justify-between gap-3">
-            <span className="text-[12px] text-ink-muted font-medium tabular-nums">
-              {sortedProducts.length} {sortedProducts.length === 1 ? 'item' : 'items'}
-            </span>
-
-            <div className="flex items-center gap-2.5">
+            <div className="flex items-center gap-2">
+              <span className="hidden sm:inline font-mono text-[10px] uppercase tracking-[0.14em] text-ink-muted">
+                Filter &amp; sort
+              </span>
               {isMobile && (
                 <button
                   type="button"
                   onClick={() => setMobileFiltersOpen(true)}
-                  className="h-9 px-4 rounded-[54px] bg-ink text-bone text-[12px] font-semibold uppercase tracking-[0.06em] cursor-pointer"
+                  className="inline-flex h-9 items-center justify-center rounded-full bg-ink px-5 text-[11px] font-semibold uppercase tracking-[0.08em] text-bone transition-colors hover:bg-ink/85 cursor-pointer"
                 >
                   Filters {activeFilterCount > 0 && `(${activeFilterCount})`}
                 </button>
               )}
-              <label className="flex items-center gap-2 bg-stone border border-ink/12 rounded-[54px] px-3.5 h-9">
-                <span className="text-xs uppercase tracking-[0.1em] text-ink-muted font-semibold">Sort</span>
-                <select
-                  value={sort}
-                  onChange={(e) => updateParam('sort', e.target.value)}
-                  aria-label="Sort products"
-                  className="bg-transparent text-[12.5px] font-medium text-ink focus:outline-none cursor-pointer"
+              {activeFilterCount > 0 && (
+                <button
+                  type="button"
+                  onClick={clearFilters}
+                  className="inline-flex h-9 items-center justify-center rounded-full border border-ink/15 bg-paper px-4 text-[11px] font-semibold uppercase tracking-[0.08em] text-ink transition-colors hover:border-ink/40 cursor-pointer"
                 >
-                  <option value="featured">Featured</option>
-                  <option value="newest">Season</option>
-                  <option value="price-low">Price: Low → High</option>
-                  <option value="price-high">Price: High → Low</option>
-                  <option value="name">Name: A → Z</option>
-                </select>
-              </label>
+                  Clear ({activeFilterCount})
+                </button>
+              )}
             </div>
+
+            <label className="flex h-9 items-center gap-2 rounded-full border border-ink/15 bg-stone px-3.5">
+              <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-ink-muted">Sort</span>
+              <select
+                value={sort}
+                onChange={(e) => updateParam('sort', e.target.value)}
+                aria-label="Sort products"
+                className="cursor-pointer bg-transparent text-[12.5px] font-medium text-ink focus:outline-none"
+              >
+                <option value="featured">Featured</option>
+                <option value="newest">Season</option>
+                <option value="price-low">Price: Low → High</option>
+                <option value="price-high">Price: High → Low</option>
+                <option value="name">Name: A → Z</option>
+              </select>
+            </label>
           </div>
 
           {storageWarning && (
-            <p className="px-4 py-2.5 rounded-xl bg-red-50 text-red-800 text-[13px]" role="status">
+            <p className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-[13px] text-amber-900" role="status">
               {storageWarning}
             </p>
           )}
@@ -537,13 +564,13 @@ export default function ShopPage() {
               </button>
             </div>
           ) : sortedProducts.length === 0 ? (
-            <div className="py-24 flex flex-col items-center justify-center gap-4 text-center rounded-2xl bg-stone border border-ink/[0.08] p-8">
-              <p className="text-[18px] font-semibold text-ink">No matches in this edition</p>
-              <p className="text-[14px] text-ink-muted">Try adjusting or clearing your active filters.</p>
+            <div className="rounded-2xl border border-ink/10 bg-stone p-8 py-24 flex flex-col items-center justify-center gap-4 text-center">
+              <p className="font-display text-[20px] font-semibold text-ink">No matches in this edition</p>
+              <p className="text-[13px] text-ink-muted">Try adjusting or clearing your active filters.</p>
               <button
                 type="button"
                 onClick={clearFilters}
-                className="px-6 py-2.5 rounded-[54px] bg-ink text-bone text-[12px] font-semibold uppercase tracking-[0.08em] cursor-pointer"
+                className="inline-flex h-9 items-center justify-center rounded-full bg-ink px-5 text-[11px] font-semibold uppercase tracking-[0.08em] text-bone transition-colors hover:bg-ink/85 cursor-pointer"
               >
                 Reset Filters
               </button>
@@ -552,21 +579,21 @@ export default function ShopPage() {
             <div className="flex flex-col gap-12">
               {categorySections.map((section, sIdx) => (
                 <section key={section.type} aria-label={section.label} className="flex flex-col gap-5">
-                  <div className="flex items-end justify-between pb-3 border-b border-ink/10">
+                  <div className="flex items-end justify-between gap-4 border-b border-ink/10 pb-3">
                     <div>
-                      <span className="text-xs uppercase tracking-[0.14em] text-ink-muted font-semibold block mb-1">
+                      <span className="mb-1 block font-mono text-[10px] uppercase tracking-[0.16em] text-ink-muted">
                         {String(sIdx + 1).padStart(2, '0')} — Category
                       </span>
-                      <h2 className="text-[24px] sm:text-[28px] font-semibold tracking-[-0.03em] text-ink leading-none">
+                      <h2 className="font-display text-[26px] font-semibold leading-none tracking-[-0.03em] text-ink sm:text-[30px]">
                         {section.label}
                       </h2>
                     </div>
-                    <span className="text-[13px] font-medium text-ink-muted tabular-nums">
+                    <span className="font-mono text-[11px] tabular-nums text-ink-muted">
                       {section.items.length} {section.items.length === 1 ? 'piece' : 'pieces'}
                     </span>
                   </div>
 
-                  <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-5">
+                  <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:gap-5 xl:grid-cols-4">
                     {section.items.map((product, idx) => (
                       <ProductCard key={product.slug} p={product} pIdx={idx} onOpen={setSelectedProduct} />
                     ))}

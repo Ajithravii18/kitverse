@@ -390,7 +390,7 @@ const HomeHeroLandingScrollAnimation: React.FC<HomeHeroLandingScrollAnimationPro
         ref={bgLayerRef}
         aria-hidden="true"
         style={{ perspective: "1200px" }}
-        className="pointer-events-none absolute inset-0 z-0 will-change-opacity"
+        className="pointer-events-none absolute inset-0 z-0 overflow-hidden will-change-opacity"
       >
         <motion.div
           style={
@@ -404,14 +404,14 @@ const HomeHeroLandingScrollAnimation: React.FC<HomeHeroLandingScrollAnimationPro
                   transformOrigin: "center bottom",
                 }
           }
-          className="w-full h-full will-change-transform"
+          className="w-full h-full overflow-hidden will-change-transform"
         >
         <Swiper
           modules={[Autoplay, EffectFade]}
           effect="fade"
-          autoplay={{ delay: 3200, disableOnInteraction: false }}
+          autoplay={shouldReduceMotion ? false : { delay: 3200, disableOnInteraction: false }}
           loop
-          speed={1200}
+          speed={shouldReduceMotion ? 0 : 1200}
           className="w-full h-full"
         >
           {categories.map((cat, i) => (
@@ -419,7 +419,7 @@ const HomeHeroLandingScrollAnimation: React.FC<HomeHeroLandingScrollAnimationPro
               <img
                 src={cat.image}
                 alt=""
-                className="absolute inset-0 w-full h-full object-cover scale-105 filter saturate-[0.7] contrast-[1.04]"
+                className="absolute inset-0 w-full h-full object-cover filter saturate-[0.7] contrast-[1.04]"
               />
               <div
                 className="absolute inset-0"

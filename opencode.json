@@ -1,0 +1,12 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "servers": {
+      "onepagelove": {
+        "type": "remote",
+        "url": "https://api.onepagelove.com/mcp",
+        "protocol": "legacy"
+      }
+    }
+  }
+}

@@ -1,3 +1,4 @@
+import './variables.css';
 import './style.css';
 import './animations.css';
 import './loading.css';

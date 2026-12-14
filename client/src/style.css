@@ -4,10 +4,6 @@
 .kv-dark-surface button:focus-visible,.kv-dark-surface a:focus-visible,.kv-dark-surface input:focus-visible,footer button:focus-visible,footer a:focus-visible,footer input:focus-visible{outline:2px solid var(--kv-bone);outline-offset:3px}
 
 /* Mobile storefront base rules (reset at 768px+) */
-.kv-section {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 560px;
-}
 .hero-nav-mobile-panel {
   position: absolute;
   top: 100%;
@@ -31,22 +27,11 @@
   object-fit: contain;
   object-position: center bottom;
 }
-#choose-by-team .card-105 {
+#choose-by-team .kv-team-card {
   min-height: 128px;
-}
-#choose-by-team .card-105-reveal {
-  display: none;
-}
-.kv-section article.group button[aria-label="Wishlist"] {
-  min-width: 44px;
-  min-height: 44px;
 }
 
 @media (min-width: 768px) {
-  .kv-section {
-    content-visibility: visible;
-    contain-intrinsic-size: auto;
-  }
   [data-purpose="hero-editorial"] {
     height: calc(100dvh - 96px);
     min-height: 540px;
@@ -54,9 +39,6 @@
   [data-purpose="hero-editorial"] .hero-model-stage img {
     max-height: 70vh;
     width: auto;
-  }
-  #choose-by-team .card-105-reveal {
-    display: flex;
   }
 }
 
@@ -68,7 +50,7 @@
 /* Touch targets and readable controls on small screens. */
 .chips button,.sort select,nav,.text-link{font-size:14px}.bag,.chips button,.quantity button{min-height:44px}.quantity button{min-width:44px}.product .type{font-size:12px}@media (min-width: 768px){.product h3{font-size:15px}}
 /* Sticky navigation with always-visible club and country collections. */
-html{scroll-padding-top:135px}.desktop-nav .current:after{content:'';position:absolute;height:3px;background:var(--color-primary);bottom:18px;left:0;right:0}.site-header .bag{margin-left:auto;gap:9px;min-height:44px}.filters{margin-top:18px}.quantity button:disabled{opacity:.35;cursor:not-allowed}
+html{scroll-padding-top:80px}.desktop-nav .current:after{content:'';position:absolute;height:3px;background:var(--color-primary);bottom:18px;left:0;right:0}.site-header .bag{margin-left:auto;gap:9px;min-height:44px}.filters{margin-top:18px}.quantity button:disabled{opacity:.35;cursor:not-allowed}
 @media (min-width: 1024px) { .mobile-collections .current { border-bottom-color: var(--color-primary); color: var(--ink); font-weight: 700; } }
 @media (min-width: 768px) {
   /* Nav */
@@ -93,34 +75,6 @@ html{scroll-padding-top:135px}.desktop-nav .current:after{content:'';position:ab
   /* Section heading tight */
   /* Dialog */
   /* Toast */
-}
-
-/* ── BESTSELLERS / MOST POPULAR SECTION ── */
-
-/* Grid */
-.bestsellers-grid, .products {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 20px;
-}
-
-/* Ranking Number Watermark */
-
-/* Top Tags Row */
-
-/* Product Image Stage */
-
-/* Info Section */
-
-/* Footer */
-
-/* Responsive */
-@media (min-width: 1024px) {
-  .bestsellers-grid, .products { grid-template-columns: repeat(2, 1fr); gap: 16px; }
-}
-@media (min-width: 768px) {
-  .bestsellers-grid, .products { grid-template-columns: repeat(2, 1fr); gap: 12px; }
-  /* Tighten card padding on small screens */
 }
 
 /* ── SHOP BY TEAM CAROUSEL SECTION ── */
@@ -257,9 +211,6 @@ html{scroll-padding-top:135px}.desktop-nav .current:after{content:'';position:ab
 
 /* Interaction fixes shared by product, bag and information dialogs. */
 :focus-visible { outline: 3px solid var(--color-primary); outline-offset: 4px; }
-@media (min-width: 1024px) {
-  .mobile-collections .current { border-bottom-color: var(--color-primary); color: var(--ink); font-weight: 700; }
-}
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none; transition: none; scroll-behavior: auto; }
 }
@@ -300,19 +251,6 @@ html{scroll-padding-top:135px}.desktop-nav .current:after{content:'';position:ab
 ------------------------------------------- */
 
 /* -------------------------------------------
-   CARD HOVER � lift + shadow
-------------------------------------------- */
-.product {
-  transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-.product:hover {
-  transform: translateY(-5px);
-}
-.product:hover .product-image {
-  box-shadow: 0 14px 36px rgba(24, 26, 22, 0.13);
-}
-
-/* -------------------------------------------
    MICRO INTERACTIONS
 ------------------------------------------- */
 
@@ -343,18 +281,30 @@ html{scroll-padding-top:135px}.desktop-nav .current:after{content:'';position:ab
 .mobile-collections::-webkit-scrollbar, .filters::-webkit-scrollbar, .qualities::-webkit-scrollbar { display: none; }
 .mobile-collections, .filters, .qualities { -ms-overflow-style: none; scrollbar-width: none; }
 
-/* Added from Stitch */
-
-@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0;}main>:last-child{margin-bottom:0;}}
-
+/* Base document styles — Tailwind utility classes remain the single source of truth for layout. */
 @layer base {
-  html, body { 
+  html,
+  body {
     margin: 0;
     padding: 0;
-    background-color: #fcf8f9;
-    color: #1c1b1c;
+    background-color: var(--kv-paper);
+    color: var(--kv-ink);
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    overscroll-behavior: none;
+    overflow-x: clip;
+  }
+
+  main > :first-child {
+    margin-top: 0;
+  }
+
+  main > :last-child {
+    margin-bottom: 0;
   }
 }
 
@@ -377,24 +327,14 @@ html{scroll-padding-top:135px}.desktop-nav .current:after{content:'';position:ab
 .stagger-group.is-revealed > *:nth-child(8) { transition-delay: 320ms; opacity: 1; transform: translateY(0); }
 .stagger-group.is-revealed > *:nth-child(n+9) { transition-delay: 360ms; opacity: 1; transform: translateY(0); }
 
-@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0;}main>:last-child{margin-bottom:0;}}
-
 /* Home page editorial surfaces: monochrome gradients & refined rounded geometry. */
-.kv-matchday{height:min(105vh,980px);}
-.kv-matchday .sticky{top:0;height:100dvh;}
-.kv-matchday [data-purpose="about-editorial-zoom"]{isolation:isolate;}
-.kv-section{scroll-margin-top:80px;position:relative;}
 .kv-footer{
   background:
     radial-gradient(ellipse 70% 45% at 50% 0%, rgba(255, 255, 255, 0.06), transparent 65%),
     linear-gradient(180deg, #0a0a0c 0%, #000000 100%);
 }
-@media (min-width: 768px){
-  .kv-matchday{height:100svh;min-height:600px;}
-  .kv-matchday .sticky{height:100svh;}
-}
 @media(prefers-reduced-motion:reduce){
-  .kv-matchday video,#shop-by-category img{transition:none;}
+  #about-kitverse video,#shop-by-category img{transition:none;}
 }
 
 /* Mobile-first hero & footer framing (reset to desktop concept at 768px+) */
@@ -422,16 +362,16 @@ html{scroll-padding-top:135px}.desktop-nav .current:after{content:'';position:ab
 }
 
 .hero-title-outline-layer {
-  display: flex;
+  display: none;
   top: clamp(11.75rem, 35%, 14.5rem);
   z-index: 20;
 }
 
 .hero-title-back-layer .giant-hero-title,
 .hero-title-outline-layer .giant-hero-title {
-  font-size: clamp(2.55rem, 16vw, 5.75rem);
+  font-size: clamp(2.35rem, 15.5vw, 5.75rem);
   line-height: 0.9;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.05em;
   white-space: nowrap;
   padding-inline: 0;
 }
@@ -455,6 +395,10 @@ html{scroll-padding-top:135px}.desktop-nav .current:after{content:'';position:ab
     top: 62%;
   }
 
+  .hero-title-outline-layer {
+    display: flex;
+  }
+
   .hero-title-back-layer .giant-hero-title,
   .hero-title-outline-layer .giant-hero-title {
     font-size: clamp(3.2rem, 17.5vw, 17rem);
@@ -475,71 +419,6 @@ html{scroll-padding-top:135px}.desktop-nav .current:after{content:'';position:ab
   display: none;
 }
 
-#quality-grades .kv-grade-accordion {
-  overflow: hidden;
-  border-radius: 16px;
-  background: var(--kv-paper);
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
-}
-
-#quality-grades .kv-grade-accordion--athletic {
-  background: var(--kv-obsidian-card);
-}
-
-#quality-grades .kv-grade-summary {
-  display: flex;
-  min-height: 76px;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 16px 20px;
-  cursor: pointer;
-  list-style: none;
-}
-
-#quality-grades .kv-grade-summary::-webkit-details-marker {
-  display: none;
-}
-
-#quality-grades .kv-grade-summary > span:first-child {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-#quality-grades .kv-grade-summary strong {
-  color: var(--kv-ink);
-  font-size: 18px;
-  line-height: 1.1;
-}
-
-#quality-grades .kv-grade-summary small {
-  color: var(--kv-ink-muted);
-  font-size: 14px;
-}
-
-#quality-grades .kv-grade-accordion--athletic .kv-grade-summary strong,
-#quality-grades .kv-grade-accordion--athletic .kv-grade-summary small {
-  color: var(--kv-bone);
-}
-
-#quality-grades .kv-grade-accordion-indicator {
-  font-size: 24px;
-  line-height: 1;
-  transition: transform 160ms ease;
-}
-
-#quality-grades .kv-grade-accordion[open] .kv-grade-accordion-indicator {
-  transform: rotate(45deg);
-}
-
-#quality-grades .kv-grade-title,
-#quality-grades .kv-grade-subtitle,
-#quality-grades .kv-grade-accordion .card-105-reveal,
-#quality-grades .kv-grade-highlight {
-  display: none;
-}
-
 @media (min-width: 768px) {
   #shop-by-category .kv-focus-card:nth-of-type(n + 5),
   #featured-kits .grid > article:nth-of-type(n + 3),
@@ -547,27 +426,6 @@ html{scroll-padding-top:135px}.desktop-nav .current:after{content:'';position:ab
   #match-shorts .grid > article:nth-of-type(n + 3),
   #track-pants .grid > article:nth-of-type(n + 3) {
     display: flex;
-  }
-
-  #quality-grades .kv-grade-accordion {
-    overflow: visible;
-    background: transparent;
-    box-shadow: none;
-  }
-
-  #quality-grades .kv-grade-summary {
-    display: none;
-  }
-
-  #quality-grades .kv-grade-title,
-  #quality-grades .kv-grade-subtitle,
-  #quality-grades .kv-grade-accordion .card-105-reveal,
-  #quality-grades .kv-grade-highlight {
-    display: block;
-  }
-
-  #quality-grades .kv-grade-highlight {
-    display: inline-flex;
   }
 }
 

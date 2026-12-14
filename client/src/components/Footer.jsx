@@ -16,7 +16,7 @@ export default function Footer() {
 
   return (
     <footer className="bg-ink text-ink-muted pt-16 pb-12 rounded-t-[28px] md:rounded-t-[36px] relative z-30 mt-auto">
-      <div className="max-w-[1200px] mx-auto px-6">
+      <div className="mx-auto max-w-[1280px] px-4 md:px-6 lg:px-8">
         <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-[1.35fr_1.75fr_1fr_1fr_1fr_1fr] gap-8 lg:gap-6 pb-14 border-b border-bone/12">
           <div className="col-span-2 lg:col-span-1 pr-2">
             <Link className="text-2xl font-semibold tracking-[-0.04em] text-bone block mb-4" to="/">

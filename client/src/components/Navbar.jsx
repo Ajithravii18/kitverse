@@ -37,40 +37,23 @@ export default function Navbar() {
 
   return (
     <>
-      {/* TOP ANNOUNCEMENT TICKER */}
-      <div className="bg-ink text-ink-muted h-8 flex items-center overflow-hidden text-[13px] tracking-[0.01em] font-light select-none relative z-50">
-        <div className="flex w-max animate-marquee whitespace-nowrap">
-          <div className="flex items-center gap-8 px-4 font-normal">
-            <span>Limited Features Available</span>
-            <span>Global Express Shipping</span>
-            <span>01 Collection Now Live</span>
-            <span>Curated Archival Football Subculture</span>
-            <span>Limited Features Available</span>
-            <span>Global Express Shipping</span>
-            <span>01 Collection Now Live</span>
-            <span>Curated Archival Football Subculture</span>
-          </div>
-          <div className="flex items-center gap-8 px-4 font-normal" aria-hidden="true">
-            <span>Limited Features Available</span>
-            <span>Global Express Shipping</span>
-            <span>01 Collection Now Live</span>
-            <span>Curated Archival Football Subculture</span>
-            <span>Limited Features Available</span>
-            <span>Global Express Shipping</span>
-            <span>01 Collection Now Live</span>
-            <span>Curated Archival Football Subculture</span>
-          </div>
+      {/* STATIC ANNOUNCEMENT BAR */}
+      <div className="relative z-50 flex h-8 items-center bg-ink text-bone/80" role="region" aria-label="Store announcements">
+        <div className="mx-auto flex w-full max-w-[1280px] items-center justify-between gap-4 px-4 font-mono text-[10px] uppercase tracking-[0.14em] sm:px-6 lg:px-8">
+          <span>Free shipping over ₹1,499</span>
+          <span className="hidden sm:inline">Dispatch in 24–48h</span>
+          <span>Edition 2026</span>
         </div>
       </div>
 
       {/* MINIMAL STICKY TOP NAV */}
-      <header className="sticky top-0 z-40 bg-paper/95 backdrop-blur-md border-b border-ink/[0.08] h-16 flex items-center">
-        <div className="w-full px-6 md:px-10 flex items-center justify-between">
-          <div className="flex items-center gap-[28px]">
-            <Link className="shrink-0 text-[16px] font-medium tracking-[0.01em] text-ink" to="/">
+      <header className="sticky top-0 z-40 flex h-16 items-center border-b border-ink/[0.06] bg-paper/80 backdrop-blur-xl">
+        <div className="mx-auto w-full max-w-[1280px] px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3">
+          <div className="flex min-w-0 items-center gap-6">
+            <Link className="shrink-0 font-display text-[17px] font-semibold uppercase tracking-[0.02em] text-ink" to="/">
               KITVERSE
             </Link>
-            <nav className="hidden lg:flex items-center gap-[26px] text-[14px] font-normal tracking-[0.01em] text-ink">
+            <nav aria-label="Primary" className="hidden lg:flex items-center gap-6 text-[13px] font-normal text-ink">
               <Link className="hover:text-ink-muted transition-colors py-1 whitespace-nowrap" to="/shop">Shop All</Link>
               <Link className="hover:text-ink-muted transition-colors py-1 whitespace-nowrap" to="/shop?category=club">Club Kits</Link>
               <Link className="hover:text-ink-muted transition-colors py-1 whitespace-nowrap" to="/shop?category=national">National</Link>
@@ -79,20 +62,23 @@ export default function Navbar() {
             </nav>
           </div>
 
-          <div className="flex items-center gap-5 shrink-0">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-4 md:gap-5">
             <button
               type="button"
               onClick={() => setIsSearchOpen(true)}
               aria-label="Search"
-              className="text-[14px] font-normal tracking-[0.01em] text-ink hover:text-ink-muted transition-colors cursor-pointer"
+              className="flex h-10 items-center justify-center rounded-full px-2 text-[13px] font-normal text-ink transition-colors hover:text-ink-muted cursor-pointer sm:px-0"
             >
-              Search
+              <svg className="h-[18px] w-[18px] sm:hidden" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.75" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              </svg>
+              <span className="hidden sm:inline">Search</span>
             </button>
 
             <Link
               to="/profile"
               aria-label="User Profile"
-              className="hidden sm:inline-block text-[14px] font-normal tracking-[0.01em] text-ink hover:text-ink-muted transition-colors"
+              className="hidden sm:inline-block text-[13px] font-normal text-ink hover:text-ink-muted transition-colors"
             >
               Account
             </Link>
@@ -101,7 +87,7 @@ export default function Navbar() {
               type="button"
               onClick={() => setIsCartOpen(true)}
               aria-label={`Bag with ${cartItemCount} items`}
-              className="px-[22px] py-[8px] rounded-[54px] bg-ink text-bone hover:opacity-80 font-bold text-[14px] tracking-[0.01em] transition-opacity flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+              className="flex h-10 items-center gap-1.5 rounded-full bg-ink px-4 text-[13px] font-semibold text-bone transition-opacity hover:opacity-80 sm:h-9 sm:px-[22px] sm:text-[14px] cursor-pointer whitespace-nowrap"
             >
               <span>Bag</span>
               <span className="tabular-nums">({cartItemCount})</span>
@@ -110,8 +96,10 @@ export default function Navbar() {
             <button
               type="button"
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              className="lg:hidden p-2 text-ink cursor-pointer"
+              className="lg:hidden p-1.5 text-ink cursor-pointer"
               aria-label="Toggle menu"
+              aria-expanded={isMobileMenuOpen}
+              aria-controls="storefront-mobile-navigation"
             >
               <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 {isMobileMenuOpen ? (
@@ -125,16 +113,21 @@ export default function Navbar() {
         </div>
 
         {isMobileMenuOpen && (
-          <div className="lg:hidden absolute top-16 inset-x-0 bg-paper border-b border-ink/10 px-6 py-4 flex flex-col gap-3 shadow-lg z-40">
-            <Link onClick={() => setIsMobileMenuOpen(false)} className="py-2 text-sm font-medium text-ink" to="/shop">Shop All</Link>
-            <Link onClick={() => setIsMobileMenuOpen(false)} className="py-2 text-sm text-ink-muted" to="/shop?category=club">Club Kits</Link>
-            <Link onClick={() => setIsMobileMenuOpen(false)} className="py-2 text-sm text-ink-muted" to="/shop?category=national">National</Link>
-            <Link onClick={() => setIsMobileMenuOpen(false)} className="py-2 text-sm text-ink-muted" to="/shop?retro=true">Retro Archive</Link>
-            <Link onClick={() => setIsMobileMenuOpen(false)} className="py-2 text-sm font-medium text-ink flex items-center justify-between border-t border-ink/10 pt-3" to="/profile">
+          <nav
+            id="storefront-mobile-navigation"
+            aria-label="Mobile navigation"
+            className="lg:hidden absolute top-16 inset-x-0 bg-paper border-b border-ink/[0.06] px-6 py-4 flex flex-col gap-1 shadow-[0px_24px_24px_-12px_rgba(0,0,0,0.06)] z-40"
+          >
+            <Link onClick={() => setIsMobileMenuOpen(false)} className="min-h-11 py-2 flex items-center text-sm font-medium text-ink" to="/shop">Shop All</Link>
+            <Link onClick={() => setIsMobileMenuOpen(false)} className="min-h-11 py-2 flex items-center text-sm text-ink-muted" to="/shop?category=club">Club Kits</Link>
+            <Link onClick={() => setIsMobileMenuOpen(false)} className="min-h-11 py-2 flex items-center text-sm text-ink-muted" to="/shop?category=national">National</Link>
+            <Link onClick={() => setIsMobileMenuOpen(false)} className="min-h-11 py-2 flex items-center text-sm text-ink-muted" to="/shop?retro=true">Retro Archive</Link>
+            <Link onClick={() => setIsMobileMenuOpen(false)} className="min-h-11 py-2 flex items-center text-sm text-ink-muted" to="/#quality-grades">Quality</Link>
+            <Link onClick={() => setIsMobileMenuOpen(false)} className="min-h-11 py-2 text-sm font-medium text-ink flex items-center justify-between border-t border-ink/[0.06] pt-3 mt-1" to="/profile">
               <span>My Account</span>
               <span className="text-xs text-ink-muted">→</span>
             </Link>
-          </div>
+          </nav>
         )}
       </header>
 

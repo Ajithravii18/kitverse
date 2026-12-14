@@ -13,10 +13,10 @@ try{
  page.setDefaultTimeout(10000);const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.route('**/*',r=>r.request().url().startsWith(url)?r.continue():r.abort());
  await page.goto(url+'/shop?search=Liverpool&sort=price-low');
- await page.getByRole('button',{name:'Quick View',exact:true}).first().waitFor();
+ await page.getByRole('button',{name:'View Liverpool Home 23/24',exact:true}).first().waitFor();
  assert.equal(await page.getByRole('searchbox').inputValue(),'Liverpool');
  assert.equal(await page.getByRole('combobox',{name:'Sort products'}).inputValue(),'price-low');
- async function addLiverpool(){await page.getByRole('button',{name:'Quick View',exact:true}).first().click();const detail=page.getByRole('dialog',{name:'Liverpool Home 23/24',exact:true});await detail.getByRole('button',{name:/^M/}).click({force:true});await detail.getByRole('button',{name:/Add to Bag/i}).click();}
+ async function addLiverpool(){await page.getByRole('button',{name:'View Liverpool Home 23/24',exact:true}).first().click();const detail=page.getByRole('dialog',{name:'Liverpool Home 23/24',exact:true});await detail.getByRole('button',{name:/^M/}).click({force:true});await detail.getByRole('button',{name:/Add to Bag/i}).click();}
  await addLiverpool();await page.getByRole('button',{name:'Bag with 1 items'}).click();
  const drawer=page.getByRole('dialog',{name:'Shopping Bag'});
  const plus=drawer.getByRole('button',{name:'Increase Liverpool Home 23/24 quantity'});
@@ -29,7 +29,7 @@ try{
  await addLiverpool();assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('kitverse:bag:v1'))[0].qty),3);
  await page.reload();await page.getByRole('button',{name:'Bag with 3 items'}).click();
  await drawer.getByRole('link',{name:'Liverpool Home 23/24',exact:false}).last().click();
- await page.getByRole('button',{name:'Quick View',exact:true}).first().waitFor();
+ await page.getByRole('button',{name:'View Liverpool Home 23/24',exact:true}).first().waitFor();
  console.log('PASS: cart stock, shared state, persistence, product link, keyboard focus.');
 
  await page.route('**/api/products',r=>r.fulfill({status:503,contentType:'application/json',body:'{"error":"offline"}'}));
@@ -62,7 +62,7 @@ try{
  const a={...catalogue.products[0],images:[{url:'/images/jersey-placeholder.svg',label:'Front'},{url:'/images/jersey-placeholder.svg',label:'Back'}]};
  const b={...catalogue.products[1],team:a.team,images:[{url:'/images/jersey-placeholder.svg',label:'Front'}]};
  await page.route('**/api/products',r=>r.fulfill({contentType:'application/json',body:JSON.stringify({products:[a,b],demo:true})}));
- await page.goto(url+'/shop');await page.getByRole('button',{name:'Quick View',exact:true}).first().click();const fixtureDetail=page.getByRole('dialog',{name:a.name,exact:false});await fixtureDetail.getByRole('button',{name:'View Back',exact:false}).click();await fixtureDetail.getByRole('button',{name:b.name,exact:false}).click();await page.getByRole('dialog',{name:b.name,exact:false}).waitFor();await page.keyboard.press('Escape');await page.unroute('**/api/products');
+ await page.goto(url+'/shop');await page.getByRole('button',{name:'View '+a.name,exact:true}).first().click();const fixtureDetail=page.getByRole('dialog',{name:a.name,exact:false});await fixtureDetail.getByRole('button',{name:'View Back',exact:false}).click();await fixtureDetail.getByRole('button',{name:b.name,exact:false}).click();await page.getByRole('dialog',{name:b.name,exact:false}).waitFor();await page.keyboard.press('Escape');await page.unroute('**/api/products');
  console.log('PASS: related product with fewer photos stays usable.');
 
  await page.route('**/api/admin/me',r=>r.fulfill({contentType:'application/json',body:'{"authenticated":true}'}));
@@ -87,8 +87,10 @@ try{
  await hero.locator('h1').waitFor({state:'visible'});
  await page.waitForFunction(()=>{const img=document.querySelector('[data-purpose="hero-editorial"] img');return img?.complete&&img.naturalWidth>0;});
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,'Desktop hero overflows viewport');
- assert.match(await hero.locator('img').evaluate(img=>img.currentSrc),/hero_model_cutout_mobile\.webp$/);
+ assert.match(await hero.locator('img').evaluate(img=>img.currentSrc),/hero_model_cutout_hd\.png$/);
  await page.setViewportSize({width:390,height:844});
+ await page.waitForTimeout(200);
+ assert.match(await hero.locator('img').evaluate(img=>img.currentSrc),/hero_model_cutout_mobile\.webp$/);
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,'Mobile hero overflows viewport');
  assert.equal(await hero.locator('h1').isVisible(),true,'Mobile hero title is hidden');
  await hero.locator('.hero-mobile-support').waitFor({state:'visible'});
@@ -99,7 +101,7 @@ try{
  assert.ok(mobileTitleBox.y+mobileTitleBox.height<mobileImageBox.y,'Mobile hero title overlaps the image');
  assert.ok(mobileCtaBox.y+mobileCtaBox.height<mobileImageBox.y,'Mobile hero CTA overlaps the image');
  assert.ok(await page.getByRole('button',{name:'Add to bag'}).first().evaluate(el=>el.getBoundingClientRect().height>=44),'Mobile add-to-bag target is too small');
- assert.ok(await page.getByRole('button',{name:'Wishlist'}).first().evaluate(el=>el.getBoundingClientRect().width>=44),'Mobile wishlist target is too small');
+ assert.ok(await page.getByRole('button',{name:/wishlist/i}).first().evaluate(el=>el.getBoundingClientRect().width>=44),'Mobile wishlist target is too small');
  console.log('PASS: responsive hero, mobile card touch targets and no overflow on desktop/mobile.');
  await page.emulateMedia({reducedMotion:'reduce'});await page.reload();
  await hero.locator('h1').waitFor({state:'visible'});
@@ -108,7 +110,7 @@ try{
  console.log('PASS: reduced-motion hero stays visible without WebGL animation.');
  assert.deepEqual(errors,[]);
  const blocked=await browser.newPage();await blocked.addInitScript(()=>{Storage.prototype.setItem=()=>{throw Error('blocked');};});
- await blocked.route('**/*',r=>r.request().url().startsWith(url)?r.continue():r.abort());await blocked.goto(url+'/shop?search=Liverpool');await blocked.getByRole('button',{name:'Quick View',exact:true}).first().click();const blockedDetail=blocked.getByRole('dialog',{name:'Liverpool Home 23/24',exact:true});await blockedDetail.getByRole('button',{name:/^M/}).click({force:true});await blockedDetail.getByRole('button',{name:/Add to Bag/i}).click();
+ await blocked.route('**/*',r=>r.request().url().startsWith(url)?r.continue():r.abort());await blocked.goto(url+'/shop?search=Liverpool');await blocked.getByRole('button',{name:'View Liverpool Home 23/24',exact:true}).first().click();const blockedDetail=blocked.getByRole('dialog',{name:'Liverpool Home 23/24',exact:true});await blockedDetail.getByRole('button',{name:/^M/}).click({force:true});await blockedDetail.getByRole('button',{name:/Add to Bag/i}).click();
  await blocked.getByRole('button',{name:'Bag with 1 items'}).click();await blocked.getByRole('button',{name:'Proceed to Checkout',exact:false}).click();await blocked.getByText('Member sign in required',{exact:false}).waitFor();await blocked.close();
  console.log('PASS: mobile layouts, admin fixtures, blocked-storage navigation; no uncaught browser errors.');
 }finally{await browser?.close();await new Promise(r=>server.close(r));}
