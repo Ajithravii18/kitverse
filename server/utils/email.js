@@ -49,6 +49,37 @@ export async function sendOtpEmail(email, otp, actionType = 'Verification') {
         </div>
       `;
 
+  if (process.env.BREVO_API_KEY) {
+    try {
+      const senderEmail = process.env.BREVO_FROM || process.env.SMTP_USER;
+      if (!senderEmail) throw new Error('BREVO_FROM (or SMTP_USER) is required');
+      const res = await fetch('https://api.brevo.com/v3/smtp/email', {
+        method: 'POST',
+        headers: {
+          'api-key': process.env.BREVO_API_KEY,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          sender: { name: 'KITVERSE', email: senderEmail },
+          to: [{ email }],
+          subject,
+          textContent: text,
+          htmlContent: html,
+        }),
+        signal: AbortSignal.timeout(8000),
+      });
+      if (!res.ok) {
+        const body = await res.text().catch(() => '');
+        throw new Error(`Brevo HTTP ${res.status}: ${body}`);
+      }
+      console.log(`Sent real OTP email via Brevo to ${email}`);
+      return;
+    } catch (err) {
+      console.error(`Failed to send OTP email via Brevo: ${err.message}`);
+      throw problem(503, 'Email could not be delivered. Please request a new code.');
+    }
+  }
+
   if (process.env.RESEND_API_KEY) {
     try {
       const fromAddress = process.env.RESEND_FROM || 'KITVERSE <onboarding@resend.dev>';
