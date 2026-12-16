@@ -1,11 +1,12 @@
 import express from 'express';
 import bcrypt from 'bcrypt';
-import { randomInt } from 'node:crypto';
+import { randomBytes, randomInt } from 'node:crypto';
 import { User, Order } from '../models.js';
 import { problem } from '../order-service.js';
 import { consumeOtp } from '../otp.js';
 import { sendOtpEmail } from '../utils/email.js';
-import { loginLimiter, verifyLimiter, otpLimiter } from '../middleware/rate-limit.js';
+import { verifyFirebaseIdToken } from '../utils/firebaseAdmin.js';
+import { customerLoginLimiter, adminLoginLimiter, verifyLimiter, otpLimiter } from '../middleware/rate-limit.js';
 import { checkDb } from '../middleware/db.js';
 
 const router = express.Router();
@@ -14,11 +15,13 @@ const generateOTP = () => randomInt(100000, 1000000).toString();
 
 router.post('/customer/resend-verification', otpLimiter, checkDb, async (req, res, next) => {
   try {
-    const email = typeof req.body?.email==='string' ? req.body.email.trim().toLowerCase() : '';
-    if(!email)throw problem(400,'Email is required.');
-    const user = await User.findOne({ email, role:'customer' });
-    if (!user) return res.status(404).json({ error: 'User not found' });
-    if (user.isVerified) return res.status(400).json({ error: 'User is already verified' });
+    const email = typeof req.body?.email === 'string' ? req.body.email.trim().toLowerCase() : '';
+    if (!email) throw problem(400, 'Email is required.');
+    const genericMsg = 'If an unverified account exists for that email, a verification code has been sent.';
+    const user = await User.findOne({ email, role: 'customer' });
+    if (!user || user.isVerified) {
+      return res.json({ success: true, message: genericMsg });
+    }
 
     const otp = generateOTP();
     user.otp = otp;
@@ -29,10 +32,10 @@ router.post('/customer/resend-verification', otpLimiter, checkDb, async (req, re
 
     try {
       await sendOtpEmail(email, otp, 'Verification');
-      res.json({ success: true, message: 'Verification code sent.' });
-    } catch (err) {
-      res.status(500).json({ error: 'Failed to send verification email. Please try again.' });
+    } catch {
+      // Do not leak mail delivery errors or account existence on recovery/resend endpoints
     }
+    res.json({ success: true, message: genericMsg });
   } catch (err) { next(err); }
 });
 
@@ -65,7 +68,7 @@ router.post('/customer/verify', verifyLimiter, checkDb, async (req,res,next)=>{
   try {await consumeOtp({...req.body,purpose:'verification',changes:{isVerified:true}});res.json({success:true});}catch(error){next(error);}
 });
 
-router.post('/customer/login', loginLimiter, checkDb, async (req, res, next) => {
+router.post('/customer/login', customerLoginLimiter, checkDb, async (req, res, next) => {
   try {
     const {password,rememberMe}=req.body || {};
     const email=typeof req.body?.email==='string'?req.body.email.trim().toLowerCase():'';
@@ -94,12 +97,147 @@ router.post('/customer/login', loginLimiter, checkDb, async (req, res, next) => 
   } catch (err) { next(err); }
 });
 
+router.post('/customer/login-otp/request', otpLimiter, async (req, res, next) => {
+  try {
+    const email = typeof req.body?.email === 'string' ? req.body.email.trim().toLowerCase() : '';
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw problem(400, 'Enter a valid email address.');
+    await new Promise((resolve, reject) => checkDb(req, res, (err) => (err ? reject(err) : resolve())));
+    if (res.headersSent) return;
+    const genericMsg = 'If an active account exists for that email, a sign-in code has been sent.';
+    const user = await User.findOne({ email, role: 'customer' });
+    if (!user || !user.isVerified || user.isSuspended) {
+      return res.json({ success: true, message: genericMsg });
+    }
+
+    const otp = generateOTP();
+    user.otp = otp;
+    user.otpExpires = new Date(Date.now() + 15 * 60000);
+    user.otpAttempts = 0;
+    user.otpPurpose = 'login';
+    await user.save();
+
+    try {
+      await sendOtpEmail(email, otp, 'Sign In');
+    } catch {
+      // Do not leak mail delivery errors or account existence
+    }
+    res.json({ success: true, message: genericMsg });
+  } catch (err) { next(err); }
+});
+
+router.post('/customer/login-otp/verify', verifyLimiter, async (req, res, next) => {
+  try {
+    const { email, otp, rememberMe } = req.body || {};
+    if (typeof email !== 'string' || typeof otp !== 'string' || !/^\d{6}$/.test(otp)) {
+      throw problem(400, 'Enter your email and six-digit code.');
+    }
+    await new Promise((resolve, reject) => checkDb(req, res, (err) => (err ? reject(err) : resolve())));
+    if (res.headersSent) return;
+    const user = await consumeOtp({ email, otp, purpose: 'login', changes: {} });
+    if (user.isSuspended) return res.status(403).json({ error: 'This account has been suspended.' });
+    if (!user.isVerified) return res.status(403).json({ error: 'Account not verified. Please request a new OTP.' });
+
+    await new Promise((resolve, reject) => req.session.regenerate((error) => (error ? reject(error) : resolve())));
+    req.session.userId = user._id;
+    req.session.role = 'customer';
+    if (rememberMe) {
+      req.session.cookie.maxAge = REMEMBERED_SESSION_TTL_MS;
+    } else {
+      req.session.cookie.expires = false;
+    }
+    req.session.save((err) => {
+      if (err) return next(err);
+      res.json({ success: true, email: user.email, username: user.username });
+    });
+  } catch (err) { next(err); }
+});
+
+router.post('/customer/firebase-session', customerLoginLimiter, checkDb, async (req, res, next) => {
+  try {
+    const { idToken, rememberMe, username: requestedUsername } = req.body || {};
+    if (typeof idToken !== 'string' || !idToken.trim()) {
+      throw problem(400, 'Missing Firebase ID token.');
+    }
+
+    let decoded;
+    try {
+      decoded = await verifyFirebaseIdToken(idToken.trim());
+    } catch (err) {
+      if (err?.status === 503) throw err;
+      throw problem(401, 'Invalid or expired authentication token.');
+    }
+
+    const email = typeof decoded.email === 'string' ? decoded.email.trim().toLowerCase() : '';
+    if (!email) {
+      throw problem(400, 'Your account does not provide an email address.');
+    }
+    if (!decoded.email_verified) {
+      return res.status(403).json({
+        error: 'Please verify your email address from the link we sent you before signing in.',
+        needsVerification: true,
+      });
+    }
+
+    let user = await User.findOne({ email });
+    if (user) {
+      if (user.role !== 'customer') {
+        return res.status(403).json({ error: 'Use the admin portal for staff accounts.' });
+      }
+      if (user.isSuspended) {
+        return res.status(403).json({ error: 'This account has been suspended.' });
+      }
+      if (!user.isVerified) {
+        user.isVerified = true;
+        await user.save();
+      }
+    } else {
+      const rawBase =
+        (typeof requestedUsername === 'string' && requestedUsername.trim()) ||
+        (typeof decoded.name === 'string' && decoded.name.trim()) ||
+        email.split('@')[0];
+      const baseName = rawBase.replace(/\s+/g, ' ').slice(0, 40) || 'Collector';
+      let finalUsername = baseName;
+      const existingUsername = await User.findOne({ username: finalUsername });
+      if (existingUsername) {
+        finalUsername = `${baseName.slice(0, 32)}_${randomBytes(3).toString('hex')}`;
+      }
+
+      user = new User({
+        email,
+        username: finalUsername,
+        passwordHash: `firebase:${randomBytes(24).toString('hex')}`,
+        role: 'customer',
+        isVerified: true,
+      });
+      await user.save();
+    }
+
+    await new Promise((resolve, reject) => req.session.regenerate((error) => (error ? reject(error) : resolve())));
+    req.session.userId = user._id;
+    req.session.role = 'customer';
+    if (rememberMe) {
+      req.session.cookie.maxAge = REMEMBERED_SESSION_TTL_MS;
+    } else {
+      req.session.cookie.expires = false;
+    }
+    req.session.save((err) => {
+      if (err) return next(err);
+      res.json({ success: true, email: user.email, username: user.username });
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
 router.post('/customer/forgot-password', otpLimiter, checkDb, async (req, res, next) => {
   try {
-    const email = typeof req.body?.email==='string' ? req.body.email.trim().toLowerCase() : '';
-    if(!email)throw problem(400,'Email is required.');
+    const email = typeof req.body?.email === 'string' ? req.body.email.trim().toLowerCase() : '';
+    if (!email) throw problem(400, 'Email is required.');
+    const genericMsg = 'If an account exists for that email, a password reset code has been sent.';
     const user = await User.findOne({ email, role: 'customer' });
-    if (!user) return res.status(404).json({ error: 'User not found' });
+    if (!user) {
+      return res.json({ success: true, message: genericMsg });
+    }
 
     const otp = generateOTP();
     user.otp = otp;
@@ -108,9 +246,13 @@ router.post('/customer/forgot-password', otpLimiter, checkDb, async (req, res, n
     user.otpPurpose = 'password-reset';
     await user.save();
 
-    await sendOtpEmail(email, otp, 'Password Reset');
+    try {
+      await sendOtpEmail(email, otp, 'Password Reset');
+    } catch {
+      // Do not leak mail delivery errors or account existence on recovery endpoints
+    }
 
-    res.json({ success: true, message: 'Password reset OTP sent to email' });
+    res.json({ success: true, message: genericMsg });
   } catch (err) { next(err); }
 });
 
@@ -190,18 +332,19 @@ router.post('/customer/logout', (req, res) => {
   res.json({ success: true });
 });
 
-router.post('/admin/login', loginLimiter, checkDb, async (req, res, next) => {
+router.post('/admin/login', adminLoginLimiter, checkDb, async (req, res, next) => {
   try {
     const { email, password } = req.body;
     const user = await User.findOne({ email, role: { $in: ['admin', 'staff'] } });
     if (user && await bcrypt.compare(password, user.passwordHash)) {
+      if (user.isSuspended) return res.status(403).json({ error: 'This account has been suspended.' });
       await new Promise((resolve,reject)=>req.session.regenerate(error=>error?reject(error):resolve()));
       req.session.userId = user._id;
       req.session.role = user.role;
       req.session.permissions = user.permissions || [];
       req.session.save((err) => {
         if (err) return next(err);
-        res.json({ success: true, email: user.email });
+        res.json({ success: true, email: user.email, role: user.role, permissions: user.permissions || [] });
       });
     } else {
       res.status(401).json({ error: 'Invalid credentials' });
@@ -216,7 +359,7 @@ router.post('/admin/logout', (req, res) => {
 
 router.get('/admin/me', (req, res) => {
   if (req.session.userId && ['admin','staff'].includes(req.session.role)) {
-    res.json({ authenticated: true });
+    res.json({ authenticated: true, role: req.session.role, permissions: req.session.permissions || [] });
   } else {
     res.status(401).json({ authenticated: false });
   }
