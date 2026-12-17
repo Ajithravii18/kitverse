@@ -1,5 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { money } from '../format.js';
+import AdminPagination from '../components/admin/AdminPagination.jsx';
 
 const inputClass =
   'w-full h-11 px-3.5 rounded-xl bg-paper border border-ink/15 text-[13px] text-ink focus:border-ink focus:outline-none';
@@ -9,6 +10,9 @@ export default function AdminDiscounts() {
   const [discounts, setDiscounts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
+  const [statusFilter, setStatusFilter] = useState('all');
+  const [page, setPage] = useState(1);
+  const pageSize = 10;
   const [error, setError] = useState(null);
 
   const [code, setCode] = useState('');
@@ -17,12 +21,18 @@ export default function AdminDiscounts() {
   const [usageLimit, setUsageLimit] = useState('');
   const [minSpend, setMinSpend] = useState('');
   const [expiry, setExpiry] = useState('');
+  const [active, setActive] = useState(true);
   const [editingId, setEditingId] = useState(null);
 
   const fetchDiscounts = () => {
     setLoading(true);
+    setError(null);
     fetch('/api/admin/discounts')
-      .then((r) => r.json())
+      .then(async (r) => {
+        const data = await r.json();
+        if (!r.ok) throw new Error(data.error || 'Unable to load discounts.');
+        return data;
+      })
       .then((data) => {
         setDiscounts(data.discounts || []);
         setLoading(false);
@@ -45,6 +55,7 @@ export default function AdminDiscounts() {
     setUsageLimit('');
     setMinSpend('');
     setExpiry('');
+    setActive(true);
   };
 
   const startEdit = (discount) => {
@@ -55,6 +66,7 @@ export default function AdminDiscounts() {
     setUsageLimit(discount.usageLimit ? String(discount.usageLimit) : '');
     setMinSpend(discount.minSpend ? (discount.minSpend / 100).toString() : '');
     setExpiry(discount.expiry ? new Date(discount.expiry).toISOString().slice(0, 10) : '');
+    setActive(discount.active !== false);
   };
 
   const handleDelete = async (id) => {
@@ -74,11 +86,11 @@ export default function AdminDiscounts() {
       const payload={
         code: code.trim().toUpperCase(),
         type,
-        value: type === 'fixed' ? Number(value) * 100 : Number(value),
+        value: type === 'fixed' ? Math.round(Number(value) * 100) : Number(value),
         usageLimit: usageLimit ? Number(usageLimit) : undefined,
-        minSpend: minSpend ? Number(minSpend) * 100 : 0,
+        minSpend: minSpend ? Math.round(Number(minSpend) * 100) : 0,
         expiry: expiry ? new Date(`${expiry}T23:59:59.999Z`).toISOString() : undefined,
-        active: true,
+        active,
       };
       const res = await fetch(editingId ? `/api/admin/discounts/${editingId}` : '/api/admin/discounts', {
         method: editingId ? 'PUT' : 'POST',
@@ -178,6 +190,16 @@ export default function AdminDiscounts() {
             </label>
           </div>
 
+          <label className="flex items-center gap-2 cursor-pointer select-none">
+            <input
+              type="checkbox"
+              checked={active}
+              onChange={(e) => setActive(e.target.checked)}
+              className="w-4 h-4 accent-ink"
+            />
+            <span className="text-[12px] font-semibold uppercase tracking-[0.06em] text-ink">Active</span>
+          </label>
+
           <button
             type="submit"
             className="w-full h-11 mt-1 rounded-[54px] bg-ink hover:bg-ink text-bone text-[12px] font-semibold uppercase tracking-[0.08em] transition-colors cursor-pointer"
@@ -192,14 +214,25 @@ export default function AdminDiscounts() {
         </form>
 
         <div className="lg:col-span-8 rounded-2xl bg-paper border border-ink/10 overflow-hidden">
-          <div className="p-4 border-b border-ink/10 bg-stone">
+          <div className="p-4 border-b border-ink/10 bg-stone flex flex-col sm:flex-row gap-2.5">
             <input
               type="text"
               placeholder="Search active codes..."
-              className="w-full h-10 px-4 rounded-full bg-paper border border-ink/15 text-[13px] focus:border-ink focus:outline-none"
+              className="flex-1 h-10 px-4 rounded-full bg-paper border border-ink/15 text-[13px] focus:border-ink focus:outline-none"
               value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
+              onChange={(e) => { setSearchTerm(e.target.value); setPage(1); }}
             />
+            <select
+              value={statusFilter}
+              onChange={(e) => { setStatusFilter(e.target.value); setPage(1); }}
+              aria-label="Filter discounts by status"
+              className="h-10 px-4 rounded-full bg-paper border border-ink/15 text-[13px] focus:border-ink focus:outline-none cursor-pointer"
+            >
+              <option value="all">All Statuses</option>
+              <option value="active">Active</option>
+              <option value="inactive">Inactive</option>
+              <option value="expired">Expired</option>
+            </select>
           </div>
 
           <div className="overflow-x-auto">
@@ -226,7 +259,19 @@ export default function AdminDiscounts() {
                     </td>
                   </tr>
                 ) : (
-                  filtered.map((d) => (
+                  filtered
+                    .filter((d) => {
+                      const isExpired = d.expiry && new Date(d.expiry) < new Date();
+                      if (statusFilter === 'expired') return isExpired;
+                      if (statusFilter === 'active') return d.active && !isExpired;
+                      if (statusFilter === 'inactive') return !d.active && !isExpired;
+                      return true;
+                    })
+                    .slice((page - 1) * pageSize, page * pageSize)
+                    .map((d) => {
+                    const isExpired = d.expiry && new Date(d.expiry) < new Date();
+                    const isUsable = d.active && !isExpired;
+                    return (
                     <tr key={d._id} className="hover:bg-stone transition-colors">
                       <td className="py-3.5 px-5">
                         <strong className="font-semibold text-ink block">{d.code}</strong>
@@ -240,19 +285,32 @@ export default function AdminDiscounts() {
                       </td>
                       <td className="py-3.5 px-5 text-right">
                         <div className="inline-flex items-center justify-end gap-2">
-                          <span className={`inline-flex px-2.5 py-0.5 rounded-full text-xs font-semibold uppercase tracking-[0.08em] ${d.active?'bg-ink text-bone':'bg-stone text-ink-muted border border-ink/10'}`}>
-                            {d.active ? 'Active' : 'Expired'}
+                          <span className={`inline-flex px-2.5 py-0.5 rounded-full text-xs font-semibold uppercase tracking-[0.08em] ${isUsable?'bg-ink text-bone':'bg-stone text-ink-muted border border-ink/10'}`}>
+                            {isExpired ? 'Expired' : d.active ? 'Active' : 'Inactive'}
                           </span>
                           <button type="button" onClick={()=>startEdit(d)} className="h-8 px-3 rounded-md border border-border text-xs font-semibold">Edit</button>
                           <button type="button" onClick={()=>handleDelete(d._id)} className="h-8 px-3 rounded-md text-xs font-semibold text-[#c4242a]">Delete</button>
                         </div>
                       </td>
                     </tr>
-                  ))
+                    );
+                  })
                 )}
               </tbody>
             </table>
           </div>
+          <AdminPagination
+            page={page}
+            totalItems={filtered.filter((d) => {
+              const isExpired = d.expiry && new Date(d.expiry) < new Date();
+              if (statusFilter === 'expired') return isExpired;
+              if (statusFilter === 'active') return d.active && !isExpired;
+              if (statusFilter === 'inactive') return !d.active && !isExpired;
+              return true;
+            }).length}
+            pageSize={pageSize}
+            onPageChange={setPage}
+          />
         </div>
       </div>
     </div>

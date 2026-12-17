@@ -1469,6 +1469,13 @@
       "source": "MengTo/Skills",
       "sourceType": "github"
     },
+    "responsive-design": {
+      "commit": "ec7a90c03fcb6a453bf79e14de611b23d04c1c53",
+      "computedHash": "3ff2c1acd7067b5fbd30dc370364054f7d470d26e288cf3d454fed457478cdc0",
+      "skillPath": "plugins/ui-design/skills/responsive-design/SKILL.md",
+      "source": "wshobson/agents",
+      "sourceType": "github"
+    },
     "reveal-hover-effect": {
       "commit": "6f5ed48224e2ae56f5f9b18cbbd804dbfc233076",
       "computedHash": "8a6e95df538dacadef734d650189040dac52a7373fcaecbf78c0a8725830ab5a",

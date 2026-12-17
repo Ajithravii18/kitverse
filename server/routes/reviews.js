@@ -46,6 +46,9 @@ router.get('/admin/reviews', requireAdmin, async (req, res, next) => {
 router.put('/admin/reviews/:id', requireAdmin, async (req, res, next) => {
   try {
     const { status, adminNotes } = req.body;
+    if (!['pending', 'approved', 'rejected'].includes(status)) {
+      return res.status(400).json({ error: 'Invalid review status.' });
+    }
     const review = await Review.findOneAndUpdate(
       { _id: req.params.id },
       { 
@@ -54,7 +57,7 @@ router.put('/admin/reviews/:id', requireAdmin, async (req, res, next) => {
           ...(adminNotes !== undefined ? { adminNotes } : {}) 
         }
       },
-      { new: true }
+      { new: true, runValidators: true }
     );
     if (!review) return res.status(404).json({ error: 'Not found' });
     

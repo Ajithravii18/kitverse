@@ -21,8 +21,13 @@ export default function AdminCustomers() {
 
   const fetchCustomers = () => {
     setLoading(true);
-    fetch(`/api/admin/customers?page=${page}&search=${search}&verified=${verifiedFilter}`)
-      .then((r) => r.json())
+    setError(null);
+    fetch(`/api/admin/customers?page=${page}&search=${encodeURIComponent(search)}&verified=${encodeURIComponent(verifiedFilter)}`)
+      .then(async (r) => {
+        const data = await r.json();
+        if (!r.ok) throw new Error(data.error || 'Unable to load customers.');
+        return data;
+      })
       .then((data) => {
         setCustomers(data.customers || []);
         setTotal(data.total || 0);
@@ -47,7 +52,11 @@ export default function AdminCustomers() {
 
   const handleSelect = (c) => {
     fetch(`/api/admin/customers/${c._id}`)
-      .then((r) => r.json())
+      .then(async (r) => {
+        const data = await r.json();
+        if (!r.ok) throw new Error(data.error || 'Unable to load customer details.');
+        return data;
+      })
       .then((data) => {
         setSelectedCustomer(data.customer);
         setOrders(data.orders || []);

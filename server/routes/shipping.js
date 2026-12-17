@@ -1,7 +1,8 @@
 import express from 'express';
+import { timingSafeEqual } from 'node:crypto';
 import { Order } from '../models.js';
 import { checkDb } from '../middleware/db.js';
-import { requireAdmin } from '../middleware/auth.js';
+import { requireAdmin, requireCustomer } from '../middleware/auth.js';
 import { checkServiceability, createShipment, syncShiprocketOrder } from '../utils/shipping.js';
 
 const router = express.Router();
@@ -55,12 +56,20 @@ router.post('/admin/orders/:id/dispatch-auto', checkDb, requireAdmin, async (req
 });
 
 // 3. Courier Webhook (Shiprocket / Carrier Status Updates)
-router.post('/shipping/webhook', checkDb, async (req, res, next) => {
+router.post('/shipping/webhook', async (req, res, next) => {
   try {
     const expectedToken = process.env.SHIPROCKET_WEBHOOK_TOKEN;
-    if (expectedToken && req.get('x-api-key') !== expectedToken) {
+    if (!expectedToken) {
+      return res.status(503).json({ error: 'Shipping webhook is not configured.' });
+    }
+    const providedToken = req.get('x-api-key') || '';
+    const expectedBuf = Buffer.from(expectedToken, 'utf8');
+    const providedBuf = Buffer.from(providedToken, 'utf8');
+    if (expectedBuf.length !== providedBuf.length || !timingSafeEqual(expectedBuf, providedBuf)) {
       return res.status(401).json({ error: 'Invalid webhook token.' });
     }
+    await new Promise((resolve, reject) => checkDb(req, res, (err) => (err ? reject(err) : resolve())));
+    if (res.headersSent) return;
 
     const { awb, order_id: orderRef, current_status: currentStatus } = req.body || {};
     if (!awb && !orderRef) {
@@ -91,10 +100,13 @@ router.post('/shipping/webhook', checkDb, async (req, res, next) => {
   }
 });
 
-// 4. Live Tracking Details & Milestones (auto-syncs Shiprocket status to DB)
-router.get('/shipping/track/:orderRef', checkDb, async (req, res, next) => {
+// 4. Live Tracking Details & Milestones (requires authenticated customer ownership)
+router.get('/shipping/track/:orderRef', requireCustomer, checkDb, async (req, res, next) => {
   try {
-    const order = await Order.findOne({ orderRef: req.params.orderRef.toUpperCase() });
+    const order = await Order.findOne({
+      orderRef: req.params.orderRef.toUpperCase(),
+      userId: req.session.userId,
+    });
     if (!order) return res.status(404).json({ error: 'Order not found.' });
     const live = await syncShiprocketOrder(order, req.app.locals.orderService);
     res.json({

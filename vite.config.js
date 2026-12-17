@@ -8,8 +8,6 @@ export default defineConfig({
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./client/src', import.meta.url)),
-      'motion/react-client': 'framer-motion',
-      'motion/react': 'framer-motion',
     },
   },
   server: {
@@ -27,8 +25,6 @@ export default defineConfig({
         manualChunks(id) {
           if (id.includes('node_modules/three')) return 'three';
           if (id.includes('node_modules/gsap')) return 'gsap';
-          if (id.includes('node_modules/framer-motion')) return 'motion';
-          if (id.includes('node_modules/lenis')) return 'smooth-scroll';
           if (id.includes('node_modules/react') || id.includes('node_modules/react-dom') || id.includes('node_modules/react-router-dom')) return 'vendor';
         },
       },

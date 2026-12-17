@@ -1,17 +1,30 @@
 import React, { useState, useEffect } from 'react';
+import AdminPagination from '../components/admin/AdminPagination.jsx';
 
 export default function AdminReviews() {
   const [reviews, setReviews] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
+  const [page, setPage] = useState(1);
+  const pageSize = 10;
 
   const fetchReviews = () => {
     setLoading(true);
+    setError(null);
     fetch('/api/admin/reviews')
-      .then((r) => r.json())
+      .then(async (r) => {
+        const data = await r.json();
+        if (!r.ok) throw new Error(data.error || 'Unable to load reviews.');
+        return data;
+      })
       .then((data) => {
         setReviews(data.reviews || []);
+        setLoading(false);
+      })
+      .catch((err) => {
+        setError(err.message);
         setLoading(false);
       });
   };
@@ -70,12 +83,12 @@ export default function AdminReviews() {
           placeholder="Search by product, reviewer email, or review text..."
           className="h-11 px-4 rounded-xl bg-paper border border-ink/15 text-[13px] flex-1 focus:border-ink focus:outline-none"
           value={searchTerm}
-          onChange={(e) => setSearchTerm(e.target.value)}
+          onChange={(e) => { setSearchTerm(e.target.value); setPage(1); }}
         />
         <select
           className="h-11 px-4 rounded-xl bg-paper border border-ink/15 text-[13px] focus:border-ink focus:outline-none cursor-pointer"
           value={statusFilter}
-          onChange={(e) => setStatusFilter(e.target.value)}
+          onChange={(e) => { setStatusFilter(e.target.value); setPage(1); }}
         >
           <option value="all">All Statuses</option>
           <option value="pending">Pending Only</option>
@@ -84,11 +97,20 @@ export default function AdminReviews() {
         </select>
       </div>
 
+      {error && (
+        <div className="p-4 rounded-xl bg-red-50 text-red-800 text-[13px] border border-red-200 flex justify-between items-center">
+          <span>{error}</span>
+          <button type="button" onClick={fetchReviews} className="font-semibold underline cursor-pointer">
+            Retry
+          </button>
+        </div>
+      )}
+
       {loading ? (
         <div className="p-12 text-center text-[13px] text-ink-muted">Loading customer reviews…</div>
       ) : (
         <div className="flex flex-col gap-3">
-          {filtered.map((r) => (
+          {filtered.slice((page - 1) * pageSize, page * pageSize).map((r) => (
             <div
               key={r._id}
               className="p-5 rounded-2xl bg-paper border border-ink/10 flex flex-col md:flex-row justify-between md:items-center gap-4"
@@ -155,6 +177,14 @@ export default function AdminReviews() {
               No reviews found.
             </div>
           )}
+          <div className="rounded-2xl bg-paper border border-ink/10 overflow-hidden">
+            <AdminPagination
+              page={page}
+              totalItems={filtered.length}
+              pageSize={pageSize}
+              onPageChange={setPage}
+            />
+          </div>
         </div>
       )}
     </div>

@@ -4,20 +4,38 @@ import Navbar from '../components/Navbar.jsx';
 import Footer from '../components/Footer.jsx';
 import useBag from '../useBag.js';
 import { changeQuantity } from '../../../shared/inventory.js';
+import { statesForPincode, isPincodeMatchingState } from '../../../shared/pincode.js';
 import { money } from '../format.js';
 import CheckoutForm from '../components/checkout/CheckoutForm.jsx';
 import OrderSummary from '../components/checkout/OrderSummary.jsx';
 import Confirmation from '../components/checkout/Confirmation.jsx';
 
+let razorpayScriptPromise = null;
+
 function loadRazorpayScript() {
   if (window.Razorpay) return Promise.resolve();
-  return new Promise((resolve, reject) => {
+  if (razorpayScriptPromise) return razorpayScriptPromise;
+  razorpayScriptPromise = new Promise((resolve, reject) => {
+    const existing = document.querySelector('script[src="https://checkout.razorpay.com/v1/checkout.js"]');
+    if (existing) {
+      existing.addEventListener('load', resolve, { once: true });
+      existing.addEventListener('error', () => {
+        razorpayScriptPromise = null;
+        reject(new Error('The secure payment window could not be loaded. Please try again.'));
+      }, { once: true });
+      return;
+    }
     const script = document.createElement('script');
     script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+    script.async = true;
     script.onload = resolve;
-    script.onerror = () => reject(new Error('The secure payment window could not be loaded. Please try again.'));
+    script.onerror = () => {
+      razorpayScriptPromise = null;
+      reject(new Error('The secure payment window could not be loaded. Please try again.'));
+    };
     document.body.appendChild(script);
   });
+  return razorpayScriptPromise;
 }
 
 export default function Checkout() {
@@ -80,6 +98,9 @@ export default function Checkout() {
         setCheckoutEnabled(Boolean(prodData.checkoutEnabled));
         setProducts(prodData.products || []);
         restore(prodData.products || []);
+        if (authData.email) {
+          setFormData((prev) => (prev.email ? prev : { ...prev, email: authData.email }));
+        }
         if (authData.savedAddresses && authData.savedAddresses.length > 0) {
           setSavedAddresses(authData.savedAddresses);
         }
@@ -125,6 +146,17 @@ export default function Checkout() {
       setCheckingShipping(false);
       return;
     }
+    const expectedStates = statesForPincode(pin);
+    if (!formData.state && expectedStates.length > 0) {
+      setFormData((prev) => (prev.state ? prev : { ...prev, state: expectedStates[0] }));
+    } else if (formData.state && !isPincodeMatchingState(pin, formData.state)) {
+      setShippingOptions([]);
+      setShippingZone('');
+      setCodAvailable(false);
+      setShippingCheckError(`Pincode ${pin} belongs to ${expectedStates.join(' / ')}, not ${formData.state}.`);
+      setCheckingShipping(false);
+      return;
+    }
     const controller = new AbortController();
     setCheckingShipping(true);
     fetch(`/api/shipping/serviceability?postcode=${encodeURIComponent(pin)}&subtotal=${subtotal}`, {
@@ -154,7 +186,7 @@ export default function Checkout() {
         if (!controller.signal.aborted) setCheckingShipping(false);
       });
     return () => controller.abort();
-  }, [formData.postcode, subtotal]);
+  }, [formData.postcode, formData.state, subtotal]);
 
   const selectedShippingOption = shippingOptions.find((o) => o.id === shippingMethod) || shippingOptions[0] || null;
   const shipping = selectedShippingOption ? selectedShippingOption.fee : null;
@@ -169,7 +201,10 @@ export default function Checkout() {
       const res = await fetch('/api/checkout/validate-discount', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ code: discountCode, subtotal: total }),
+        body: JSON.stringify({
+          code: discountCode,
+          items: cart.map(({ slug, size, qty }) => ({ slug, size, qty })),
+        }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Invalid code');
@@ -179,6 +214,12 @@ export default function Checkout() {
     } finally {
       setApplyingDiscount(false);
     }
+  };
+
+  const handleRemoveDiscount = () => {
+    setDiscountResult(null);
+    setDiscountCode('');
+    setDiscountError('');
   };
 
   const discountAmount = discountResult ? discountResult.discountAmount : 0;
@@ -249,8 +290,12 @@ export default function Checkout() {
         }
       },
       modal: { ondismiss: () => setSubmitting(false) },
-      prefill: { name: formData.firstName + ' ' + formData.lastName, email: formData.email, contact: formData.phone },
-      theme: { color: 'var(--kv-ink)' },
+      prefill: {
+        name: `${formData.firstName} ${formData.lastName}`.trim(),
+        email: formData.email,
+        contact: `+91${String(formData.phone || '').replace(/\D/g, '').slice(-10)}`,
+      },
+      theme: { color: '#0e0e0e' },
     });
     razorpay.on('payment.failed', (event) => {
       setError(event.error?.description || 'Payment failed. You can retry the same order.');
@@ -295,16 +340,44 @@ export default function Checkout() {
   async function submit(event) {
     event.preventDefault();
     if (submitting || !cart.length) return;
+    if (!authenticated) {
+      requireLogin();
+      return;
+    }
+    if (!formData.firstName.trim() || !formData.lastName.trim()) {
+      setError('Please enter your first and last name.');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    if (!/^[6-9][0-9]{9}$/.test(String(formData.phone || '').trim())) {
+      setError('Please enter a valid 10-digit Indian mobile number.');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(formData.email || '').trim())) {
+      setError('Please enter a valid email address.');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    if (!formData.streetAddress.trim() || !formData.city.trim() || !formData.state.trim()) {
+      setError('Please complete your street address, city, and state.');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
     if (shippingCheckError || shipping === null) {
       setError(shippingCheckError || 'Please enter a valid 6-digit serviceable pincode.');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    if (!isPincodeMatchingState(formData.postcode, formData.state)) {
+      const expected = statesForPincode(formData.postcode);
+      setError(`Pincode ${formData.postcode} belongs to ${expected.join(' / ')}, not ${formData.state}.`);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
     if (paymentMethod !== 'cod' && !checkoutEnabled) {
       setError('Online payments are unavailable. You can choose Cash on Delivery or try again later.');
-      return;
-    }
-    if (!authenticated) {
-      requireLogin();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
     setSubmitting(true);
@@ -537,54 +610,81 @@ export default function Checkout() {
   }
 
   return (
-    <div className="min-h-screen bg-stone text-ink flex flex-col selection:bg-ink selection:text-bone">
+    <div className="mrw-page min-h-screen bg-[#fffffb] text-[#0a0a0a] flex flex-col selection:bg-[#0e0e0e] selection:text-white">
       <Navbar />
 
-      <main className="flex-1 max-w-[1280px] w-full mx-auto px-6 py-5 lg:py-6 flex flex-col lg:flex-row gap-5 items-stretch">
-        <CheckoutForm
-          authenticated={authenticated}
-          requireLogin={requireLogin}
-          error={error}
-          savedAddresses={savedAddresses}
-          formData={formData}
-          setFormData={setFormData}
-          handleUpdate={handleUpdate}
-          submit={submit}
-        />
+      <main className="flex-1 w-full max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-10 py-3 sm:py-5 flex flex-col gap-4 lg:justify-center">
+        <header className="shrink-0 flex flex-wrap items-end justify-between gap-3 border-b border-black/[0.1] pb-2.5">
+          <div>
+            <div className="flex items-center gap-2 text-[10.5px] font-medium uppercase tracking-[0.08em] text-[#6e6e6e] mb-0.5">
+              <Link to="/shop" className="hover:text-[#0a0a0a] transition-colors">
+                ← Back to Shop
+              </Link>
+              <span>/</span>
+              <span>Single-Page Checkout</span>
+            </div>
+            <h1 className="font-display text-[26px] sm:text-[32px] font-medium leading-[0.95] tracking-[-0.04em] text-[#0a0a0a]">
+              Checkout.
+            </h1>
+          </div>
+          <p className="text-[12.5px] text-[#6e6e6e]">
+            Contact, address, delivery speed, and payment on one screen.
+          </p>
+        </header>
 
-        <OrderSummary
-          cart={cart}
-          setCart={setCart}
-          products={products}
-          submitting={submitting}
-          updateQuantity={updateQuantity}
-          subtotal={subtotal}
-          shipping={shipping}
-          postcode={formData.postcode}
-          checkingShipping={checkingShipping}
-          shippingMethod={shippingMethod}
-          setShippingMethod={setShippingMethod}
-          shippingOptions={shippingOptions}
-          shippingZone={shippingZone}
-          shippingCheckError={shippingCheckError}
-          paymentMethod={paymentMethod}
-          setPaymentMethod={setPaymentMethod}
-          codAvailable={codAvailable}
-          codFee={codFee}
-          codFeeOption={codFeeOption}
-          finalTotal={finalTotal}
-          discountCode={discountCode}
-          setDiscountCode={setDiscountCode}
-          discountResult={discountResult}
-          discountError={discountError}
-          applyingDiscount={applyingDiscount}
-          handleApplyDiscount={handleApplyDiscount}
-          authenticated={authenticated}
-          requireLogin={requireLogin}
-        />
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
+          <div className="lg:col-span-7 w-full">
+            <CheckoutForm
+              authenticated={authenticated}
+              requireLogin={requireLogin}
+              error={error}
+              savedAddresses={savedAddresses}
+              formData={formData}
+              setFormData={setFormData}
+              handleUpdate={handleUpdate}
+              submit={submit}
+              checkingShipping={checkingShipping}
+              shippingOptions={shippingOptions}
+              shippingMethod={shippingMethod}
+              setShippingMethod={setShippingMethod}
+              shippingZone={shippingZone}
+              shippingCheckError={shippingCheckError}
+              paymentMethod={paymentMethod}
+              setPaymentMethod={setPaymentMethod}
+              codAvailable={codAvailable}
+              codFeeOption={codFeeOption}
+              checkoutEnabled={checkoutEnabled}
+            />
+          </div>
+
+          <OrderSummary
+            cart={cart}
+            setCart={setCart}
+            products={products}
+            submitting={submitting}
+            updateQuantity={updateQuantity}
+            subtotal={subtotal}
+            shipping={shipping}
+            shippingCheckError={shippingCheckError}
+            paymentMethod={paymentMethod}
+            codFee={codFee}
+            finalTotal={finalTotal}
+            discountCode={discountCode}
+            setDiscountCode={setDiscountCode}
+            discountResult={discountResult}
+            discountError={discountError}
+            applyingDiscount={applyingDiscount}
+            handleApplyDiscount={handleApplyDiscount}
+            handleRemoveDiscount={handleRemoveDiscount}
+            authenticated={authenticated}
+            requireLogin={requireLogin}
+          />
+        </div>
       </main>
 
-      <Footer />
+      <div className="lg:hidden">
+        <Footer />
+      </div>
     </div>
   );
 }

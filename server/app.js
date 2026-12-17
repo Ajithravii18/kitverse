@@ -1,10 +1,12 @@
 import express from 'express';
+import compression from 'compression';
 import session from 'express-session';
 import MongoStore from 'connect-mongo';
 import Razorpay from 'razorpay';
 import mongoose from 'mongoose';
 import { randomBytes } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
+import { existsSync } from 'node:fs';
 
 import { createOrderService } from './order-service.js';
 import { Product } from './models.js';
@@ -39,6 +41,7 @@ export function validateProductionConfig({hasDatabase=false, env=process.env}={}
 export function createApp({ databaseReady = () => false, hasDatabase = false, readProducts = () => Product.find({}).select('-costPrice').lean(), paymentClient, orderService, sessionStore } = {}) {
   const app = express();
   app.disable('x-powered-by');
+  app.use(compression());
   validateProductionConfig({hasDatabase, env:process.env});
   app.use(express.json({limit:'100kb', verify(req,res,buffer) {
     if(req.originalUrl.split('?')[0]==='/api/orders/webhook') req.rawBody=buffer;
@@ -54,7 +57,7 @@ export function createApp({ databaseReady = () => false, hasDatabase = false, re
   app.locals.orderService = orders;
   app.locals.paymentsReady = Boolean(gateway && hasDatabase);
 
-  app.set('trust proxy', process.env.TRUST_PROXY_HOPS ? Number(process.env.TRUST_PROXY_HOPS) : false);
+  app.set('trust proxy', process.env.TRUST_PROXY_HOPS ? Number(process.env.TRUST_PROXY_HOPS) : (process.env.NODE_ENV === 'production' ? 1 : false));
   app.use(session({
     store: sessionStore || (hasDatabase && process.env.NODE_ENV !== 'test' ? ((process.env.NODE_ENV === 'test' || !mongoose.connection || !mongoose.connection.getClient()) ? undefined : MongoStore.create({client:mongoose.connection.getClient()})) : undefined),
     secret: process.env.SESSION_SECRET || randomBytes(32).toString('hex'),
@@ -80,8 +83,28 @@ export function createApp({ databaseReady = () => false, hasDatabase = false, re
   app.use('/api', shippingRoutes);
 
   app.use('/api', (req, res) => res.status(404).json({ error: 'API route not found.' }));
-  app.use(express.static(fileURLToPath(new URL('../client/dist', import.meta.url))));
-  app.get('/{*path}', (req, res) => res.sendFile(fileURLToPath(new URL('../client/dist/index.html', import.meta.url))));
+  const distDir = fileURLToPath(new URL('../client/dist', import.meta.url));
+  const indexHtml = fileURLToPath(new URL('../client/dist/index.html', import.meta.url));
+  if (existsSync(indexHtml)) {
+    app.use('/assets', express.static(fileURLToPath(new URL('../client/dist/assets', import.meta.url)), {
+      maxAge: '1y',
+      immutable: true,
+    }));
+    app.use(express.static(distDir, {
+      maxAge: '7d',
+      setHeaders(res, filePath) {
+        if (filePath.endsWith('index.html')) {
+          res.setHeader('Cache-Control', 'no-cache');
+        }
+      },
+    }));
+    app.get('/{*path}', (req, res) => {
+      res.setHeader('Cache-Control', 'no-cache');
+      res.sendFile(indexHtml);
+    });
+  } else {
+    app.get('/', (req, res) => res.json({ ok: true, service: 'kitverse-backend' }));
+  }
   
   app.use((error, req, res, next) => {
     console.error(error.message);

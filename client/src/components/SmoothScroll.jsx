@@ -1,74 +1,156 @@
 import { useEffect, useRef } from 'react';
 import { useLocation } from 'react-router-dom';
-import Lenis from 'lenis';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import {
+  gsap,
+  ScrollTrigger,
+  ScrollSmoother,
+  useGSAP,
+} from '../lib/gsap.js';
 
-gsap.registerPlugin(ScrollTrigger);
-
-/**
- * Global Lenis smooth-scroll provider synced with GSAP ScrollTrigger.
- * Respects `prefers-reduced-motion` and resets scroll on route changes.
- */
 export default function SmoothScroll({ children }) {
-  const lenisRef = useRef(null);
   const { pathname } = useLocation();
 
+  const wrapperRef = useRef(null);
+  const contentRef = useRef(null);
+  const smootherRef = useRef(null);
+
+  // Disable browser scroll restoration
   useEffect(() => {
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const isCoarsePointer = window.matchMedia('(pointer: coarse)').matches;
-    if (prefersReducedMotion || isCoarsePointer) return;
+    const previousRestoration = window.history.scrollRestoration;
 
-    const lenis = new Lenis({
-      lerp: 0.085,
-      smoothWheel: true,
-      wheelMultiplier: 0.95,
-      touchMultiplier: 1.4,
-    });
+    window.history.scrollRestoration = 'manual';
 
-    lenisRef.current = lenis;
-    window.__kitverseLenis = lenis;
+    window.scrollTo(0, 0);
 
-    lenis.on('scroll', ScrollTrigger.update);
-
-    const update = (time) => {
-      lenis.raf(time * 1000);
+    return () => {
+      window.history.scrollRestoration = previousRestoration;
     };
+  }, []);
 
-    gsap.ticker.add(update);
-    gsap.ticker.lagSmoothing(0);
+  // Initialize GSAP ScrollSmoother once
+  useGSAP(
+    () => {
+      const reducedMotion = window.matchMedia(
+        '(prefers-reduced-motion: reduce)'
+      ).matches;
 
-    // Smooth-scroll in-page anchor links through Lenis
+      if (reducedMotion || ScrollTrigger.isTouch) return;
+
+      gsap.ticker.lagSmoothing(0);
+
+      const smoother = ScrollSmoother.create({
+        wrapper: wrapperRef.current,
+        content: contentRef.current,
+
+        // Snappy 120Hz-ready damped inertia
+        smooth: 0.75,
+        speed: 1,
+
+        // Skip global data-speed/data-lag DOM scanning on every tick
+        effects: false,
+
+        // Preserve native mobile touch scrolling
+        smoothTouch: 0,
+
+        normalizeScroll: false,
+
+        ignoreMobileResize: true,
+      });
+
+      smootherRef.current = smoother;
+
+      smoother.scrollTo(0, false);
+
+      return () => {
+        gsap.ticker.lagSmoothing(500, 33);
+        smootherRef.current = null;
+        smoother.kill();
+      };
+    },
+    { scope: wrapperRef }
+  );
+
+  // Smooth anchor navigation
+  useEffect(() => {
     const handleAnchorClick = (e) => {
-      const anchor = e.target.closest('a[href^="#"]');
-      if (!anchor) return;
+      if (
+        e.defaultPrevented ||
+        e.button !== 0 ||
+        e.metaKey ||
+        e.ctrlKey ||
+        e.shiftKey ||
+        e.altKey
+      ) {
+        return;
+      }
+
+      const anchor = e.target.closest?.('a[href^="#"]');
+
+      if (
+        !anchor ||
+        !wrapperRef.current?.contains(anchor) ||
+        anchor.target === '_blank'
+      ) {
+        return;
+      }
+
       const hash = anchor.getAttribute('href');
+
       if (!hash || hash === '#') return;
-      const target = document.querySelector(hash);
+
+      let targetId;
+
+      try {
+        targetId = decodeURIComponent(hash.slice(1));
+      } catch {
+        return;
+      }
+
+      const target = document.getElementById(targetId);
+
       if (!target) return;
+
+      const smoother = smootherRef.current;
+
+      if (!smoother) return;
+
       e.preventDefault();
-      lenis.scrollTo(target, { offset: -80, duration: 1.15 });
+
+      window.history.pushState(null, '', hash);
+
+      // Smooth scroll with navbar offset
+      smoother.scrollTo(target, true, 'top 80px');
     };
 
     document.addEventListener('click', handleAnchorClick);
 
     return () => {
       document.removeEventListener('click', handleAnchorClick);
-      gsap.ticker.remove(update);
-      lenis.destroy();
-      lenisRef.current = null;
-      delete window.__kitverseLenis;
     };
   }, []);
 
+  // Reset scrolling on route changes
   useEffect(() => {
-    if (lenisRef.current) {
-      lenisRef.current.scrollTo(0, { immediate: true });
+    const smoother = smootherRef.current;
+
+    if (smoother) {
+      smoother.scrollTo(0, false);
     } else {
       window.scrollTo(0, 0);
     }
-    ScrollTrigger.refresh();
+
+    const frame = requestAnimationFrame(() => {
+      ScrollTrigger.refresh();
+    });
+
+    return () => cancelAnimationFrame(frame);
   }, [pathname]);
 
-  return children;
+  return (
+    <div id="smooth-wrapper" ref={wrapperRef}>
+      <div id="smooth-content" ref={contentRef}>
+        {children}
+      </div>
+    </div>
+  );
 }

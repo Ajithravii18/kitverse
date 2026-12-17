@@ -1,20 +1,138 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { money } from '../format.js';
+import AdminPagination from '../components/admin/AdminPagination.jsx';
 
 const QUALITIES = ['Embroidery', 'First copy + shorts', 'Master copy', 'Player version'];
 const SIZES = ['S', 'M', 'L', 'XL', 'XXL'];
+
+const PRODUCT_TYPE_CONFIG = {
+  jersey: {
+    label: 'Jersey',
+    nameLabel: 'Jersey Name *',
+    namePlaceholder: 'e.g. Como 1907 24/25 Home Jersey',
+    slugPlaceholder: 'e.g. como-home-24-25',
+    teamPlaceholder: 'e.g. Como',
+    tagLabel: 'Kit Tag',
+    tagPlaceholder: 'e.g. HOME 24/25',
+    seasonLabel: 'Season',
+    seasonPlaceholder: 'e.g. 24/25',
+    defaultPrice: 1299,
+    defaultQuality: 'Player version',
+    showRetro: true,
+    photoLabels: ['Front View', 'Back View', 'Detail (Crest/Weave)'],
+  },
+  shorts: {
+    label: 'Shorts',
+    nameLabel: 'Shorts Name *',
+    namePlaceholder: 'e.g. Como 1907 Match Shorts',
+    slugPlaceholder: 'e.g. como-match-shorts',
+    teamPlaceholder: 'e.g. Como',
+    tagLabel: 'Edition / Cut Tag',
+    tagPlaceholder: 'e.g. MATCH SHORTS',
+    seasonLabel: 'Season',
+    seasonPlaceholder: 'e.g. 24/25',
+    defaultPrice: 699,
+    defaultQuality: 'First copy + shorts',
+    showRetro: false,
+    photoLabels: ['Front View', 'Side / Waistband', 'Detail (Crest/Hem)'],
+  },
+  'track-pants': {
+    label: 'Track Pants',
+    nameLabel: 'Track Pants Name *',
+    namePlaceholder: 'e.g. Como 1907 Training Track Pants',
+    slugPlaceholder: 'e.g. como-training-track-pants',
+    teamPlaceholder: 'e.g. Como',
+    tagLabel: 'Fit / Series Tag',
+    tagPlaceholder: 'e.g. SLIM TAPERED',
+    seasonLabel: 'Season',
+    seasonPlaceholder: 'e.g. 24/25',
+    defaultPrice: 1199,
+    defaultQuality: 'Player version',
+    showRetro: false,
+    photoLabels: ['Full Length', 'Ankle Zip / Pocket', 'Detail (Crest/Fabric)'],
+  },
+  'collar-tshirt': {
+    label: 'Collar Tee',
+    nameLabel: 'Collar Tee Name *',
+    namePlaceholder: 'e.g. AC Milan Retro Collar Polo',
+    slugPlaceholder: 'e.g. ac-milan-retro-collar-polo',
+    teamPlaceholder: 'e.g. AC Milan',
+    tagLabel: 'Collar / Edition Tag',
+    tagPlaceholder: 'e.g. PIQUÉ COLLAR',
+    seasonLabel: 'Season / Era',
+    seasonPlaceholder: 'e.g. 90s ARCHIVE',
+    defaultPrice: 1099,
+    defaultQuality: 'Master copy',
+    showRetro: true,
+    photoLabels: ['Front View', 'Back View', 'Detail (Collar/Crest)'],
+  },
+};
 
 const inputClass =
   'w-full h-11 px-3.5 rounded-xl bg-paper border border-ink/15 text-[13px] text-ink focus:border-ink focus:outline-none';
 const labelClass = 'text-xs uppercase tracking-[0.12em] text-ink-muted font-semibold';
 
 export default function AdminProducts() {
+  const [searchParams] = useSearchParams();
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [editing, setEditing] = useState(null);
-  const [searchTerm, setSearchTerm] = useState('');
+  const [searchTerm, setSearchTerm] = useState(searchParams.get('search') || '');
+  const [typeFilter, setTypeFilter] = useState('all');
+  const [categoryFilter, setCategoryFilter] = useState('all');
+  const [qualityFilter, setQualityFilter] = useState('all');
+  const [statusFilter, setStatusFilter] = useState('all');
   const [sortBy, setSortBy] = useState('name-asc');
+  const [page, setPage] = useState(1);
+  const pageSize = 10;
+
+  useEffect(() => {
+    const q = searchParams.get('search');
+    if (q) setSearchTerm(q);
+  }, [searchParams]);
+
+  useEffect(() => {
+    setPage(1);
+  }, [searchTerm, typeFilter, categoryFilter, qualityFilter, statusFilter, sortBy]);
+
+  const filteredProducts = useMemo(() => {
+    const q = searchTerm.trim().toLowerCase();
+    return products
+      .filter((p) => {
+        const matchesSearch =
+          !q ||
+          (p.name || '').toLowerCase().includes(q) ||
+          (p.slug || '').toLowerCase().includes(q) ||
+          (p.team || '').toLowerCase().includes(q);
+        const matchesType = typeFilter === 'all' || (p.productType || 'jersey') === typeFilter;
+        const matchesCategory = categoryFilter === 'all' || (p.category || 'club') === categoryFilter;
+        const matchesQuality = qualityFilter === 'all' || p.quality === qualityFilter;
+        const matchesStatus =
+          statusFilter === 'all' ||
+          (statusFilter === 'published' && p.published !== false) ||
+          (statusFilter === 'archived' && p.published === false) ||
+          (statusFilter === 'featured' && Boolean(p.featured));
+        return matchesSearch && matchesType && matchesCategory && matchesQuality && matchesStatus;
+      })
+      .sort((a, b) => {
+        if (sortBy === 'name-asc') return (a.name || '').localeCompare(b.name || '');
+        if (sortBy === 'name-desc') return (b.name || '').localeCompare(a.name || '');
+        if (sortBy === 'price-asc') return a.price - b.price;
+        if (sortBy === 'price-desc') return b.price - a.price;
+        const stockA = Object.values(a.stock || {}).reduce((s, v) => s + Number(v || 0), 0);
+        const stockB = Object.values(b.stock || {}).reduce((s, v) => s + Number(v || 0), 0);
+        if (sortBy === 'stock-asc') return stockA - stockB;
+        if (sortBy === 'stock-desc') return stockB - stockA;
+        return 0;
+      });
+  }, [products, searchTerm, typeFilter, categoryFilter, qualityFilter, statusFilter, sortBy]);
+
+  const pagedProducts = useMemo(
+    () => filteredProducts.slice((page - 1) * pageSize, page * pageSize),
+    [filteredProducts, page]
+  );
 
   async function loadProducts() {
     setLoading(true);
@@ -35,25 +153,29 @@ export default function AdminProducts() {
   }, []);
 
   function handleEdit(product) {
+    const type = product?.productType && PRODUCT_TYPE_CONFIG[product.productType] ? product.productType : 'jersey';
+    const typeCfg = PRODUCT_TYPE_CONFIG[type];
     const images =
       product?.images?.length === 3
         ? product.images
         : [
-            { url: product?.images?.[0]?.url || product?.image || '', label: 'Front view' },
-            { url: product?.images?.[1]?.url || '', label: 'Back view' },
-            { url: product?.images?.[2]?.url || '', label: 'Detail (Crest/Quality)' },
+            { url: product?.images?.[0]?.url || product?.image || '', label: typeCfg.photoLabels[0] },
+            { url: product?.images?.[1]?.url || '', label: typeCfg.photoLabels[1] },
+            { url: product?.images?.[2]?.url || '', label: typeCfg.photoLabels[2] },
           ];
 
     setEditing(
       product
-        ? { ...product, price: product.price / 100, images }
+        ? { ...product, productType: type, originalSlug: product.slug, price: product.price / 100, images }
         : {
+            productType: 'jersey',
             name: '',
             slug: '',
             team: '',
+            tag: '',
             category: 'club',
-            quality: 'Embroidery',
-            price: 1299,
+            quality: typeCfg.defaultQuality,
+            price: typeCfg.defaultPrice,
             image: '',
             images,
             season: '24/25',
@@ -64,6 +186,22 @@ export default function AdminProducts() {
           }
     );
     setError('');
+  }
+
+  function handleTypeChange(nextType) {
+    const cfg = PRODUCT_TYPE_CONFIG[nextType] || PRODUCT_TYPE_CONFIG.jersey;
+    const isNew = !editing._id;
+    setEditing((prev) => ({
+      ...prev,
+      productType: nextType,
+      quality: isNew ? cfg.defaultQuality : prev.quality,
+      price: isNew ? cfg.defaultPrice : prev.price,
+      retro: cfg.showRetro ? prev.retro : false,
+      images: (prev.images || []).map((img, idx) => ({
+        ...img,
+        label: cfg.photoLabels[idx] || img.label,
+      })),
+    }));
   }
 
   async function handleArchive(product) {
@@ -89,8 +227,9 @@ export default function AdminProducts() {
     setError('');
 
     const validImages = editing.images.filter((img) => img.url && img.url.trim() !== '');
+    const { originalSlug, ...rest } = editing;
     const payload = {
-      ...editing,
+      ...rest,
       price: Math.round(Number(editing.price) * 100),
       image: validImages[0]?.url || '',
       images: validImages,
@@ -101,7 +240,7 @@ export default function AdminProducts() {
     if (payload.team === '') delete payload.team;
 
     const isNew = !products.find((p) => p._id === editing._id);
-    const url = isNew ? '/api/admin/products' : `/api/admin/products/${editing.slug}`;
+    const url = isNew ? '/api/admin/products' : `/api/admin/products/${encodeURIComponent(originalSlug || editing.slug)}`;
     const method = isNew ? 'POST' : 'PUT';
 
     try {
@@ -121,15 +260,16 @@ export default function AdminProducts() {
   }
 
   if (editing) {
+    const typeCfg = PRODUCT_TYPE_CONFIG[editing.productType] || PRODUCT_TYPE_CONFIG.jersey;
     return (
       <div className="flex flex-col gap-6 max-w-4xl mx-auto">
         <div className="flex items-center justify-between pb-5 border-b border-ink/10">
           <div>
             <span className="text-xs uppercase tracking-[0.14em] text-ink-muted font-semibold">
-              Catalogue Manager
+              Catalogue Manager · {typeCfg.label}
             </span>
             <h1 className="text-[28px] sm:text-[34px] font-semibold tracking-[-0.04em] text-ink leading-none mt-1">
-              {editing._id ? `Edit: ${editing.name}` : 'Add New Product'}
+              {editing._id ? `Edit: ${editing.name}` : `Add New ${typeCfg.label}`}
             </h1>
           </div>
           <button
@@ -146,13 +286,27 @@ export default function AdminProducts() {
         )}
 
         <form onSubmit={handleSave} className="rounded-2xl bg-paper border border-ink/10 p-6 sm:p-8 flex flex-col gap-6">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <label className="flex flex-col gap-1.5">
-              <span className={labelClass}>Product Name *</span>
+              <span className={labelClass}>Main Product Type *</span>
+              <select
+                value={editing.productType || 'jersey'}
+                onChange={(e) => handleTypeChange(e.target.value)}
+                className={inputClass}
+              >
+                {Object.entries(PRODUCT_TYPE_CONFIG).map(([value, cfg]) => (
+                  <option key={value} value={value}>
+                    {cfg.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="flex flex-col gap-1.5">
+              <span className={labelClass}>{typeCfg.nameLabel}</span>
               <input
                 required
                 type="text"
-                placeholder="e.g. Real Madrid 24/25 Home"
+                placeholder={typeCfg.namePlaceholder}
                 value={editing.name}
                 onChange={(e) => setEditing({ ...editing, name: e.target.value })}
                 className={inputClass}
@@ -163,7 +317,7 @@ export default function AdminProducts() {
               <input
                 required
                 type="text"
-                placeholder="e.g. real-madrid-24-25-home"
+                placeholder={typeCfg.slugPlaceholder}
                 value={editing.slug}
                 onChange={(e) => setEditing({ ...editing, slug: e.target.value })}
                 className={inputClass}
@@ -177,7 +331,7 @@ export default function AdminProducts() {
               <input
                 required
                 type="text"
-                placeholder="e.g. Real Madrid"
+                placeholder={typeCfg.teamPlaceholder}
                 value={editing.team}
                 onChange={(e) => setEditing({ ...editing, team: e.target.value })}
                 className={inputClass}
@@ -210,7 +364,7 @@ export default function AdminProducts() {
             </label>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
             <label className="flex flex-col gap-1.5">
               <span className={labelClass}>Price (INR ₹) *</span>
               <input
@@ -235,29 +389,43 @@ export default function AdminProducts() {
               />
             </label>
             <label className="flex flex-col gap-1.5">
-              <span className={labelClass}>Season Badge</span>
+              <span className={labelClass}>{typeCfg.seasonLabel}</span>
               <input
                 type="text"
-                placeholder="e.g. 24/25"
+                placeholder={typeCfg.seasonPlaceholder}
                 value={editing.season || ''}
                 onChange={(e) => setEditing({ ...editing, season: e.target.value })}
                 className={inputClass}
               />
             </label>
-            <div className="flex items-center gap-6 pt-6">
+            <label className="flex flex-col gap-1.5">
+              <span className={labelClass}>{typeCfg.tagLabel}</span>
+              <input
+                type="text"
+                placeholder={typeCfg.tagPlaceholder}
+                value={editing.tag || ''}
+                onChange={(e) => setEditing({ ...editing, tag: e.target.value })}
+                className={inputClass}
+              />
+            </label>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-6">
+              {typeCfg.showRetro && (
               <label className="flex items-center gap-2 cursor-pointer select-none">
                 <input
                   type="checkbox"
-                  checked={editing.retro}
+                  checked={Boolean(editing.retro)}
                   onChange={(e) => setEditing({ ...editing, retro: e.target.checked })}
                   className="w-4 h-4 accent-ink"
                 />
                 <span className="text-[12px] font-semibold uppercase text-ink">Retro</span>
               </label>
+              )}
               <label className="flex items-center gap-2 cursor-pointer select-none">
                 <input
                   type="checkbox"
-                  checked={editing.featured}
+                  checked={Boolean(editing.featured)}
                   onChange={(e) => setEditing({ ...editing, featured: e.target.checked })}
                   className="w-4 h-4 accent-ink"
                 />
@@ -272,18 +440,18 @@ export default function AdminProducts() {
                 />
                 <span className="text-[12px] font-semibold uppercase text-ink">Published</span>
               </label>
-            </div>
           </div>
 
-          {!editing._id && (
           <div className="p-5 rounded-2xl bg-stone border border-ink/[0.08] flex flex-col gap-3">
             <span className="text-xs uppercase tracking-[0.12em] text-ink-muted font-semibold">
-              Product Photography (URLs or Relative Paths)
+              {typeCfg.label} Photography (URLs or Relative Paths)
             </span>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               {editing.images.map((img, idx) => (
                 <label key={idx} className="flex flex-col gap-1">
-                  <span className="text-xs uppercase tracking-wider text-ink-muted font-semibold">{img.label}</span>
+                  <span className="text-xs uppercase tracking-wider text-ink-muted font-semibold">
+                    {typeCfg.photoLabels[idx] || img.label}
+                  </span>
                   <input
                     type="text"
                     placeholder={`Image ${idx + 1} path`}
@@ -299,13 +467,13 @@ export default function AdminProducts() {
               ))}
             </div>
           </div>
-          )}
           {editing._id && (
             <div className="p-4 rounded-lg border border-border bg-white text-[12px] text-ink-muted">
               Stock is protected from direct catalogue edits. Use <strong className="text-ink">Inventory</strong> for audited size adjustments.
             </div>
           )}
 
+          {!editing._id && (
           <div className="p-5 rounded-2xl bg-stone border border-ink/[0.08] flex flex-col gap-3">
             <span className="text-xs uppercase tracking-[0.12em] text-ink-muted font-semibold">
               Inventory Stock by Size
@@ -330,6 +498,7 @@ export default function AdminProducts() {
               ))}
             </div>
           </div>
+          )}
 
           <div className="flex gap-3 pt-2">
             <button
@@ -371,23 +540,69 @@ export default function AdminProducts() {
         </button>
       </div>
 
-      <div className="flex flex-col sm:flex-row gap-3">
+      <div className="flex flex-wrap gap-2.5">
         <input
           type="text"
           placeholder="Search products by name, team, or SKU..."
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
-          className="flex-1 h-11 px-4 rounded-full bg-paper border border-ink/15 text-[13px] text-ink focus:border-ink focus:outline-none"
+          className="flex-1 min-w-[220px] h-11 px-4 rounded-full bg-paper border border-ink/15 text-[13px] text-ink focus:border-ink focus:outline-none"
         />
+        <select
+          value={typeFilter}
+          onChange={(e) => setTypeFilter(e.target.value)}
+          aria-label="Filter by product type"
+          className="h-11 px-4 rounded-full bg-paper border border-ink/15 text-[13px] text-ink focus:border-ink focus:outline-none cursor-pointer"
+        >
+          <option value="all">All Types</option>
+          {Object.entries(PRODUCT_TYPE_CONFIG).map(([value, cfg]) => (
+            <option key={value} value={value}>{cfg.label}</option>
+          ))}
+        </select>
+        <select
+          value={categoryFilter}
+          onChange={(e) => setCategoryFilter(e.target.value)}
+          aria-label="Filter by category"
+          className="h-11 px-4 rounded-full bg-paper border border-ink/15 text-[13px] text-ink focus:border-ink focus:outline-none cursor-pointer"
+        >
+          <option value="all">All Categories</option>
+          <option value="club">Club</option>
+          <option value="national">National</option>
+        </select>
+        <select
+          value={qualityFilter}
+          onChange={(e) => setQualityFilter(e.target.value)}
+          aria-label="Filter by quality"
+          className="h-11 px-4 rounded-full bg-paper border border-ink/15 text-[13px] text-ink focus:border-ink focus:outline-none cursor-pointer"
+        >
+          <option value="all">All Qualities</option>
+          {QUALITIES.map((q) => (
+            <option key={q} value={q}>{q}</option>
+          ))}
+        </select>
+        <select
+          value={statusFilter}
+          onChange={(e) => setStatusFilter(e.target.value)}
+          aria-label="Filter by status"
+          className="h-11 px-4 rounded-full bg-paper border border-ink/15 text-[13px] text-ink focus:border-ink focus:outline-none cursor-pointer"
+        >
+          <option value="all">All Statuses</option>
+          <option value="published">Published</option>
+          <option value="archived">Archived</option>
+          <option value="featured">Featured</option>
+        </select>
         <select
           value={sortBy}
           onChange={(e) => setSortBy(e.target.value)}
+          aria-label="Sort products"
           className="h-11 px-4 rounded-full bg-paper border border-ink/15 text-[13px] text-ink focus:border-ink focus:outline-none cursor-pointer"
         >
           <option value="name-asc">Name (A–Z)</option>
           <option value="name-desc">Name (Z–A)</option>
           <option value="price-asc">Price (Low to High)</option>
           <option value="price-desc">Price (High to Low)</option>
+          <option value="stock-asc">Stock (Low to High)</option>
+          <option value="stock-desc">Stock (High to Low)</option>
         </select>
       </div>
 
@@ -420,22 +635,14 @@ export default function AdminProducts() {
                   Loading products…
                 </td>
               </tr>
+            ) : pagedProducts.length === 0 ? (
+              <tr>
+                <td colSpan="7" className="p-8 text-center text-ink-muted">
+                  No products match the current filters.
+                </td>
+              </tr>
             ) : (
-              products
-                .filter(
-                  (p) =>
-                    (p.name || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
-                    (p.slug || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
-                    (p.team || '').toLowerCase().includes(searchTerm.toLowerCase())
-                )
-                .sort((a, b) => {
-                  if (sortBy === 'name-asc') return (a.name || '').localeCompare(b.name || '');
-                  if (sortBy === 'name-desc') return (b.name || '').localeCompare(a.name || '');
-                  if (sortBy === 'price-asc') return a.price - b.price;
-                  if (sortBy === 'price-desc') return b.price - a.price;
-                  return 0;
-                })
-                .map((p) => {
+              pagedProducts.map((p) => {
                   const totalStock = Object.values(p.stock || {}).reduce((s, q) => s + q, 0);
                   return (
                     <tr key={p._id || p.slug} className="hover:bg-stone transition-colors">
@@ -480,6 +687,12 @@ export default function AdminProducts() {
             )}
           </tbody>
         </table>
+        <AdminPagination
+          page={page}
+          totalItems={filteredProducts.length}
+          pageSize={pageSize}
+          onPageChange={setPage}
+        />
       </div>
     </div>
   );

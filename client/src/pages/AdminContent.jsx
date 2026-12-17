@@ -13,8 +13,13 @@ export default function AdminContent() {
 
   const fetchContent = () => {
     setLoading(true);
+    setError(null);
     fetch('/api/admin/content')
-      .then((r) => r.json())
+      .then(async (r) => {
+        const data = await r.json();
+        if (!r.ok) throw new Error(data.error || 'Unable to load content blocks.');
+        return data;
+      })
       .then((data) => {
         setContentList(data.content || []);
         setAllowlist(data.allowlist || []);
@@ -59,10 +64,23 @@ export default function AdminContent() {
           description: 'All our jerseys follow a standard athletic fit. We recommend sizing up for a looser streetwear fit.',
           isActive: true,
         };
+      } else if (key === 'homepage-hero') {
+        defaultTemplate = {
+          title: 'Pick your club, choose your grade,',
+          subtitle: 'and your matchday kit ships heat-pressed from our studio.',
+          ctaLabel: 'Explore Now',
+          isActive: true,
+        };
+      } else if (key === 'announcement-bar') {
+        defaultTemplate = {
+          text: 'Free standard shipping on orders above ₹1,499 — Dispatched from Kochi',
+          isActive: true,
+        };
       } else if (key === 'featured-products') {
         defaultTemplate = {
-          heading: 'Trending Now',
-          productSlugs: ['real-madrid-24-25-home', 'arsenal-24-25-away'],
+          heading: 'Featured kits.',
+          description: 'Matchday shirts selected for weave, crest detail, and everyday fit. Every one is inspected before it leaves the studio.',
+          productSlugs: ['liverpool-home-23-24', 'real-madrid-home-24-25', 'chelsea-home-25-26', 'argentina-home-24-player'],
           isActive: true,
         };
       } else {
@@ -101,6 +119,21 @@ export default function AdminContent() {
     setIsSaving(true);
     setError(null);
     try {
+      const existing = contentList.find((c) => c.key === selectedKey);
+      if (!existing?.draft && draftValue.trim()) {
+        let valToSend = draftValue;
+        try {
+          valToSend = JSON.parse(draftValue);
+        } catch (e) {}
+        const draftRes = await fetch(`/api/admin/content/${encodeURIComponent(selectedKey)}/draft`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ value: valToSend }),
+        });
+        const draftData = await draftRes.json();
+        if (!draftRes.ok) throw new Error(draftData.error || 'Failed to save draft before publishing');
+      }
+
       const res = await fetch(`/api/admin/content/${encodeURIComponent(selectedKey)}/publish`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -127,7 +160,9 @@ export default function AdminContent() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ value: parsed }),
       });
-      if (res.ok) fetchContent();
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Failed to update draft visibility');
+      fetchContent();
     } catch (e) {
       alert('Could not toggle visibility: ' + e.message);
     } finally {
@@ -259,26 +294,50 @@ export default function AdminContent() {
                               Storefront Visibility
                             </strong>
                             <span className="text-[12px] text-ink-muted">
-                              Control whether this section renders on the public storefront.
+                              {isActive
+                                ? 'Currently visible on the public storefront (remember to click Publish Live →).'
+                                : 'Currently hidden on the public storefront — click to enable, then Publish Live →.'}
                             </span>
                           </div>
                           <button
                             type="button"
                             disabled={isSaving}
                             onClick={() => handleToggleVisibility(isActive)}
-                            className={`h-8 px-3.5 rounded-full text-xs font-semibold uppercase tracking-[0.06em] transition-colors cursor-pointer ${
+                            className={`h-8 px-3.5 rounded-full text-xs font-semibold uppercase tracking-[0.06em] transition-colors cursor-pointer shrink-0 ${
                               isActive
-                                ? 'bg-ink text-bone'
-                                : 'bg-paper text-ink-muted border border-ink/15'
+                                ? 'bg-emerald-700 text-white'
+                                : 'bg-red-50 text-red-800 border border-red-200'
                             }`}
                           >
-                            {isActive ? '✓ Live' : 'Hidden'}
+                            {isActive ? 'Visible ✓' : 'Hidden ✕'}
                           </button>
                         </div>
 
                         <div className="p-5 bg-paper flex flex-col gap-4">
                           {Object.entries(parsed).map(([key, val]) => {
                             if (key === 'isActive') return null;
+                            if (Array.isArray(val)) {
+                              return (
+                                <label key={key} className="flex flex-col gap-1.5">
+                                  <span className="text-xs uppercase tracking-[0.12em] font-semibold text-ink-muted">
+                                    {key} (comma-separated)
+                                  </span>
+                                  <input
+                                    type="text"
+                                    className="h-10 px-3.5 rounded-xl bg-paper border border-ink/15 text-[13px] focus:border-ink focus:outline-none"
+                                    value={val.join(', ')}
+                                    onChange={(e) => {
+                                      const next = e.target.value
+                                        .split(',')
+                                        .map((s) => s.trim())
+                                        .filter(Boolean);
+                                      const newParsed = { ...parsed, [key]: next };
+                                      setDraftValue(JSON.stringify(newParsed, null, 2));
+                                    }}
+                                  />
+                                </label>
+                              );
+                            }
                             if (typeof val === 'string') {
                               return (
                                 <label key={key} className="flex flex-col gap-1.5">

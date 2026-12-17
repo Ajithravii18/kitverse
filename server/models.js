@@ -47,7 +47,7 @@ export const User = mongoose.model('User', new mongoose.Schema({
   otp: { type: String },
   otpExpires: { type: Date },
   otpAttempts: { type: Number, default: 0 },
-  otpPurpose: {type:String,enum:['verification','password-reset']}
+  otpPurpose: {type:String,enum:['verification','password-reset','login']}
 }, { timestamps: true }));
 
 export const Review = mongoose.model('Review', new mongoose.Schema({

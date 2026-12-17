@@ -16,56 +16,70 @@ export default function OrderHistory({
   setSelectedOrder,
 }) {
   const getStatusBadge = (status) => {
-    const label = status?.replace('_', ' ') || 'active';
+    const label = status?.replace(/_/g, ' ') || 'active';
     const styles = {
-      paid: 'bg-stone text-ink border-ink/15',
-      shipped: 'bg-stone text-ink border-ink/25',
-      delivered: 'bg-ink text-bone border-ink',
-      review_required: 'bg-amber-50 text-amber-800 border-amber-200',
-      pending: 'bg-stone text-ink-muted border-ink/10',
+      unfulfilled: 'bg-[#f5f5f3] text-[#0a0a0a] border-black/15',
+      packed: 'bg-blue-50 text-blue-800 border-blue-200',
+      shipped: 'bg-indigo-50 text-indigo-800 border-indigo-200',
+      delivered: 'bg-[#0e0e0e] text-white border-[#0e0e0e]',
+      paid: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+      cod_pending: 'bg-amber-50 text-amber-800 border-amber-200',
+      review_required: 'bg-red-50 text-red-800 border-red-200',
+      partially_refunded: 'bg-purple-50 text-purple-800 border-purple-200',
+      refunded: 'bg-[#f5f5f3] text-[#6e6e6e] border-black/10',
+      cancelled: 'bg-red-50 text-red-700 border-red-200',
+      pending: 'bg-[#f5f5f3] text-[#6e6e6e] border-black/10',
     };
     return (
-      <span className={`inline-flex px-2.5 py-0.5 rounded-full border text-xs font-semibold uppercase tracking-[0.08em] ${styles[status] || styles.pending}`}>
+      <span className={`inline-flex px-2.5 py-0.5 rounded-full border text-[11px] font-semibold uppercase tracking-[0.06em] ${styles[status] || styles.pending}`}>
         {label}
       </span>
     );
   };
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex flex-col sm:flex-row gap-3">
+    <div className="flex flex-col gap-5">
+      <div className="flex flex-col sm:flex-row gap-2.5">
         <input
-          type="text"
+          type="search"
           placeholder="Search by Order Ref or Product..."
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          className="flex-1 h-11 px-4 rounded-xl bg-paper border border-ink/15 text-[13px] text-ink placeholder-ink-muted focus:border-ink focus:outline-none"
+          className="w-full sm:flex-1 h-11 min-h-[44px] shrink-0 px-4 rounded-full bg-[#f5f5f3] border border-transparent text-[13.5px] max-md:text-[16px] text-[#0a0a0a] placeholder-[#6e6e6e] focus:bg-white focus:border-[#0a0a0a] focus:outline-none transition-colors"
         />
 
-        <select
-          value={filterStatus}
-          onChange={(e) => setFilterStatus(e.target.value)}
-          className="h-11 px-3.5 rounded-xl bg-paper border border-ink/15 text-[13px] text-ink focus:border-ink focus:outline-none cursor-pointer"
-        >
-          <option value="all">All Statuses</option>
-          <option value="pending_payment">Pending Payment</option>
-          <option value="paid">Paid / Processing</option>
-          <option value="payment_review">Review Required</option>
-          <option value="fulfilled">Fulfilled / Delivered</option>
-        </select>
+        <div className="grid grid-cols-2 sm:flex gap-2.5">
+          <select
+            value={filterStatus}
+            onChange={(e) => setFilterStatus(e.target.value)}
+            aria-label="Filter orders by status"
+            className="h-11 px-4 rounded-full bg-[#f5f5f3] border border-transparent text-[13px] max-md:text-[16px] text-[#0a0a0a] focus:bg-white focus:border-[#0a0a0a] focus:outline-none cursor-pointer"
+          >
+            <option value="all">All Statuses</option>
+            <option value="unfulfilled">Processing</option>
+            <option value="packed">Packed</option>
+            <option value="shipped">Shipped</option>
+            <option value="delivered">Delivered</option>
+            <option value="cod_pending">COD Pending</option>
+            <option value="pending">Pending Payment</option>
+            <option value="review_required">Review Required</option>
+            <option value="cancelled">Cancelled</option>
+          </select>
 
-        <select
-          value={filterTime}
-          onChange={(e) => setFilterTime(e.target.value)}
-          className="h-11 px-3.5 rounded-xl bg-paper border border-ink/15 text-[13px] text-ink focus:border-ink focus:outline-none cursor-pointer"
-        >
-          <option value="all">All Time</option>
-          <option value="30days">Last 30 Days</option>
-          <option value="6months">Last 6 Months</option>
-          <option value="2026">2026</option>
-          <option value="2025">2025</option>
-          <option value="2024">2024</option>
-        </select>
+          <select
+            value={filterTime}
+            onChange={(e) => setFilterTime(e.target.value)}
+            aria-label="Filter orders by time"
+            className="h-11 px-4 rounded-full bg-[#f5f5f3] border border-transparent text-[13px] max-md:text-[16px] text-[#0a0a0a] focus:bg-white focus:border-[#0a0a0a] focus:outline-none cursor-pointer"
+          >
+            <option value="all">All Time</option>
+            <option value="30days">Last 30 Days</option>
+            <option value="6months">Last 6 Months</option>
+            <option value="2026">2026</option>
+            <option value="2025">2025</option>
+            <option value="2024">2024</option>
+          </select>
+        </div>
       </div>
 
       <div className="flex flex-col gap-3">

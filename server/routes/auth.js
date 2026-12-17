@@ -164,6 +164,7 @@ router.post('/customer/firebase-session', customerLoginLimiter, checkDb, async (
       decoded = await verifyFirebaseIdToken(idToken.trim());
     } catch (err) {
       if (err?.status === 503) throw err;
+      console.error('Firebase token verification failed:', err?.code || '', err?.message || err);
       throw problem(401, 'Invalid or expired authentication token.');
     }
 

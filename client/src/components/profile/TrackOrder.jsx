@@ -22,18 +22,18 @@ export default function TrackOrder({
         </p>
       </div>
 
-      <form onSubmit={fetchTracking} className="flex gap-2.5">
+      <form onSubmit={fetchTracking} className="flex flex-col sm:flex-row gap-2.5">
         <input
           required
           type="text"
           placeholder="e.g. KV482910"
           value={trackingRef}
           onChange={(e) => setTrackingRef(e.target.value.toUpperCase())}
-          className="flex-1 h-12 px-4 rounded-full bg-paper border border-ink/15 text-[14px] uppercase text-ink focus:border-ink focus:outline-none"
+          className="w-full sm:flex-1 h-12 px-4 rounded-full bg-[#f5f5f3] border border-transparent text-[14px] max-md:text-[16px] uppercase text-[#0a0a0a] focus:bg-white focus:border-[#0a0a0a] focus:outline-none"
         />
         <button
           type="submit"
-          className="h-12 px-7 rounded-[54px] bg-ink hover:bg-ink text-bone text-[12px] font-semibold uppercase tracking-[0.08em] transition-colors cursor-pointer"
+          className="w-full sm:w-auto h-12 min-h-[48px] px-7 rounded-full bg-[#0e0e0e] hover:bg-[#e83a00] text-white text-[12px] font-semibold uppercase tracking-[0.08em] transition-colors cursor-pointer shrink-0"
         >
           Track →
         </button>

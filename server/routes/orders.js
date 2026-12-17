@@ -19,9 +19,12 @@ router.get('/customer/orders', async (req, res, next) => {
   } catch (err) { next(err); }
 });
 
-router.get('/tracking/:orderRef', checkDb, async (req, res, next) => {
+router.get('/tracking/:orderRef', requireCustomer, checkDb, async (req, res, next) => {
   try {
-    const order = await Order.findOne({ orderRef: req.params.orderRef.toUpperCase() });
+    const order = await Order.findOne({
+      orderRef: req.params.orderRef.toUpperCase(),
+      userId: req.session.userId,
+    });
     if (!order) return res.status(404).json({ error: 'Order not found.' });
     const live = await syncShiprocketOrder(order, req.app.locals.orderService);
     res.json({

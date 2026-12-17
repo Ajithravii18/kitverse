@@ -1,8 +1,43 @@
 import express from 'express';
 import { Discount } from '../models.js';
 import { requireAdmin } from '../middleware/auth.js';
+import { products as catalogProducts } from '../../shared/catalog.js';
+import { isListedProduct } from '../../shared/product.js';
+import { stockFor } from '../../shared/inventory.js';
+import { sizes } from '../../shared/catalog.js';
+import { evaluateDiscount } from '../../shared/discount.js';
 
 const router = express.Router();
+
+router.get('/discounts/active', async (req, res) => {
+  try {
+    const mongoose = (await import('mongoose')).default;
+    if (mongoose.connection.readyState !== 1) return res.json({ discount: null });
+    const now = new Date();
+    const candidates = await Discount.find({
+      active: true,
+      code: { $not: /^RVW-/ },
+      $or: [{ expiry: null }, { expiry: { $exists: false } }, { expiry: { $gt: now } }],
+    })
+      .sort({ createdAt: -1 })
+      .limit(10)
+      .lean();
+    const match = candidates.find((d) => !d.usageLimit || (d.usedCount || 0) < d.usageLimit) || null;
+    res.json({
+      discount: match
+        ? {
+            code: match.code,
+            type: match.type,
+            value: match.value,
+            minSpend: match.minSpend || 0,
+            expiry: match.expiry || null,
+          }
+        : null,
+    });
+  } catch {
+    res.json({ discount: null });
+  }
+});
 
 router.get('/admin/discounts', requireAdmin, async (req, res, next) => {
   try {
@@ -59,22 +94,46 @@ router.delete('/admin/discounts/:id', requireAdmin, async (req, res, next) => {
 
 router.post('/checkout/validate-discount', async (req, res, next) => {
   try {
-    const { code, subtotal } = req.body;
-    const discount = await Discount.findOne({ code: code.toUpperCase(), active: true });
-    
-    if (!discount) return res.status(404).json({ error: 'Invalid or expired code' });
-    if (discount.expiry && discount.expiry < new Date()) return res.status(400).json({ error: 'Code expired' });
-    if (discount.usageLimit && discount.usedCount >= discount.usageLimit) return res.status(400).json({ error: 'Code usage limit reached' });
-    if (discount.minSpend && subtotal < discount.minSpend) return res.status(400).json({ error: `Minimum spend is ₹${discount.minSpend / 100}` });
-    
-    let amount = 0;
-    if (discount.type === 'fixed') {
-      amount = discount.value;
-    } else if (discount.type === 'percentage') {
-      amount = Math.round(subtotal * (discount.value / 100));
+    const rawCode = typeof req.body?.code === 'string' ? req.body.code.trim().toUpperCase() : '';
+    const items = Array.isArray(req.body?.items) ? req.body.items : [];
+    if (!rawCode) return res.status(400).json({ error: 'Discount code is required.' });
+    if (items.length === 0) return res.status(400).json({ error: 'Your bag is empty.' });
+
+    const { hasDatabase, readProducts } = req.app.locals;
+    const allProducts = hasDatabase && typeof readProducts === 'function' ? await readProducts() : catalogProducts;
+    const productMap = new Map(allProducts.filter(isListedProduct).map((p) => [p.slug, p]));
+
+    let serverSubtotal = 0;
+    const verifiedLines = [];
+    for (const item of items) {
+      const slug = typeof item?.slug === 'string' ? item.slug.trim() : '';
+      const size = typeof item?.size === 'string' ? item.size.trim() : '';
+      const qty = Number(item?.qty);
+      if (!slug || !sizes.includes(size) || !Number.isInteger(qty) || qty < 1) {
+        return res.status(400).json({ error: 'Invalid bag item.' });
+      }
+      const product = productMap.get(slug);
+      if (!product || !Number.isFinite(product.price) || product.price <= 0) {
+        return res.status(400).json({ error: 'One or more items in your bag are unavailable.' });
+      }
+      if (stockFor(product, size) < qty) {
+        return res.status(400).json({ error: `Insufficient stock for ${product.name} (${size}).` });
+      }
+      serverSubtotal += product.price * qty;
+      verifiedLines.push({
+        productId: product._id ? String(product._id) : undefined,
+        price: product.price,
+        qty,
+      });
     }
-    
-    res.json({ success: true, discountAmount: amount, code: discount.code });
+
+    const discount = await Discount.findOne({ code: rawCode, active: true });
+    const result = evaluateDiscount(discount, verifiedLines, new Date());
+    if (!result.valid) {
+      return res.status(result.status).json({ error: result.error });
+    }
+
+    res.json({ success: true, discountAmount: result.discountAmount, code: discount.code, subtotal: serverSubtotal });
   } catch (err) { next(err); }
 });
 

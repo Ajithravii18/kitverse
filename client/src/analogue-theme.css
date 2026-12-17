@@ -460,21 +460,6 @@ html, body, button, input, select, textarea, p, a {
   box-shadow: 0 0 8px rgba(0, 153, 255, 0.6);
 }
 
-/* Lenis Smooth Scroll Base */
-html.lenis,
-html.lenis body {
-  height: auto;
-}
-.lenis.lenis-smooth {
-  scroll-behavior: auto !important;
-}
-.lenis.lenis-smooth [data-lenis-prevent] {
-  overscroll-behavior: contain;
-}
-.lenis.lenis-stopped {
-  overflow: hidden;
-}
-
 /* Hero Masked Text Reveal Helpers */
 .hero-mask {
   display: inline-block;

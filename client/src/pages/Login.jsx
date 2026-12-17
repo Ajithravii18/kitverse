@@ -1,8 +1,59 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
-import Navbar from '../components/Navbar.jsx';
-import Footer from '../components/Footer.jsx';
 import Modal from '../components/Modal.jsx';
+
+const AUTH_PAGE_CSS = `
+.kv-auth{min-height:100svh;background:#0d0705;color:#0a0a0a;display:grid;grid-template-columns:minmax(0,44%) minmax(0,56%);isolation:isolate}
+.kv-auth *{box-sizing:border-box}
+.kv-auth__form-panel{min-width:0;min-height:100svh;display:grid;grid-template-rows:auto 1fr auto;padding:28px clamp(24px,4vw,64px) 24px;background:#fff}
+.kv-auth__brand{display:inline-flex;width:max-content;align-items:center;gap:9px;color:#0a0a0a;font-family:var(--font-display);font-size:14px;font-weight:700;letter-spacing:-.02em;text-decoration:none}
+.kv-auth__brand-mark{width:28px;height:28px;display:grid;place-items:center;border:1px solid #0a0a0a;border-radius:50%}
+.kv-auth__form-wrap{width:min(100%,420px);margin:auto;padding:48px 0;color:#0a0a0a}
+.kv-auth__eyebrow{display:flex;align-items:center;gap:9px;margin:0 0 12px;color:#707070;font-size:12px;font-weight:600}
+.kv-auth__eyebrow:before{content:"";width:28px;height:2px;background:#e83a00}
+.kv-auth__title{margin:0;max-width:11ch;font-family:var(--font-display);font-size:clamp(38px,4vw,58px);line-height:.96;font-weight:650;letter-spacing:-.055em;text-wrap:balance}
+.kv-auth__copy{margin:14px 0 28px;max-width:38ch;color:#6e6e6e;font-size:14px;line-height:1.55}
+.kv-auth__notice{margin:0 0 16px;padding:12px 14px;border:1px solid rgba(10,10,10,.12);border-radius:8px;background:#f5f5f5;color:#4c4c4c;font-size:13px;line-height:1.45}
+.kv-auth__notice--error{border-color:rgba(185,28,28,.18);background:#fff2f2;color:#991b1b}
+.kv-auth__field{display:flex;flex-direction:column;gap:7px;margin-bottom:14px}
+.kv-auth__field-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.kv-auth__label{color:#3d3d3d;font-size:12px;font-weight:650}
+.kv-auth__input{width:100%;height:52px;border:1px solid rgba(10,10,10,.16);border-radius:8px;background:#fff;padding:0 16px;color:#0a0a0a;font-size:14px;transition:border-color 160ms ease,box-shadow 160ms ease}
+.kv-auth__input::placeholder{color:#969696}
+.kv-auth__input:focus{border-color:#0a0a0a;box-shadow:0 0 0 3px rgba(10,10,10,.06);outline:none}
+.kv-auth__password-wrap{position:relative}
+.kv-auth__password-wrap .kv-auth__input{padding-right:68px}
+.kv-auth__show{position:absolute;right:8px;top:50%;min-width:52px;height:36px;transform:translateY(-50%);border:0;background:transparent;color:#707070;font-size:12px;font-weight:650;cursor:pointer}
+.kv-auth__check{display:flex;align-items:center;gap:9px;margin:4px 0 18px;color:#707070;font-size:13px;cursor:pointer}
+.kv-auth__check input{width:17px;height:17px;accent-color:#0a0a0a}
+.kv-auth__submit{width:100%;height:54px;border:0;border-radius:999px;background:#0e0e0e;color:#fff;font-size:14px;font-weight:650;cursor:pointer;transition:background 180ms ease,transform 180ms ease}
+.kv-auth__submit:hover:not(:disabled){background:#e83a00;transform:translateY(-1px)}
+.kv-auth__submit:disabled{opacity:.42;cursor:wait}
+.kv-auth__switch{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:22px;padding-top:18px;border-top:1px solid rgba(10,10,10,.1);color:#707070;font-size:13px}
+.kv-auth__link,.kv-auth__text-button{border:0;background:none;color:#0a0a0a;font-size:13px;font-weight:650;text-decoration:none;cursor:pointer}
+.kv-auth__text-button:hover,.kv-auth__link:hover{color:#e83a00}
+.kv-auth__footer{display:flex;align-items:center;justify-content:space-between;color:#8a8a8a;font-size:12px}
+.kv-auth__footer a{color:inherit;text-decoration:none}
+.kv-auth__footer a:hover{color:#0a0a0a}
+.kv-auth__visual{position:relative;min-height:100svh;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;padding:34px clamp(28px,5vw,72px);isolation:isolate;background:#0d0705;color:#fff}
+.kv-auth__visual-img{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover;object-position:center;filter:saturate(1.06) contrast(1.05);opacity:.78}
+.kv-auth__visual:after{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(180deg,rgba(10,8,8,.58) 0%,rgba(10,8,8,.34) 40%,rgba(10,6,4,.88) 100%);pointer-events:none}
+.kv-auth__visual-top{display:flex;justify-content:space-between;gap:16px;color:rgba(255,255,255,.7);font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase}
+.kv-auth__visual-copy{position:relative;z-index:1;margin:auto 0;max-width:540px;padding:48px 0}
+.kv-auth__visual-kicker{display:flex;align-items:center;gap:10px;margin:0 0 18px;color:rgba(255,255,255,.72);font-size:13px}
+.kv-auth__visual-kicker:before{content:"";width:28px;height:2px;background:#e83a00}
+.kv-auth__visual-title{display:block;margin:0;font-family:var(--font-display);font-size:clamp(54px,7vw,104px);font-weight:600;line-height:.86;letter-spacing:-.065em;text-wrap:balance}
+.kv-auth__visual-note{max-width:34ch;margin:22px 0 0;color:rgba(255,255,255,.66);font-size:14px;line-height:1.6}
+.kv-auth__wordmark{position:absolute;z-index:0;right:24px;bottom:18px;left:clamp(24px,5vw,72px);overflow:hidden;color:rgba(255,255,255,.075);font-family:var(--font-display);font-size:clamp(58px,11.5vw,176px);font-weight:800;line-height:.8;letter-spacing:-.07em;white-space:nowrap;pointer-events:none}
+.kv-auth__recovery-dialog{position:fixed;inset:0;margin:auto;height:fit-content;width:min(440px,calc(100vw - 32px));max-width:calc(100vw - 32px);max-height:calc(100dvh - 32px);padding:clamp(20px,5vw,32px);border-radius:16px}
+.kv-auth__otp{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-bottom:18px}
+.kv-auth__otp input{min-width:0;height:58px;border:1px solid rgba(10,10,10,.16);border-radius:8px;background:#fff;color:#0a0a0a;text-align:center;font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+.kv-auth :is(a,button,input):focus-visible{outline:2px solid #e83a00;outline-offset:3px}
+@media(max-width:900px){.kv-auth{grid-template-columns:1fr;background:linear-gradient(180deg,rgba(13,7,5,.72),rgba(13,7,5,.88)),url('/images/hero/auth-jerseys-collage.jpg') center/cover no-repeat}.kv-auth__form-panel{display:flex;flex-direction:column;gap:24px;min-height:100dvh;padding:max(20px,env(safe-area-inset-top)) clamp(20px,7vw,48px) max(16px,env(safe-area-inset-bottom));background:transparent;color:#fff}.kv-auth__brand{color:#fff}.kv-auth__brand-mark{border-color:rgba(255,255,255,.78)}.kv-auth__form-wrap{width:min(100%,440px);padding:clamp(22px,6vw,34px);border:1px solid rgba(255,255,255,.12);border-radius:14px;background:#fff;box-shadow:0 24px 70px rgba(0,0,0,.28)}.kv-auth__footer{color:rgba(255,255,255,.62)}.kv-auth__footer a:hover{color:#fff}.kv-auth__visual{display:none}.kv-auth__input{font-size:16px}.kv-auth__switch{gap:10px}.kv-auth__recovery-dialog{max-height:calc(100dvh - 24px)}}
+@media(max-width:480px){.kv-auth__form-panel{padding-right:16px;padding-left:16px}.kv-auth__title{font-size:42px}.kv-auth__copy{margin-bottom:22px}.kv-auth__otp{gap:5px}.kv-auth__otp input{height:52px}.kv-auth__switch{flex-wrap:wrap}.kv-auth__recovery-dialog{width:calc(100vw - 24px);max-width:calc(100vw - 24px);max-height:calc(100dvh - 24px);padding:22px 18px;border-radius:14px}}
+@media(max-width:360px){.kv-auth__form-panel{gap:16px}.kv-auth__form-wrap{padding:18px}.kv-auth__title{font-size:36px}.kv-auth__copy{margin:10px 0 16px}.kv-auth__field{gap:5px;margin-bottom:10px}.kv-auth__input{height:46px}.kv-auth__check{margin:2px 0 12px}.kv-auth__submit{height:48px}.kv-auth__switch{margin-top:16px;padding-top:14px}.kv-auth__recovery-dialog{padding:18px 16px}}
+@media(prefers-reduced-motion:reduce){.kv-auth__input,.kv-auth__submit{transition:none}}
+`;
 
 export default function Login() {
   const navigate = useNavigate();
@@ -21,7 +72,9 @@ export default function Login() {
   const [showForgotModal, setShowForgotModal] = useState(false);
   const [forgotEmail, setForgotEmail] = useState('');
   const [forgotOtp, setForgotOtp] = useState('');
+  const [forgotOtpVals, setForgotOtpVals] = useState(['', '', '', '', '', '']);
   const [forgotNewPassword, setForgotNewPassword] = useState('');
+  const [forgotConfirmPassword, setForgotConfirmPassword] = useState('');
   const [forgotStep, setForgotStep] = useState(1);
   const [forgotError, setForgotError] = useState('');
   const [forgotSuccess, setForgotSuccess] = useState('');
@@ -94,10 +147,52 @@ export default function Login() {
     }
   };
 
+  const handleForgotOtpChange = (index, value) => {
+    if (value.length > 1) {
+      const pasted = value.replace(/\D/g, '').slice(0, 6).split('');
+      const newVals = [...forgotOtpVals];
+      pasted.forEach((char, i) => {
+        if (index + i < 6) newVals[index + i] = char;
+      });
+      setForgotOtpVals(newVals);
+      setForgotOtp(newVals.join(''));
+      const nextId = Math.min(5, index + pasted.length);
+      document.getElementById(`forgot-otp-${nextId}`)?.focus();
+      return;
+    }
+
+    const newVals = [...forgotOtpVals];
+    newVals[index] = value.replace(/\D/g, '');
+    setForgotOtpVals(newVals);
+    setForgotOtp(newVals.join(''));
+
+    if (newVals[index] && index < 5) {
+      document.getElementById(`forgot-otp-${index + 1}`)?.focus();
+    }
+  };
+
+  const handleForgotOtpKeyDown = (index, e) => {
+    if (e.key === 'Backspace' && !forgotOtpVals[index] && index > 0) {
+      document.getElementById(`forgot-otp-${index - 1}`)?.focus();
+    }
+  };
+
   const handleResetPassword = async (e) => {
     e.preventDefault();
-    setIsLoading(true);
     setForgotError('');
+    if (forgotOtp.length !== 6) {
+      setForgotError('Enter the 6-digit verification code.');
+      return;
+    }
+    if (forgotNewPassword.length < 8) {
+      setForgotError('Password must be at least 8 characters.');
+      return;
+    }
+    if (forgotNewPassword !== forgotConfirmPassword) {
+      setForgotError('Passwords do not match.');
+      return;
+    }
+    setIsLoading(true);
     try {
       const res = await fetch('/api/customer/reset-password', {
         method: 'POST',
@@ -116,7 +211,9 @@ export default function Login() {
         setForgotStep(1);
         setForgotEmail('');
         setForgotOtp('');
+        setForgotOtpVals(['', '', '', '', '', '']);
         setForgotNewPassword('');
+        setForgotConfirmPassword('');
         setForgotSuccess('');
       }, 1800);
     } catch (err) {
@@ -138,158 +235,136 @@ export default function Login() {
   }
 
   return (
-    <div className="min-h-screen bg-stone text-ink flex flex-col selection:bg-ink selection:text-bone">
-      <Navbar />
+    <main className="kv-auth selection:bg-[#0a0a0a] selection:text-white">
+      <style>{AUTH_PAGE_CSS}</style>
+      <section className="kv-auth__form-panel" aria-labelledby="login-title">
+        <Link to="/" className="kv-auth__brand" aria-label="Kitverse home">
+          <span className="kv-auth__brand-mark" aria-hidden="true">
+            <svg width="16" height="12" viewBox="0 0 28 16" fill="none" stroke="currentColor" strokeWidth="1.5">
+              <path d="M2 14h24M6 14a8 8 0 0 1 16 0M14 2v3M5 6l2 2M23 6l-2 2" />
+            </svg>
+          </span>
+          <span>KITVERSE</span>
+        </Link>
 
-      <main className="min-h-[calc(100dvh-96px)] relative flex items-center justify-center py-6 px-4 sm:px-6 overflow-hidden bg-ink">
-        <img
-          src="/images/hero/kitverse-stitch-lookbook.jpg"
-          alt=""
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 w-full h-full object-cover opacity-55 grayscale contrast-115 scale-105"
-        />
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-ink/75 via-ink/55 to-ink/85" />
-        <div className="relative z-10 w-full max-w-[900px] mx-auto grid grid-cols-1 lg:grid-cols-12 rounded-[22px] border border-bone/15 bg-paper shadow-[0_32px_80px_-16px_rgba(0,0,0,0.65)] overflow-hidden">
-          {/* Editorial Black Panel */}
-          <div className="hidden lg:flex lg:col-span-5 bg-ink text-bone flex-col justify-between p-9 border-r border-ink/10">
-
-            <div className="relative z-10">
-              <span className="inline-flex items-center px-3 py-1 rounded-full bg-paper/10 backdrop-blur-sm border border-bone/15 text-xs uppercase tracking-[0.14em] text-border font-semibold">
-                Member Access
-              </span>
-              <h2 className="text-[32px] font-semibold tracking-[-0.04em] leading-[1.06] text-bone mt-5">
-                Welcome back to the archive.
-              </h2>
-              <p className="text-[13.5px] text-border leading-relaxed mt-3">
-                Sign in to manage orders, track matchday dispatches, and access limited seasonal drops.
-              </p>
-            </div>
-
-            <div className="relative z-10 py-6 border-y border-bone/15 flex flex-col gap-3 text-[13px] text-border">
-              <div className="flex items-center justify-between">
-                <span className="text-ink-muted">Dispatch</span>
-                <span className="font-medium text-bone">Express Global</span>
-              </div>
-              <div className="flex items-center justify-between">
-                <span className="text-ink-muted">Grades</span>
-                <span className="font-medium text-bone">Player · Master · Fan</span>
-              </div>
-              <div className="flex items-center justify-between">
-                <span className="text-ink-muted">Checkout</span>
-                <span className="font-medium text-bone">Saved Addresses</span>
-              </div>
-            </div>
-
-            <div className="relative z-10 flex items-center justify-between text-xs uppercase tracking-[0.12em] text-ink-muted">
-              <span>Tokyo — Milan — Amsterdam</span>
-              <span>Est. 2026</span>
-            </div>
+        <div className="kv-auth__form-wrap">
+          <div>
+            <p className="kv-auth__eyebrow">Member access</p>
+            <h1 id="login-title" className="kv-auth__title">
+              Welcome back.
+            </h1>
+            <p className="kv-auth__copy">
+              {returnToCheckout
+                ? 'Sign in to continue to express checkout.'
+                : 'Your kits, orders and saved details, all in one place.'}
+            </p>
           </div>
 
-          {/* Sign In Form */}
-          <div className="lg:col-span-7 p-7 sm:p-10 flex flex-col justify-center">
-            <div className="mb-6">
-              <span className="text-xs uppercase tracking-[0.14em] text-ink-muted font-semibold">
-                Account Sign In
-              </span>
-              <h1 className="text-[28px] sm:text-[32px] font-semibold tracking-[-0.04em] text-ink mt-1">
-                Sign in to Kitverse
-              </h1>
-              {returnToCheckout && (
-                <p className="mt-1.5 text-[13px] text-ink-muted">
-                  Sign in to continue to express checkout.
-                </p>
-              )}
+          {error && (
+            <div role="alert" className="kv-auth__notice kv-auth__notice--error">
+              {error}
             </div>
+          )}
 
-            {error && (
-              <div role="alert" className="mb-5 px-4 py-3 rounded-xl bg-red-50 border border-red-200 text-red-800 text-[13px]">
-                {error}
+          <form onSubmit={handleSubmit}>
+            <label className="kv-auth__field">
+              <span className="kv-auth__label">Email</span>
+              <input
+                type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="you@example.com"
+                className="kv-auth__input"
+              />
+            </label>
+
+            <label className="kv-auth__field">
+              <div className="kv-auth__field-head">
+                <span className="kv-auth__label">Password</span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setForgotEmail(email);
+                    setShowForgotModal(true);
+                  }}
+                  className="kv-auth__text-button"
+                >
+                  Forgot password?
+                </button>
               </div>
-            )}
-
-            <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-              <label className="flex flex-col gap-1.5">
-                <span className="text-xs uppercase tracking-[0.12em] text-ink-muted font-semibold">Email</span>
+              <div className="kv-auth__password-wrap">
                 <input
-                  type="email"
+                  type={showPassword ? 'text' : 'password'}
                   required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="you@example.com"
-                  className="h-11 px-4 rounded-xl bg-paper border border-ink/15 text-[14px] text-ink placeholder-ink-muted focus:outline-none focus:border-ink transition-colors"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="••••••••"
+                  className="kv-auth__input"
                 />
-              </label>
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="kv-auth__show"
+                >
+                  {showPassword ? 'Hide' : 'Show'}
+                </button>
+              </div>
+            </label>
 
-              <label className="flex flex-col gap-1.5">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs uppercase tracking-[0.12em] text-ink-muted font-semibold">Password</span>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setForgotEmail(email);
-                      setShowForgotModal(true);
-                    }}
-                    className="text-[12px] font-medium text-ink-muted hover:text-ink underline underline-offset-4 cursor-pointer"
-                  >
-                    Forgot password?
-                  </button>
-                </div>
-                <div className="relative">
-                  <input
-                    type={showPassword ? 'text' : 'password'}
-                    required
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder="••••••••"
-                    className="w-full h-11 pl-4 pr-16 rounded-xl bg-paper border border-ink/15 text-[14px] text-ink placeholder-ink-muted focus:outline-none focus:border-ink transition-colors"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-xs uppercase tracking-wider font-semibold text-ink-muted hover:text-ink cursor-pointer px-2 py-1"
-                  >
-                    {showPassword ? 'Hide' : 'Show'}
-                  </button>
-                </div>
-              </label>
+            <label className="kv-auth__check">
+              <input
+                type="checkbox"
+                checked={rememberMe}
+                onChange={(e) => setRememberMe(e.target.checked)}
+              />
+              <span>Keep me signed in on this device</span>
+            </label>
 
-              <label className="flex items-center gap-2.5 cursor-pointer select-none">
-                <input
-                  type="checkbox"
-                  checked={rememberMe}
-                  onChange={(e) => setRememberMe(e.target.checked)}
-                  className="w-4 h-4 accent-ink cursor-pointer"
-                />
-                <span className="text-[13px] text-ink-muted">Keep me signed in on this device</span>
-              </label>
+            <button
+              type="submit"
+              disabled={isLoading}
+              className="kv-auth__submit"
+            >
+              {isLoading ? 'Signing in…' : 'Sign in'}
+            </button>
+          </form>
 
-              <button
-                type="submit"
-                disabled={isLoading}
-                className="w-full h-11 mt-1 rounded-[54px] bg-ink hover:bg-ink text-bone text-[13px] font-semibold uppercase tracking-[0.08em] transition-all disabled:opacity-40 cursor-pointer"
-              >
-                {isLoading ? 'Signing in…' : 'Sign In →'}
-              </button>
-            </form>
-
-            <div className="mt-6 pt-5 border-t border-ink/10 flex flex-col sm:flex-row items-center justify-between gap-3 text-[13px] text-ink-muted">
-              <span>New to Kitverse?</span>
-              <Link
-                to={`/signup${authQuery}`}
-                className="font-semibold text-ink underline underline-offset-4 hover:text-ink-muted"
-              >
-                Create an account →
-              </Link>
-            </div>
+          <div className="kv-auth__switch">
+            <span>New to Kitverse?</span>
+            <Link to={`/signup${authQuery}`} className="kv-auth__link">Create account →</Link>
           </div>
         </div>
-      </main>
 
-      <Footer />
+        <div className="kv-auth__footer">
+          <span>© 2026 KITVERSE</span>
+          <Link to="/shop">Browse archive</Link>
+        </div>
+      </section>
+
+      <aside className="kv-auth__visual" aria-label="Kitverse matchday studio">
+        <img
+          src="/images/hero/auth-jerseys-collage.jpg"
+          alt=""
+          aria-hidden="true"
+          className="kv-auth__visual-img"
+        />
+        <div className="kv-auth__visual-top">
+          <span>Kitverse / Studio</span>
+          <span>26—27</span>
+        </div>
+        <div className="kv-auth__visual-copy">
+          <p className="kv-auth__visual-kicker">Made for matchday</p>
+          <strong className="kv-auth__visual-title">Wear your<br />colours.</strong>
+          <p className="kv-auth__visual-note">
+            Your club. Your kit. Ready for the next match.
+          </p>
+        </div>
+        <div className="kv-auth__wordmark" aria-hidden="true">KITVERSE</div>
+      </aside>
 
       {showForgotModal && (
-        <Modal label="Reset Password" className="w-[min(440px,92vw)] p-6 sm:p-8" onClose={() => setShowForgotModal(false)}>
+        <Modal label="Reset Password" className="kv-auth__recovery-dialog w-[min(440px,92vw)] p-6 sm:p-8" onClose={() => setShowForgotModal(false)}>
           <span className="text-xs uppercase tracking-[0.14em] text-ink-muted font-semibold">Account Recovery</span>
           <h2 className="text-[24px] font-semibold tracking-[-0.03em] text-ink mt-1 mb-2 pr-8">
             Reset your password
@@ -331,26 +406,62 @@ export default function Login() {
             </form>
           ) : (
             <form onSubmit={handleResetPassword} className="flex flex-col gap-4">
-              <input
-                type="text"
-                required
-                value={forgotOtp}
-                onChange={(e) => setForgotOtp(e.target.value)}
-                placeholder="6-digit code"
-                className="h-11 px-4 rounded-xl border border-ink/15 text-[14px] tabular-nums focus:outline-none focus:border-ink"
-              />
-              <input
-                type="password"
-                required
-                value={forgotNewPassword}
-                onChange={(e) => setForgotNewPassword(e.target.value)}
-                placeholder="New password"
-                className="h-11 px-4 rounded-xl border border-ink/15 text-[14px] focus:outline-none focus:border-ink"
-              />
+              <div>
+                <span className="block text-[11px] uppercase tracking-[0.08em] text-[#6e6e6e] font-medium mb-2">
+                  6-Digit Code
+                </span>
+                <div className="grid grid-cols-6 gap-2">
+                  {forgotOtpVals.map((val, idx) => (
+                    <input
+                      key={idx}
+                      id={`forgot-otp-${idx}`}
+                      type="text"
+                      inputMode="numeric"
+                      maxLength={6}
+                      value={val}
+                      onChange={(e) => handleForgotOtpChange(idx, e.target.value)}
+                      onKeyDown={(e) => handleForgotOtpKeyDown(idx, e)}
+                      aria-label={`Reset code digit ${idx + 1}`}
+                      className="h-12 rounded-xl border border-ink/20 bg-[#f5f5f5] text-center text-[18px] font-semibold tabular-nums text-ink focus:bg-white focus:border-ink focus:outline-none transition-colors"
+                    />
+                  ))}
+                </div>
+              </div>
+
+              <label className="flex flex-col gap-1.5">
+                <span className="text-[11px] uppercase tracking-[0.08em] text-[#6e6e6e] font-medium">
+                  New Password
+                </span>
+                <input
+                  type="password"
+                  required
+                  minLength={8}
+                  value={forgotNewPassword}
+                  onChange={(e) => setForgotNewPassword(e.target.value)}
+                  placeholder="At least 8 characters"
+                  className="h-11 px-4 rounded-xl border border-ink/15 bg-[#f5f5f5] text-[14px] max-md:text-[16px] focus:bg-white focus:outline-none focus:border-ink transition-colors"
+                />
+              </label>
+
+              <label className="flex flex-col gap-1.5">
+                <span className="text-[11px] uppercase tracking-[0.08em] text-[#6e6e6e] font-medium">
+                  Confirm Password
+                </span>
+                <input
+                  type="password"
+                  required
+                  minLength={8}
+                  value={forgotConfirmPassword}
+                  onChange={(e) => setForgotConfirmPassword(e.target.value)}
+                  placeholder="Re-enter new password"
+                  className="h-11 px-4 rounded-xl border border-ink/15 bg-[#f5f5f5] text-[14px] max-md:text-[16px] focus:bg-white focus:outline-none focus:border-ink transition-colors"
+                />
+              </label>
+
               <button
                 type="submit"
-                disabled={isLoading}
-                className="h-11 rounded-[54px] bg-ink text-bone text-[12px] font-semibold uppercase tracking-[0.08em] hover:bg-ink disabled:opacity-40 cursor-pointer"
+                disabled={isLoading || forgotOtp.length < 6}
+                className="h-11 rounded-[54px] bg-ink text-bone text-[12px] font-semibold uppercase tracking-[0.08em] hover:bg-[#e83a00] disabled:opacity-40 cursor-pointer transition-colors"
               >
                 {isLoading ? 'Updating…' : 'Update Password'}
               </button>
@@ -358,6 +469,6 @@ export default function Login() {
           )}
         </Modal>
       )}
-    </div>
+    </main>
   );
 }

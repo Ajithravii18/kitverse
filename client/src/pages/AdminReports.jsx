@@ -4,14 +4,24 @@ import { money } from '../format.js';
 export default function AdminReports() {
   const [report, setReport] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
   const [searchTerm, setSearchTerm] = useState('');
   const [sortBy, setSortBy] = useState('revenue-desc');
 
   useEffect(() => {
     fetch('/api/admin/reports/sales')
-      .then((r) => r.json())
+      .then(async (r) => {
+        const data = await r.json();
+        if (!r.ok) throw new Error(data.error || 'Failed to load report data');
+        return data;
+      })
       .then((data) => {
         setReport(data);
+        setLoading(false);
+      })
+      .catch((err) => {
+        setError(err.message);
+        setReport(null);
         setLoading(false);
       });
   }, []);
@@ -25,10 +35,10 @@ export default function AdminReports() {
     );
   }
 
-  if (!report) {
+  if (error || !report) {
     return (
       <div className="p-6 rounded-2xl bg-red-50 border border-red-200 text-red-800 text-[13px]">
-        Failed to load report data (Requires Super Admin privileges).
+        {error || 'Failed to load report data (Requires Super Admin privileges).'}
       </div>
     );
   }

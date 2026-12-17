@@ -1,5 +1,6 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
+import { money } from '../../format.js';
 
 const indianStates = [
   'Andaman and Nicobar Islands', 'Andhra Pradesh', 'Arunachal Pradesh', 'Assam', 'Bihar',
@@ -11,8 +12,8 @@ const indianStates = [
 ];
 
 const inputClass =
-  'w-full h-9 px-3 rounded-lg bg-paper border border-ink/15 text-[13px] text-ink placeholder-ink-muted focus:border-ink focus:outline-none transition-colors';
-const labelClass = 'text-xs uppercase tracking-[0.1em] text-ink-muted font-semibold';
+  'w-full h-9 max-md:min-h-[42px] px-3 rounded-lg bg-white border border-black/[0.12] text-[13px] max-md:text-[16px] text-[#0a0a0a] placeholder-[#8a8a8a] focus:border-[#0a0a0a] focus:outline-none transition-colors';
+const labelClass = 'text-[10.5px] uppercase tracking-[0.07em] text-[#6e6e6e] font-medium';
 
 export default function CheckoutForm({
   authenticated,
@@ -23,112 +24,82 @@ export default function CheckoutForm({
   setFormData,
   handleUpdate,
   submit,
+  checkingShipping,
+  shippingOptions,
+  shippingMethod,
+  setShippingMethod,
+  shippingZone,
+  shippingCheckError,
+  paymentMethod,
+  setPaymentMethod,
+  codAvailable,
+  codFeeOption,
+  checkoutEnabled,
 }) {
   const navigate = useNavigate();
-
-  if (!authenticated) {
-    return (
-      <div className="flex-1 w-full rounded-2xl bg-paper border border-ink/10 p-8 text-center flex flex-col items-center justify-center">
-        <span className="inline-flex items-center px-3 py-1 rounded-full bg-stone border border-ink/[0.08] text-xs uppercase tracking-[0.14em] text-ink-muted font-semibold mb-3">
-          Secure Checkout
-        </span>
-        <h2 className="text-[26px] sm:text-[30px] font-semibold tracking-[-0.04em] text-ink leading-tight">
-          Member sign in required
-        </h2>
-        <p className="text-[13px] text-ink-muted max-w-md mt-1.5 mb-5 leading-relaxed">
-          Sign in to complete your order, apply saved delivery addresses, and track real-time dispatch updates.
-        </p>
-        <div className="flex flex-col sm:flex-row gap-3 w-full max-w-sm">
-          <button
-            type="button"
-            onClick={requireLogin}
-            className="flex-1 h-11 rounded-[54px] bg-ink hover:bg-ink text-bone text-[12px] font-semibold uppercase tracking-[0.08em] transition-colors cursor-pointer"
-          >
-            Sign In →
-          </button>
-          <button
-            type="button"
-            onClick={() => navigate('/signup?redirect=/checkout')}
-            className="flex-1 h-11 rounded-[54px] border border-ink/20 text-ink hover:bg-ink hover:text-bone text-[12px] font-semibold uppercase tracking-[0.08em] transition-colors cursor-pointer"
-          >
-            Create Account
-          </button>
-        </div>
-      </div>
-    );
-  }
+  const pincodeValid = /^[1-9][0-9]{5}$/.test(String(formData.postcode || '').trim());
 
   return (
-    <div className="flex-1 w-full rounded-2xl bg-paper border border-ink/10 overflow-hidden flex flex-col">
-      {/* Compact Header Strip */}
-      <div className="bg-ink text-bone px-5 py-3.5 flex items-center justify-between shrink-0">
-        <div className="flex items-center gap-3">
-          <h1 className="text-[18px] sm:text-[20px] font-semibold tracking-[-0.02em] text-bone leading-none">
-            Shipping &amp; Billing
-          </h1>
-          <span className="text-xs text-ink-muted hidden sm:inline">Step 1 of 2</span>
-        </div>
-        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-paper/10 text-xs uppercase tracking-[0.1em] text-border">
-          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-          SSL Encrypted
-        </span>
-      </div>
-
-      <div className="p-5 sm:p-6 flex-1 flex flex-col justify-between gap-4">
-        {error && (
-          <div className="rounded-xl bg-red-50 text-red-800 px-3.5 py-2.5 border border-red-200 text-[12px] flex items-center gap-2" role="alert">
-            <span className="font-semibold">!</span>
-            <span>{error}</span>
-          </div>
-        )}
-
-        {savedAddresses && savedAddresses.length > 0 && (
-          <div className="flex flex-wrap items-center gap-2 pb-3 border-b border-ink/[0.08]">
-            <span className="text-xs uppercase tracking-[0.12em] text-ink-muted font-semibold mr-1">
-              Saved:
-            </span>
-            {savedAddresses.map((addr, i) => (
-              <button
-                key={i}
-                type="button"
-                onClick={() => setFormData((prev) => ({ ...prev, ...addr }))}
-                className="px-3 py-1.5 rounded-full border border-ink/15 bg-stone hover:border-ink text-[12px] text-ink font-medium transition-colors cursor-pointer"
-              >
-                {addr.firstName} · {addr.city} ({addr.postcode})
-              </button>
-            ))}
+    <form id="checkout-form" onSubmit={submit} className="w-full flex flex-col gap-3.5" noValidate>
+      {/* Compact Member Sign-In Bar */}
+      {!authenticated && (
+        <div className="rounded-xl bg-[#0e0e0e] text-white px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+          <p className="text-[12.5px] text-white/90">
+            <strong className="font-semibold text-white">Member sign-in required</strong> to place order &amp; use saved addresses.
+          </p>
+          <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
-              onClick={() =>
-                setFormData((prev) => ({
-                  ...prev,
-                  firstName: '',
-                  lastName: '',
-                  streetAddress: '',
-                  apartment: '',
-                  city: '',
-                  state: '',
-                  postcode: '',
-                  phone: '',
-                  altPhone: '',
-                }))
-              }
-              className="px-3 py-1.5 rounded-full border border-dashed border-ink/20 hover:border-ink text-xs font-semibold text-ink-muted hover:text-ink cursor-pointer"
+              onClick={requireLogin}
+              className="h-8 px-4 rounded-full bg-white hover:bg-[#e83a00] text-[#0a0a0a] hover:text-white text-[12px] font-semibold transition-colors cursor-pointer"
             >
-              + New
+              Sign In →
+            </button>
+            <button
+              type="button"
+              onClick={() => navigate('/signup?redirect=/checkout')}
+              className="h-8 px-3.5 rounded-full border border-white/25 text-white hover:bg-white/10 text-[12px] font-medium transition-colors cursor-pointer"
+            >
+              Sign Up
             </button>
           </div>
-        )}
+        </div>
+      )}
 
-        <form id="checkout-form" onSubmit={submit} className="flex-1 flex flex-col justify-between gap-4">
-          {/* Contact Row */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+      {error && (
+        <div
+          className="rounded-xl bg-red-50 text-red-800 px-3.5 py-2 border border-red-200 text-[12.5px] flex items-center gap-2"
+          role="alert"
+        >
+          <span className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-red-600 text-white text-[10px] font-bold">
+            !
+          </span>
+          <span>{error}</span>
+        </div>
+      )}
+
+      {/* Unified Checkout Card */}
+      <div className="rounded-[18px] border border-black/[0.08] bg-[#fafafa] p-4 sm:p-5 flex flex-col gap-4">
+        {/* 1. Contact */}
+        <section className="flex flex-col gap-2.5">
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#0a0a0a]">
+              01 · Contact
+            </span>
+            <span className="inline-flex items-center gap-1.5 text-[11px] text-[#6e6e6e]">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+              SSL Encrypted
+            </span>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
             <label className="flex flex-col gap-1" htmlFor="checkout-firstName">
               <span className={labelClass}>First Name *</span>
               <input
                 id="checkout-firstName"
                 required
+                autoComplete="given-name"
                 type="text"
+                placeholder="Aarav"
                 value={formData.firstName}
                 onChange={(e) => handleUpdate('firstName', e.target.value)}
                 className={inputClass}
@@ -139,7 +110,9 @@ export default function CheckoutForm({
               <input
                 id="checkout-lastName"
                 required
+                autoComplete="family-name"
                 type="text"
+                placeholder="Sharma"
                 value={formData.lastName}
                 onChange={(e) => handleUpdate('lastName', e.target.value)}
                 className={inputClass}
@@ -147,41 +120,71 @@ export default function CheckoutForm({
             </label>
             <label className="flex flex-col gap-1" htmlFor="checkout-phone">
               <span className={labelClass}>Mobile *</span>
-              <input
-                id="checkout-phone"
-                required
-                type="tel"
-                inputMode="numeric"
-                maxLength={10}
-                pattern="[6-9][0-9]{9}"
-                title="Enter a valid 10-digit mobile number"
-                value={formData.phone}
-                onChange={(e) => handleUpdate('phone', e.target.value.replace(/\D/g, '').slice(0, 10))}
-                placeholder="10-digit mobile"
-                className={`${inputClass} tabular-nums`}
-              />
+              <div className="relative flex items-center">
+                <span className="absolute left-3 text-[12px] text-[#6e6e6e] font-medium select-none">+91</span>
+                <input
+                  id="checkout-phone"
+                  required
+                  autoComplete="tel-national"
+                  type="tel"
+                  inputMode="numeric"
+                  maxLength={10}
+                  pattern="[6-9][0-9]{9}"
+                  value={formData.phone}
+                  onChange={(e) => handleUpdate('phone', e.target.value.replace(/\D/g, '').slice(0, 10))}
+                  placeholder="9876543210"
+                  className={`${inputClass} pl-10 tabular-nums`}
+                />
+              </div>
             </label>
             <label className="flex flex-col gap-1" htmlFor="checkout-email">
               <span className={labelClass}>Email *</span>
               <input
                 id="checkout-email"
                 required
+                autoComplete="email"
                 type="email"
                 value={formData.email}
                 onChange={(e) => handleUpdate('email', e.target.value)}
-                placeholder="name@domain.com"
+                placeholder="you@example.com"
                 className={inputClass}
               />
             </label>
           </div>
+        </section>
 
-          {/* Address Row */}
-          <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
+        {/* 2. Shipping Address */}
+        <section className="pt-3 border-t border-black/[0.08] flex flex-col gap-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#0a0a0a]">
+              02 · Shipping Address
+            </span>
+            <div className="flex flex-wrap items-center gap-1.5">
+              {shippingZone && (
+                <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-[10.5px] font-medium text-emerald-800">
+                  ✓ {shippingZone}
+                </span>
+              )}
+              {savedAddresses && savedAddresses.length > 0 && savedAddresses.map((addr, i) => (
+                <button
+                  key={i}
+                  type="button"
+                  onClick={() => setFormData((prev) => ({ ...prev, ...addr }))}
+                  className="px-2.5 py-0.5 rounded-full border border-black/[0.12] bg-white hover:border-[#0a0a0a] text-[11px] text-[#0a0a0a] font-medium transition-colors cursor-pointer"
+                >
+                  {addr.firstName} · {addr.city}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
             <label className="sm:col-span-8 flex flex-col gap-1" htmlFor="checkout-streetAddress">
               <span className={labelClass}>Street Address *</span>
               <input
                 id="checkout-streetAddress"
                 required
+                autoComplete="street-address"
                 type="text"
                 placeholder="House no., building, street name"
                 value={formData.streetAddress}
@@ -190,11 +193,12 @@ export default function CheckoutForm({
               />
             </label>
             <label className="sm:col-span-4 flex flex-col gap-1" htmlFor="checkout-apartment">
-              <span className={labelClass}>Apt / Suite (Opt.)</span>
+              <span className={labelClass}>Apt / Landmark</span>
               <input
                 id="checkout-apartment"
+                autoComplete="address-line2"
                 type="text"
-                placeholder="Unit, floor"
+                placeholder="Flat, floor (opt.)"
                 value={formData.apartment}
                 onChange={(e) => handleUpdate('apartment', e.target.value)}
                 className={inputClass}
@@ -202,24 +206,41 @@ export default function CheckoutForm({
             </label>
           </div>
 
-          {/* City / State / Pincode / Country */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <label className="flex flex-col gap-1" htmlFor="checkout-city">
+          <div className="grid grid-cols-2 sm:grid-cols-12 gap-2.5">
+            <label className="sm:col-span-3 flex flex-col gap-1" htmlFor="checkout-postcode">
+              <span className={labelClass}>Pincode *</span>
+              <input
+                id="checkout-postcode"
+                required
+                autoComplete="postal-code"
+                type="text"
+                inputMode="numeric"
+                maxLength={6}
+                placeholder="6-digit PIN"
+                value={formData.postcode}
+                onChange={(e) => handleUpdate('postcode', e.target.value.replace(/\D/g, '').slice(0, 6))}
+                className={`${inputClass} tabular-nums`}
+              />
+            </label>
+            <label className="sm:col-span-3 flex flex-col gap-1" htmlFor="checkout-city">
               <span className={labelClass}>City *</span>
               <input
                 id="checkout-city"
                 required
+                autoComplete="address-level2"
                 type="text"
+                placeholder="Mumbai"
                 value={formData.city}
                 onChange={(e) => handleUpdate('city', e.target.value)}
                 className={inputClass}
               />
             </label>
-            <label className="flex flex-col gap-1" htmlFor="checkout-state">
+            <label className="sm:col-span-3 flex flex-col gap-1" htmlFor="checkout-state">
               <span className={labelClass}>State *</span>
               <select
                 id="checkout-state"
                 required
+                autoComplete="address-level1"
                 value={formData.state}
                 onChange={(e) => handleUpdate('state', e.target.value)}
                 className={inputClass}
@@ -232,50 +253,131 @@ export default function CheckoutForm({
                 ))}
               </select>
             </label>
-            <label className="flex flex-col gap-1" htmlFor="checkout-postcode">
-              <span className={labelClass}>Pincode *</span>
+            <label className="sm:col-span-3 flex flex-col gap-1" htmlFor="checkout-notes">
+              <span className={labelClass}>Delivery Note</span>
               <input
-                id="checkout-postcode"
-                required
+                id="checkout-notes"
                 type="text"
-                maxLength={6}
-                placeholder="6-digit PIN"
-                value={formData.postcode}
-                onChange={(e) => handleUpdate('postcode', e.target.value)}
-                className={`${inputClass} tabular-nums`}
-              />
-            </label>
-            <label className="flex flex-col gap-1" htmlFor="checkout-country">
-              <span className={labelClass}>Country</span>
-              <input
-                id="checkout-country"
-                readOnly
-                type="text"
-                value={formData.country}
-                className="w-full h-9 px-3 rounded-lg bg-stone border border-ink/10 text-[13px] text-ink-muted cursor-not-allowed"
+                value={formData.notes}
+                onChange={(e) => handleUpdate('notes', e.target.value)}
+                placeholder="Gate code (opt.)"
+                className={inputClass}
               />
             </label>
           </div>
+        </section>
 
-          {/* Notes */}
-          <label className="flex flex-col gap-1" htmlFor="checkout-notes">
-            <span className={labelClass}>Delivery Instructions (Optional)</span>
-            <input
-              id="checkout-notes"
-              type="text"
-              value={formData.notes}
-              onChange={(e) => handleUpdate('notes', e.target.value)}
-              placeholder="Gate code, landmark, preferred timing..."
-              className={inputClass}
-            />
-          </label>
-
-          <div className="pt-3 border-t border-ink/[0.08] flex flex-wrap items-center justify-between gap-2 text-xs text-ink-muted">
-            <span>Dispatched via Shiprocket · Real-time AWB tracking</span>
-            <span>Razorpay Online or Cash on Delivery</span>
+        {/* 3. Delivery Method (Separate Section) */}
+        <section className="pt-3.5 border-t border-black/[0.08] flex flex-col gap-2.5">
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#0a0a0a]">
+              03 · Delivery Method
+            </span>
+            <span className="text-[11px] text-[#6e6e6e]">Shiprocket Express</span>
           </div>
-        </form>
+          {checkingShipping ? (
+            <div className="flex items-center gap-2 rounded-xl border border-black/[0.08] bg-white px-3.5 py-3 text-[12.5px] text-[#6e6e6e]">
+              <span className="w-3.5 h-3.5 rounded-full border-2 border-[#0e0e0e] border-t-transparent animate-spin" />
+              <span>Checking pincode rates…</span>
+            </div>
+          ) : shippingCheckError ? (
+            <div className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-[12.5px] text-red-800">
+              {shippingCheckError}
+            </div>
+          ) : shippingOptions.length === 0 ? (
+            <div className="rounded-xl border border-dashed border-black/[0.14] bg-white px-3.5 py-3 text-[12.5px] text-[#6e6e6e]">
+              {pincodeValid ? 'Verifying delivery rates…' : 'Enter a valid 6-digit pincode above to unlock live delivery rates.'}
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              {shippingOptions.map((opt) => {
+                const active = shippingMethod === opt.id;
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => setShippingMethod(opt.id)}
+                    className={`text-left px-3.5 py-2.5 rounded-xl border transition-all flex items-center justify-between gap-2 cursor-pointer ${
+                      active
+                        ? 'bg-[#0e0e0e] text-white border-[#0e0e0e]'
+                        : 'bg-white text-[#0a0a0a] border-black/[0.12] hover:border-[#0a0a0a]'
+                    }`}
+                  >
+                    <div className="min-w-0">
+                      <span className="text-[13px] font-semibold block truncate">
+                        {opt.id === 'express' ? 'Express Air Dispatch' : 'Standard Surface'}
+                      </span>
+                      <span className={`text-[11.5px] block truncate ${active ? 'text-white/65' : 'text-[#6e6e6e]'}`}>
+                        {opt.eta}
+                      </span>
+                    </div>
+                    <span className="text-[12.5px] font-semibold tabular-nums shrink-0">
+                      {opt.fee === 0 ? 'Free' : money(opt.fee)}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </section>
+
+        {/* 4. Payment Method (Separate Section) */}
+        <section className="pt-3.5 border-t border-black/[0.08] flex flex-col gap-2.5">
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#0a0a0a]">
+              04 · Payment Method
+            </span>
+            <span className="text-[11px] text-[#6e6e6e]">UPI · Cards · COD</span>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <button
+              type="button"
+              aria-pressed={paymentMethod === 'prepaid'}
+              onClick={() => setPaymentMethod('prepaid')}
+              className={`text-left px-3.5 py-2.5 rounded-xl border transition-all flex items-center justify-between gap-2 cursor-pointer ${
+                paymentMethod === 'prepaid'
+                  ? 'bg-[#0e0e0e] text-white border-[#0e0e0e]'
+                  : 'bg-white text-[#0a0a0a] border-black/[0.12] hover:border-[#0a0a0a]'
+              }`}
+            >
+              <div className="min-w-0">
+                <span className="text-[13px] font-semibold block">Pay Online</span>
+                <span className={`text-[11.5px] block truncate ${paymentMethod === 'prepaid' ? 'text-white/65' : 'text-[#6e6e6e]'}`}>
+                  {checkoutEnabled ? 'Razorpay UPI / Cards / Netbanking' : 'Gateway unavailable'}
+                </span>
+              </div>
+              <span className={`text-[10.5px] font-medium px-2 py-0.5 rounded-full shrink-0 ${
+                paymentMethod === 'prepaid' ? 'bg-white/15 text-white' : 'bg-emerald-50 text-emerald-700'
+              }`}>
+                Free
+              </span>
+            </button>
+
+            <button
+              type="button"
+              disabled={!codAvailable}
+              aria-pressed={paymentMethod === 'cod'}
+              onClick={() => setPaymentMethod('cod')}
+              className={`text-left px-3.5 py-2.5 rounded-xl border transition-all flex items-center justify-between gap-2 cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed ${
+                paymentMethod === 'cod'
+                  ? 'bg-[#0e0e0e] text-white border-[#0e0e0e]'
+                  : 'bg-white text-[#0a0a0a] border-black/[0.12] hover:border-[#0a0a0a]'
+              }`}
+            >
+              <div className="min-w-0">
+                <span className="text-[13px] font-semibold block">Cash on Delivery</span>
+                <span className={`text-[11.5px] block truncate ${paymentMethod === 'cod' ? 'text-white/65' : 'text-[#6e6e6e]'}`}>
+                  {codAvailable ? 'Pay at your doorstep' : 'Unavailable for this PIN'}
+                </span>
+              </div>
+              <span className="text-[12px] font-semibold tabular-nums shrink-0">
+                {codAvailable ? `+${money(codFeeOption)}` : '—'}
+              </span>
+            </button>
+          </div>
+        </section>
       </div>
-    </div>
+    </form>
   );
 }

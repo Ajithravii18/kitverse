@@ -1,4 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
+import AdminPagination from './AdminPagination.jsx';
+
+const QUALITIES = ['Embroidery', 'First copy + shorts', 'Master copy', 'Player version'];
 
 export default function AdminInventory() {
   const [products, setProducts] = useState([]);
@@ -9,6 +12,10 @@ export default function AdminInventory() {
   const [error, setError] = useState(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [stockFilter, setStockFilter] = useState('all');
+  const [categoryFilter, setCategoryFilter] = useState('all');
+  const [qualityFilter, setQualityFilter] = useState('all');
+  const [page, setPage] = useState(1);
+  const pageSize = 12;
   const [history, setHistory] = useState([]);
 
   const fetchProducts = async () => {
@@ -28,15 +35,23 @@ export default function AdminInventory() {
     }
   };
 
+  const fetchHistory = () => {
+    fetch('/api/admin/inventory/history')
+      .then((r) => (r.ok ? r.json() : { history: [] }))
+      .then((data) => setHistory(data.history || []))
+      .catch(() => setHistory([]));
+  };
+
   useEffect(() => {
     fetchProducts();
-    fetch('/api/admin/inventory/history')
-      .then((r)=>r.json())
-      .then((data)=>setHistory(data.history||[]))
-      .catch(()=>setHistory([]));
+    fetchHistory();
   }, []);
 
-  const filteredProducts = products.filter((product) => {
+  useEffect(() => {
+    setPage(1);
+  }, [searchTerm, stockFilter, categoryFilter, qualityFilter]);
+
+  const filteredProducts = useMemo(() => products.filter((product) => {
     const matchesSearch = `${product.name} ${product.team} ${product.slug}`.toLowerCase().includes(searchTerm.toLowerCase());
     const sizes = Object.values(product.stock || {});
     const total = sizes.reduce((sum, quantity) => sum + Number(quantity || 0), 0);
@@ -44,8 +59,15 @@ export default function AdminInventory() {
       stockFilter === 'all' ||
       (stockFilter === 'low' && total > 0 && total < 10) ||
       (stockFilter === 'out' && total === 0);
-    return matchesSearch && matchesFilter;
-  });
+    const matchesCategory = categoryFilter === 'all' || (product.category || 'club') === categoryFilter;
+    const matchesQuality = qualityFilter === 'all' || product.quality === qualityFilter;
+    return matchesSearch && matchesFilter && matchesCategory && matchesQuality;
+  }), [products, searchTerm, stockFilter, categoryFilter, qualityFilter]);
+
+  const pagedProducts = useMemo(
+    () => filteredProducts.slice((page - 1) * pageSize, page * pageSize),
+    [filteredProducts, page]
+  );
 
   const totalUnits = products.reduce((sum, product) =>
     sum + Object.values(product.stock || {}).reduce((productSum, quantity) => productSum + Number(quantity || 0), 0), 0);
@@ -79,6 +101,7 @@ export default function AdminInventory() {
       setSelectedProduct(null);
       setAdjustData({ size: 'M', quantityChange: 0, reason: '' });
       fetchProducts();
+      fetchHistory();
     } catch (err) {
       setError(err.message);
     } finally {
@@ -130,7 +153,7 @@ export default function AdminInventory() {
         </button>
       </div>
 
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         <input
           type="search"
           value={searchTerm}
@@ -138,7 +161,28 @@ export default function AdminInventory() {
           placeholder="Search product, team or SKU"
           className="h-9 w-full max-w-sm px-3 rounded-[6px] border border-border bg-white text-[13px]"
         />
-        <span className="text-[12px] text-ink-muted">{filteredProducts.length} results</span>
+        <select
+          value={categoryFilter}
+          onChange={(e) => setCategoryFilter(e.target.value)}
+          aria-label="Filter inventory by category"
+          className="h-9 px-3 rounded-[6px] border border-border bg-white text-[13px] cursor-pointer"
+        >
+          <option value="all">All Categories</option>
+          <option value="club">Club</option>
+          <option value="national">National</option>
+        </select>
+        <select
+          value={qualityFilter}
+          onChange={(e) => setQualityFilter(e.target.value)}
+          aria-label="Filter inventory by quality"
+          className="h-9 px-3 rounded-[6px] border border-border bg-white text-[13px] cursor-pointer"
+        >
+          <option value="all">All Qualities</option>
+          {QUALITIES.map((q) => (
+            <option key={q} value={q}>{q}</option>
+          ))}
+        </select>
+        <span className="text-[12px] text-ink-muted ml-auto">{filteredProducts.length} results</span>
       </div>
 
       {error && !selectedProduct && (
@@ -165,7 +209,7 @@ export default function AdminInventory() {
             </tr>
           </thead>
           <tbody className="divide-y divide-ink/[0.08] text-[13px]">
-            {filteredProducts.map((p) => {
+            {pagedProducts.map((p) => {
               const total = Object.values(p.stock || {}).reduce((s, q) => s + q, 0);
               return (
                 <tr key={p.slug} className="hover:bg-stone transition-colors">
@@ -211,6 +255,12 @@ export default function AdminInventory() {
             })}
           </tbody>
         </table>
+        <AdminPagination
+          page={page}
+          totalItems={filteredProducts.length}
+          pageSize={pageSize}
+          onPageChange={setPage}
+        />
       </div>
 
       <div className="rounded-[8px] bg-white border border-border overflow-hidden">

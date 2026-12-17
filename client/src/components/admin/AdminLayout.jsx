@@ -4,14 +4,14 @@ import './AdminLayout.css';
 
 const navItems = [
   { to: '/admin', end: true, label: 'Overview', icon: 'grid' },
-  { to: '/admin/products', label: 'Products', icon: 'box' },
-  { to: '/admin/inventory', label: 'Inventory', icon: 'layers' },
+  { to: '/admin/products', label: 'Products', icon: 'box', permission: 'inventory' },
+  { to: '/admin/inventory', label: 'Inventory', icon: 'layers', permission: 'inventory' },
   { to: '/admin/orders', label: 'Orders', icon: 'receipt' },
-  { to: '/admin/customers', label: 'Customers', icon: 'users' },
+  { to: '/admin/customers', label: 'Customers', icon: 'users', superAdmin: true },
   { to: '/admin/content', label: 'Content', icon: 'file' },
   { to: '/admin/discounts', label: 'Discounts', icon: 'tag' },
   { to: '/admin/reviews', label: 'Reviews', icon: 'star' },
-  { to: '/admin/reports', label: 'Reports', icon: 'chart' },
+  { to: '/admin/reports', label: 'Reports', icon: 'chart', superAdmin: true },
 ];
 
 function NavIcon({ name }) {
@@ -31,6 +31,7 @@ function NavIcon({ name }) {
 
 export default function AdminLayout() {
   const [auth, setAuth] = useState('loading');
+  const [sessionInfo, setSessionInfo] = useState({ role: 'admin', permissions: [] });
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -39,7 +40,14 @@ export default function AdminLayout() {
   useEffect(() => {
     fetch('/api/admin/me')
       .then((r) => r.json())
-      .then((data) => setAuth(data.authenticated ? 'yes' : 'no'))
+      .then((data) => {
+        if (data.authenticated) {
+          setSessionInfo({ role: data.role || 'admin', permissions: data.permissions || [] });
+          setAuth('yes');
+        } else {
+          setAuth('no');
+        }
+      })
       .catch(() => setAuth('no'));
   }, []);
 
@@ -54,6 +62,7 @@ export default function AdminLayout() {
       });
       const data = await res.json();
       if (res.ok && data.success) {
+        setSessionInfo({ role: data.role || 'admin', permissions: data.permissions || [] });
         setAuth('yes');
       } else {
         setError(data.error || 'Invalid administrator credentials');
@@ -114,7 +123,14 @@ export default function AdminLayout() {
       <aside className="admin-rail" aria-label="Admin navigation">
         <Link to="/admin" className="admin-mark" aria-label="KITVERSE overview">KV</Link>
         <nav className="admin-nav">
-          {navItems.map((item) => (
+          {navItems
+            .filter((item) => {
+              if (sessionInfo.role === 'admin') return true;
+              if (item.superAdmin) return false;
+              if (item.permission) return sessionInfo.permissions.includes(item.permission);
+              return true;
+            })
+            .map((item) => (
             <NavLink
               key={item.to}
               end={item.end}
@@ -145,7 +161,7 @@ export default function AdminLayout() {
           <div className="admin-status"><i /> All systems connected</div>
         </header>
         <main className="admin-main">
-          <Outlet />
+          <Outlet context={sessionInfo} />
         </main>
       </section>
     </div>

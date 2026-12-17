@@ -43,6 +43,6 @@ const shippingSyncTimer=(uri && isShiprocketConfigured()) ? setInterval(async()=
 },120000) : null;
 shippingSyncTimer?.unref();
 
-const host=process.env.HOST||'127.0.0.1';
+const host=process.env.HOST||(process.env.NODE_ENV==='production'?'0.0.0.0':'127.0.0.1');
 const server=app.listen(Number(process.env.PORT)||4000,host,()=>console.log(`Kitverse API: http://${host}:${Number(process.env.PORT)||4000} (${uri?'MongoDB':'sample catalogue'})`));
 for(const signal of ['SIGINT','SIGTERM'])process.on(signal,()=>{clearInterval(timer);clearInterval(notificationTimer);clearInterval(shippingSyncTimer);server.close(async()=>{await mongoose.disconnect();process.exit(0)});});

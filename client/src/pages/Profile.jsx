@@ -42,10 +42,6 @@ export default function Profile() {
     return true;
   });
 
-  const totalSpent = orders.reduce(
-    (sum, order) => sum + (['paid', 'partially_refunded'].includes(order.paymentStatus) ? order.total || 0 : 0),
-    0
-  );
   const paidOrders = orders.filter((order) => ['paid', 'partially_refunded'].includes(order.paymentStatus)).length;
 
   const [page, setPage] = useState(1);
@@ -80,17 +76,29 @@ export default function Profile() {
   const navigate = useNavigate();
 
   useEffect(() => {
-    Promise.all([
-      fetch('/api/customer/me').then((r) => {
-        if (!r.ok) throw new Error('Not authenticated');
-        return r.json();
-      }),
-      fetch('/api/customer/orders').then((r) => {
-        if (!r.ok) throw new Error('Failed to load order history.');
-        return r.json();
-      }),
-    ])
-      .then(([userData, orderData]) => {
+    let active = true;
+    (async () => {
+      try {
+        const meRes = await fetch('/api/customer/me');
+        if (meRes.status === 401 || !meRes.ok) {
+          if (active) navigate('/login', { replace: true });
+          return;
+        }
+        const userData = await meRes.json();
+        if (!userData?.authenticated) {
+          if (active) navigate('/login', { replace: true });
+          return;
+        }
+
+        const ordersRes = await fetch('/api/customer/orders');
+        if (ordersRes.status === 401) {
+          if (active) navigate('/login', { replace: true });
+          return;
+        }
+        if (!ordersRes.ok) throw new Error('Failed to load order history.');
+        const orderData = await ordersRes.json();
+
+        if (!active) return;
         setUser({ username: userData.username || '', email: userData.email || '' });
         setAccountFormData((prev) => ({
           ...prev,
@@ -98,20 +106,20 @@ export default function Profile() {
           email: userData.email || '',
         }));
         setOrders(
-          orderData.orders
+          (orderData.orders || [])
             .map((o) => ({ ...o, status: o.paymentStatus === 'paid' ? o.fulfilmentStatus : o.paymentStatus }))
             .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
         );
         setLoading(false);
-      })
-      .catch((err) => {
-        if (err.message === 'Not authenticated') {
-          navigate('/login');
-        } else {
-          setError(err.message);
-          setLoading(false);
-        }
-      });
+      } catch (err) {
+        if (!active) return;
+        setError(err.message || 'Failed to load profile.');
+        setLoading(false);
+      }
+    })();
+    return () => {
+      active = false;
+    };
   }, [navigate]);
 
   function handleLogout() {
@@ -135,10 +143,12 @@ export default function Profile() {
 
   async function fetchTracking(e) {
     e.preventDefault();
+    const ref = trackingRef.trim();
+    if (!ref) return;
     setTrackingError('');
     setTrackingData(null);
     try {
-      const r = await fetch('/api/tracking/' + trackingRef);
+      const r = await fetch('/api/tracking/' + encodeURIComponent(ref));
       const data = await r.json();
       if (!r.ok) throw new Error(data.error || 'Tracking lookup failed.');
       setTrackingData(data);
@@ -180,17 +190,21 @@ export default function Profile() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-paper text-ink flex items-center justify-center">
-        <div className="flex flex-col items-center gap-3">
-          <div className="w-7 h-7 rounded-full border-2 border-ink border-t-transparent animate-spin" />
-          <span className="text-[13px] text-ink-muted font-medium">Loading member archive…</span>
-        </div>
+      <div className="mrw-page min-h-screen bg-white text-[#0a0a0a] flex flex-col">
+        <Navbar />
+        <main className="flex-1 flex items-center justify-center p-6">
+          <div className="flex items-center gap-3 text-[13px] text-[#6e6e6e] font-medium">
+            <div className="w-5 h-5 rounded-full border-2 border-[#0a0a0a] border-t-transparent animate-spin" />
+            <span>Loading member profile…</span>
+          </div>
+        </main>
+        <Footer />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-stone text-ink flex flex-col selection:bg-ink selection:text-bone">
+    <div className="mrw-page min-h-screen bg-white text-[#0a0a0a] flex flex-col selection:bg-[#0e0e0e] selection:text-white">
       <Navbar />
 
       {orders.some((o) => o.paymentStatus === 'review_required') && (
@@ -199,18 +213,17 @@ export default function Profile() {
         </div>
       )}
 
-      <ProfileHero user={user} orders={orders} paidOrders={paidOrders} totalSpent={totalSpent} />
+      <ProfileHero user={user} orders={orders} paidOrders={paidOrders} />
 
-      <div className="flex-1 max-w-[1280px] w-full mx-auto px-6 py-10 flex flex-col md:flex-row gap-8 items-start">
+      <div className="flex-1 max-w-[1280px] w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 flex flex-col md:flex-row gap-5 md:gap-8 items-start">
         <ProfileSidebar
           activeTab={activeTab}
           setActiveTab={setActiveTab}
           setSelectedOrder={setSelectedOrder}
           setPage={setPage}
-          handleLogout={handleLogout}
         />
 
-        <main className="flex-1 w-full rounded-2xl bg-paper border border-ink/10 p-6 sm:p-8 min-h-[480px]">
+        <main className="flex-1 w-full rounded-[18px] bg-white border border-black/[0.08] p-4 sm:p-7 min-h-[420px]">
           {activeTab === 'orders' ? (
             <div>
               {error && (
@@ -301,12 +314,12 @@ export default function Profile() {
               {logoutError}
             </div>
           )}
-          <div className="flex gap-3">
+          <div className="flex flex-col sm:flex-row gap-3">
             <button
               type="button"
               disabled={loggingOut}
               onClick={() => setLogoutConfirmOpen(false)}
-              className="flex-1 h-11 rounded-[54px] border border-ink/20 text-[12px] font-semibold uppercase tracking-[0.06em] text-ink hover:bg-stone transition-colors cursor-pointer"
+              className="w-full sm:flex-1 h-11 min-h-[44px] rounded-full border border-black/15 text-[12px] font-semibold uppercase tracking-[0.06em] text-[#0a0a0a] hover:bg-[#f5f5f3] transition-colors cursor-pointer"
             >
               Stay Signed In
             </button>
@@ -314,7 +327,7 @@ export default function Profile() {
               type="button"
               disabled={loggingOut}
               onClick={confirmLogout}
-              className="flex-1 h-11 rounded-[54px] bg-ink hover:bg-ink text-bone text-[12px] font-semibold uppercase tracking-[0.06em] transition-colors disabled:opacity-40 cursor-pointer"
+              className="w-full sm:flex-1 h-11 min-h-[44px] rounded-full bg-[#0e0e0e] hover:bg-[#e83a00] text-white text-[12px] font-semibold uppercase tracking-[0.06em] transition-colors disabled:opacity-40 cursor-pointer"
             >
               {loggingOut ? 'Signing Out…' : 'Log Out'}
             </button>

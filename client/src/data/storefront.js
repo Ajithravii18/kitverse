@@ -3,7 +3,7 @@
 
 export const FEATURED_KITS = [
   {
-    slug: 'real-madrid-24-25-home',
+    slug: 'real-madrid-home-24-25',
     name: 'REAL MADRID',
     subtitle: '24/25 HOME',
     code: 'KV-041',
@@ -19,7 +19,7 @@ export const FEATURED_KITS = [
     stock: { S: 4, M: 6, L: 5, XL: 3, XXL: 1 }
   },
   {
-    slug: 'arsenal-24-25-away',
+    slug: 'arsenal-home-23-24',
     name: 'ARSENAL FC',
     subtitle: '24/25 AWAY',
     code: 'KV-042',
@@ -35,7 +35,7 @@ export const FEATURED_KITS = [
     stock: { S: 3, M: 5, L: 4, XL: 2, XXL: 0 }
   },
   {
-    slug: 'liverpool-24-25-home',
+    slug: 'liverpool-home-23-24',
     name: 'LIVERPOOL FC',
     subtitle: '24/25 HOME',
     code: 'KV-043',
@@ -51,7 +51,7 @@ export const FEATURED_KITS = [
     stock: { S: 5, M: 7, L: 6, XL: 3, XXL: 1 }
   },
   {
-    slug: 'ac-milan-24-25-home',
+    slug: 'ac-milan-home',
     name: 'AC MILAN',
     subtitle: '24/25 HOME',
     code: 'KV-044',
@@ -71,7 +71,7 @@ export const FEATURED_KITS = [
 // 2. 26/27 Season Kits
 export const PROTOTYPE_KITS = [
   {
-    slug: 'real-madrid-home-26-27',
+    slug: 'real-madrid-home-24-25',
     name: 'REAL MADRID',
     subtitle: '26/27 HOME',
     code: 'KV-261',
@@ -87,7 +87,7 @@ export const PROTOTYPE_KITS = [
     stock: { S: 3, M: 5, L: 4, XL: 2, XXL: 1 }
   },
   {
-    slug: 'barcelona-home-26-27',
+    slug: 'barcelona-home-24-25',
     name: 'FC BARCELONA',
     subtitle: '26/27 HOME',
     code: 'KV-262',
@@ -103,7 +103,7 @@ export const PROTOTYPE_KITS = [
     stock: { S: 2, M: 4, L: 3, XL: 2, XXL: 1 }
   },
   {
-    slug: 'arsenal-away-26-27',
+    slug: 'arsenal-home-23-24',
     name: 'ARSENAL FC',
     subtitle: '26/27 AWAY',
     code: 'KV-263',
@@ -119,7 +119,7 @@ export const PROTOTYPE_KITS = [
     stock: { S: 4, M: 6, L: 3, XL: 2, XXL: 0 }
   },
   {
-    slug: 'inter-milan-home-26-27',
+    slug: 'inter-milan-home',
     name: 'INTER MILAN',
     subtitle: '26/27 HOME',
     code: 'KV-264',
@@ -367,9 +367,9 @@ export const PRODUCT_CATEGORIES = [
     id: 'fan-version',
     name: 'FAN VERSION',
     subtitle: 'Relaxed Streetwear Drape',
-    tag: 'TERRACE DRAPE',
+    tag: 'EVERYDAY DRAPE',
     stat: 'DAILY WEAR FIT',
-    desc: 'Roomier lifestyle cut with woven heritage badges, built for all-day comfort and casual terrace wear.',
+    desc: 'Roomier lifestyle cut with woven heritage badges, built for all-day comfort and casual everyday wear.',
     image: '/images/gear/arsenal-away-white.jpg',
     link: '/shop?quality=Embroidery',
   },
@@ -406,7 +406,7 @@ export const PRODUCT_CATEGORIES = [
   {
     id: 'collar-polos',
     name: 'COLLAR POLOS',
-    subtitle: 'Terrace Heritage Pique',
+    subtitle: 'Matchday Heritage Pique',
     tag: 'SMART CASUAL',
     stat: 'RIBBED COLLAR & PLACKET',
     desc: 'Classic knit cotton pique club polos with tipped collar detailing, ideal for smart casual wear.',

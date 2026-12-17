@@ -129,14 +129,14 @@ export default function Confirmation({ confirmation, submitting, retryPaymentVer
               {paymentVerified && (
                 <Link
                   to="/profile"
-                  className="flex-1 h-11 rounded-[54px] bg-ink hover:bg-ink text-bone flex items-center justify-center text-[12px] font-semibold uppercase tracking-[0.08em] transition-colors"
+                  className="w-full sm:flex-1 h-12 min-h-[48px] shrink-0 rounded-[54px] bg-ink hover:bg-ink text-bone flex items-center justify-center text-[12px] font-semibold uppercase tracking-[0.08em] transition-colors"
                 >
                   View in Account →
                 </Link>
               )}
               <Link
                 to="/shop"
-                className="flex-1 h-11 rounded-[54px] border border-ink/20 hover:bg-stone text-ink flex items-center justify-center text-[12px] font-semibold uppercase tracking-[0.08em] transition-colors"
+                className="w-full sm:flex-1 h-12 min-h-[48px] shrink-0 rounded-[54px] border border-ink/20 hover:bg-stone text-ink flex items-center justify-center text-[12px] font-semibold uppercase tracking-[0.08em] transition-colors"
               >
                 Back to Shop
               </Link>

@@ -1,6 +1,6 @@
 @tailwind base;
 @tailwind components;
-@tailwind utilities;*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:85px}body{margin:0;background:var(--kv-paper);color:var(--kv-ink);font-family:var(--font-sans)}button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--kv-ink,#111111);outline-offset:3px}
+@tailwind utilities;*{box-sizing:border-box}html,body{width:100%;min-height:100%;margin:0}html{scroll-behavior:auto;scroll-padding-top:85px}body{background:var(--kv-paper);color:var(--kv-ink);font-family:var(--font-sans)}#smooth-content{min-height:100vh;width:100%}button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--kv-ink,#111111);outline-offset:3px}
 .kv-dark-surface button:focus-visible,.kv-dark-surface a:focus-visible,.kv-dark-surface input:focus-visible,footer button:focus-visible,footer a:focus-visible,footer input:focus-visible{outline:2px solid var(--kv-bone);outline-offset:3px}
 
 /* Mobile storefront base rules (reset at 768px+) */
@@ -278,8 +278,8 @@ html{scroll-padding-top:80px}.desktop-nav .current:after{content:'';position:abs
    DIALOG � scale in from center
 ------------------------------------------- */
 
-.mobile-collections::-webkit-scrollbar, .filters::-webkit-scrollbar, .qualities::-webkit-scrollbar { display: none; }
-.mobile-collections, .filters, .qualities { -ms-overflow-style: none; scrollbar-width: none; }
+.mobile-collections::-webkit-scrollbar, .filters::-webkit-scrollbar, .qualities::-webkit-scrollbar, .no-scrollbar::-webkit-scrollbar { display: none; }
+.mobile-collections, .filters, .qualities, .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
 /* Base document styles — Tailwind utility classes remain the single source of truth for layout. */
 @layer base {

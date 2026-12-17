@@ -2,6 +2,7 @@ import { randomUUID, randomInt, createHash } from 'crypto';
 import mongoose from 'mongoose';
 import { Product, Order } from './models.js';
 import { sizes } from '../shared/catalog.js';
+import { evaluateDiscount } from '../shared/discount.js';
 import { sendNotification } from './notification-service.js';
 import { calculateShippingFee, checkServiceability, DEFAULT_COD_FEE } from './utils/shipping.js';
 
@@ -59,7 +60,7 @@ export const mongoOrderRepository = {
       if (!product || !isListedProduct(product) || !Number.isSafeInteger(product.price) || product.price < 100) throw problem(409, `Product unavailable: ${item.slug}.`);
       const updated = await Product.findOneAndUpdate({slug:item.slug, [`stock.${item.size}`]:{$gte:item.qty}}, {$inc:{[`stock.${item.size}`]:-item.qty}}, {new:true,session});
       if (!updated) throw problem(409, `Not enough stock for ${product.name}, size ${item.size}.`);
-      return {slug:product.slug,name:product.name,productType:product.productType,quality:product.quality,size:item.size,qty:item.qty,price:product.price,costPrice:product.costPrice};
+      return {productId:product._id?String(product._id):undefined,slug:product.slug,name:product.name,productType:product.productType,quality:product.quality,size:item.size,qty:item.qty,price:product.price,costPrice:product.costPrice};
     },
     release: async item => {
       const result = await Product.updateOne({slug:item.slug}, {$inc:{[`stock.${item.size}`]:item.qty}}, {session});
@@ -121,9 +122,10 @@ export function createOrderService({repository=mongoOrderRepository, gateway, no
           
           let discountAmount = 0;
           if (discountCode) {
-            const d = await tx.findDiscount({ code: discountCode.toUpperCase(), active: true }); 
-            if (d && (!d.expiry || d.expiry >= new Date()) && (!d.usageLimit || d.usedCount < d.usageLimit) && (!d.minSpend || total >= d.minSpend)) {
-              discountAmount = d.type === 'fixed' ? d.value : Math.round(total * (d.value / 100));
+            const d = await tx.findDiscount({ code: discountCode.toUpperCase(), active: true });
+            const evaluation = evaluateDiscount(d, lines, now());
+            if (evaluation.valid && evaluation.discountAmount > 0) {
+              discountAmount = evaluation.discountAmount;
               await tx.updateDiscount(d._id, { $inc: { usedCount: 1 } });
             }
           }
@@ -147,7 +149,7 @@ export function createOrderService({repository=mongoOrderRepository, gateway, no
           checkoutKey,
           fingerprint,
           customer:validated.customer,
-          lines,
+          lines: lines.map(({ productId: _productId, ...line }) => line),
             subtotal,
             discountCode: discountAmount > 0 ? discountCode.toUpperCase() : undefined,
             discountAmount,

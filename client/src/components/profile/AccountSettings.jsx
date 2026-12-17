@@ -1,8 +1,8 @@
 import React from 'react';
 
 const inputClass =
-  'w-full h-11 px-4 rounded-xl bg-paper border border-ink/15 text-[14px] text-ink focus:border-ink focus:outline-none transition-colors';
-const labelClass = 'text-xs uppercase tracking-[0.12em] text-ink-muted font-semibold';
+  'w-full h-11 max-md:min-h-[44px] px-4 rounded-[12px] bg-[#f5f5f3] border border-transparent text-[14px] max-md:text-[16px] text-[#0a0a0a] focus:bg-white focus:border-[#0a0a0a] focus:outline-none transition-colors';
+const labelClass = 'text-[11px] uppercase tracking-[0.08em] text-[#6e6e6e] font-medium';
 
 export default function AccountSettings({
   accountFormData,

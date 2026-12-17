@@ -107,7 +107,7 @@ export default function AdminDashboard() {
           <div className="text-[32px] font-semibold tracking-[-0.03em] text-amber-700 my-2 tabular-nums leading-none">
             {data.paymentsToReview}
           </div>
-          <Link to="/admin/orders?status=payment_review" className="text-[12px] font-semibold text-ink underline underline-offset-4">
+          <Link to="/admin/orders?status=review_required" className="text-[12px] font-semibold text-ink underline underline-offset-4">
             Review Gateway →
           </Link>
         </div>

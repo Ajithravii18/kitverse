@@ -4,6 +4,7 @@ import { products, qualities } from '../../shared/catalog.js';
 import { isListedProduct, publicProduct } from '../../shared/product.js';
 import { checkDb } from '../middleware/db.js';
 import { requireInventory } from '../middleware/auth.js';
+import { problem } from '../order-service.js';
 
 const router = express.Router();
 
@@ -53,9 +54,9 @@ router.post('/admin/inventory/adjust', requireInventory, async (req, res, next) 
   try {
     const { productSlug, size, quantityChange, reason, idempotencyKey } = req.body;
     if (!productSlug || !size || typeof quantityChange !== 'number' || !reason || !idempotencyKey) {
-      throw new Error('Missing required fields');
+      throw problem(400, 'Missing required fields');
     }
-    if (quantityChange === 0) throw new Error('Quantity change must be non-zero');
+    if (quantityChange === 0) throw problem(400, 'Quantity change must be non-zero');
     const InventoryHistory = mongoose.model('InventoryHistory');
     const existing = await InventoryHistory.findOne({ idempotencyKey }).session(session);
     if (existing) {
@@ -64,10 +65,10 @@ router.post('/admin/inventory/adjust', requireInventory, async (req, res, next) 
     }
     
     const product = await mongoose.model('Product').findOne({ slug: productSlug }).session(session);
-    if (!product) throw new Error('Product not found');
+    if (!product) throw problem(404, 'Product not found');
     
     const currentStock = product.stock[size] || 0;
-    if (currentStock + quantityChange < 0) throw new Error('Cannot reduce stock below 0');
+    if (currentStock + quantityChange < 0) throw problem(400, 'Cannot reduce stock below 0');
     
     await mongoose.model('Product').updateOne({ slug: productSlug }, { $inc: { [`stock.${size}`]: quantityChange } }, { session });
     

@@ -1,7 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { motion, useScroll, useTransform } from "framer-motion";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { gsap, ScrollTrigger } from "../../lib/gsap.js";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Autoplay, EffectFade } from "swiper/modules";
 import "swiper/css";
@@ -163,15 +161,44 @@ const HomeHeroLandingScrollAnimation: React.FC<HomeHeroLandingScrollAnimationPro
     return () => mq.removeEventListener("change", update);
   }, []);
 
-  const { scrollYProgress: entryProgress } = useScroll({
-    target: heroSectionRef,
-    offset: ["start end", "start 80px"],
-  });
-  const introRotateX = useTransform(entryProgress, [0, 1], [isMobileViewport ? 12 : 20, 0]);
-  const introScale = useTransform(entryProgress, [0, 1], [isMobileViewport ? 0.96 : 0.92, 1]);
-  const introY = useTransform(entryProgress, [0, 1], [isMobileViewport ? 20 : 36, 0]);
-  const introOpacity = useTransform(entryProgress, [0, 0.4, 1], [0.35, 0.85, 1]);
+  const bgPerspectiveRef = useRef<HTMLDivElement>(null);
+  const introPerspectiveRef = useRef<HTMLDivElement>(null);
   const flyingTokensRef = useRef<(HTMLDivElement | null)[]>([]);
+
+  useEffect(() => {
+    const sectionEl = heroSectionRef.current;
+    if (!sectionEl || shouldReduceMotion) return;
+
+    const ctx = gsap.context(() => {
+      const targets = [bgPerspectiveRef.current, introPerspectiveRef.current].filter(Boolean);
+      if (!targets.length) return;
+      gsap.fromTo(
+        targets,
+        {
+          rotationX: isMobileViewport ? 12 : 20,
+          scale: isMobileViewport ? 0.96 : 0.92,
+          y: isMobileViewport ? 20 : 36,
+          opacity: 0.35,
+          transformOrigin: "center bottom",
+        },
+        {
+          rotationX: 0,
+          scale: 1,
+          y: 0,
+          opacity: 1,
+          ease: "none",
+          scrollTrigger: {
+            trigger: sectionEl,
+            start: "top bottom",
+            end: "top 80px",
+            scrub: true,
+          },
+        }
+      );
+    }, heroSectionRef);
+
+    return () => ctx.revert();
+  }, [shouldReduceMotion, isMobileViewport]);
 
   useEffect(() => {
     const sectionEl = heroSectionRef.current;
@@ -392,18 +419,8 @@ const HomeHeroLandingScrollAnimation: React.FC<HomeHeroLandingScrollAnimationPro
         style={{ perspective: "1200px" }}
         className="pointer-events-none absolute inset-0 z-0 overflow-hidden will-change-opacity"
       >
-        <motion.div
-          style={
-            shouldReduceMotion
-              ? undefined
-              : {
-                  rotateX: introRotateX,
-                  scale: introScale,
-                  y: introY,
-                  opacity: introOpacity,
-                  transformOrigin: "center bottom",
-                }
-          }
+        <div
+          ref={bgPerspectiveRef}
           className="w-full h-full overflow-hidden will-change-transform"
         >
         <Swiper
@@ -431,7 +448,7 @@ const HomeHeroLandingScrollAnimation: React.FC<HomeHeroLandingScrollAnimationPro
             </SwiperSlide>
           ))}
         </Swiper>
-        </motion.div>
+        </div>
       </div>
 
       {/* Phase 1 Intro: Kitverse Editorial Copy + 8 Inline Category Thumbnails */}
@@ -440,18 +457,8 @@ const HomeHeroLandingScrollAnimation: React.FC<HomeHeroLandingScrollAnimationPro
         style={{ perspective: "1200px" }}
         className="pointer-events-none relative lg:absolute lg:inset-0 z-20 flex flex-col items-center justify-center px-4 md:px-8 pt-4 pb-8 lg:py-0 will-change-opacity"
       >
-        <motion.div
-          style={
-            shouldReduceMotion
-              ? undefined
-              : {
-                  rotateX: introRotateX,
-                  scale: introScale,
-                  y: introY,
-                  opacity: introOpacity,
-                  transformOrigin: "center bottom",
-                }
-          }
+        <div
+          ref={introPerspectiveRef}
           className="flex flex-col items-center will-change-transform"
         >
         <span className="mb-4 inline-flex items-center gap-2 rounded-full border border-ink/15 bg-white/90 backdrop-blur-sm px-4 py-2 text-[14px] font-medium uppercase tracking-[0.14em] text-ink shadow-sm">
@@ -503,7 +510,7 @@ const HomeHeroLandingScrollAnimation: React.FC<HomeHeroLandingScrollAnimationPro
         <p className="mt-6 text-[14px] font-semibold uppercase tracking-[0.14em] text-ink">
           Explore your matchday silhouette
         </p>
-        </motion.div>
+        </div>
       </div>
 
       {/* Phase 2 Flying Tokens (Morph from inline text thumbnails into the 8 blade cards) */}
